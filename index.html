@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Research</title>
+<style>
+  :root { --bg: #fff; --fg: #111; --muted: #666; --line: #e5e5e5; --hover: #f5f5f5; --accent: #111; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d0d0d; --fg: #eee; --muted: #999; --line: #262626; --hover: #181818; --accent: #eee; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+  h1 { font-size: 28px; margin: 0; font-weight: 600; }
+  .mode { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; color: var(--muted); font-size: 14px; }
+  .mode input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch { width: 40px; height: 22px; border-radius: 11px; background: var(--line); position: relative; transition: background .15s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); transition: transform .15s; }
+  .mode input:checked + .switch { background: var(--accent); }
+  .mode input:checked + .switch::after { transform: translateX(18px); }
+  .mode input:checked ~ span { color: var(--fg); }
+  .mode input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 8px;
+         border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  li a:hover { background: var(--hover); }
+  .title { font-weight: 500; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .tag { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .empty { color: var(--muted); padding: 16px 8px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Research</h1>
+    <label class="mode">
+      <input type="checkbox" id="easy">
+      <span class="switch" aria-hidden="true"></span>
+      <span>Easy explained</span>
+    </label>
+  </header>
+  <ul id="list"><li class="empty">Loading…</li></ul>
+  <footer>PDFs open in a new tab. Source: <a href="https://github.com/" id="repo">GitHub</a></footer>
+</main>
+<script>
+  const list = document.getElementById('list');
+  const easy = document.getElementById('easy');
+  let papers = [];
+
+  easy.checked = localStorage.getItem('easyMode') === '1' || location.hash === '#easy';
+
+  function render() {
+    const easyMode = easy.checked;
+    const items = papers.filter(p => easyMode ? p.easy : p.paper);
+    list.innerHTML = '';
+    if (!items.length) {
+      list.innerHTML = '<li class="empty">No papers yet.</li>';
+      return;
+    }
+    for (const p of items) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = easyMode ? p.easy : p.paper;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const left = document.createElement('div');
+      const t = document.createElement('div'); t.className = 'title'; t.textContent = p.title;
+      const s = document.createElement('div'); s.className = 'sub'; s.textContent = p.topic || '';
+      left.append(t, s);
+      const tag = document.createElement('span'); tag.className = 'tag';
+      tag.textContent = easyMode ? 'Easy explained · PDF' : 'Research paper · PDF';
+      a.append(left, tag);
+      li.append(a);
+      list.append(li);
+    }
+  }
+
+  easy.addEventListener('change', () => {
+    localStorage.setItem('easyMode', easy.checked ? '1' : '0');
+    render();
+  });
+
+  // Link footer to the repo when hosted on GitHub Pages (user.github.io/repo)
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  if (m) document.getElementById('repo').href = `https://github.com/${m[1]}/${location.pathname.split('/')[1]}`;
+
+  fetch('papers.json')
+    .then(r => r.json())
+    .then(data => { papers = data; render(); })
+    .catch(() => { list.innerHTML = '<li class="empty">Could not load papers.json</li>'; });
+</script>
+</body>
+</html>
