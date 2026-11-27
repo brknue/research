@@ -16,6 +16,9 @@
   main { max-width: 720px; margin: 0 auto; padding: 56px 20px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
   h1 { font-size: 28px; margin: 0; font-weight: 600; }
+  .head-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .navbtn { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; display: inline-flex; align-items: center; color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .navbtn:hover { background: var(--hover); }
   .mode { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; color: var(--muted); font-size: 14px; }
   .mode input { position: absolute; opacity: 0; pointer-events: none; }
   .switch { width: 40px; height: 22px; border-radius: 11px; background: var(--line); position: relative; transition: background .15s; }
@@ -40,11 +43,14 @@
 <main>
   <header>
     <h1>Research</h1>
+    <div class="head-right">
+    <a class="navbtn" href="/Claude/">Projects</a>
     <label class="mode">
       <input type="checkbox" id="easy">
       <span class="switch" aria-hidden="true"></span>
       <span>Easy explained</span>
     </label>
+    </div>
   </header>
   <ul id="list"><li class="empty">Loading…</li></ul>
   <footer>PDFs open in a new tab. Source: <a href="https://github.com/" id="repo">GitHub</a></footer>
