@@ -1,8 +1,62 @@
 [
   {
+    "title": "Lithium",
+    "topic": "Wasser in der Atacama und wer profitiert",
+    "paper": "papers/Lithium_Research_Paper.pdf",
+    "easy": "papers/Lithium_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Kobalt und Nickel",
+    "topic": "Kleinbergbau im Kongo und Lieferkettenzertifikate",
+    "paper": "papers/Kobalt_Nickel_Research_Paper.pdf",
+    "easy": "papers/Kobalt_Nickel_Einfach_Erklaert.pdf"
+  },
+  {
     "title": "Seltene Erden",
-    "topic": "Rare earth elements",
+    "topic": "Warum „selten“? Wie abhängig ist Europa von China?",
     "paper": "papers/Seltene_Erden_Research_Paper.pdf",
     "easy": "papers/Seltene_Erden_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Kupfer, Silizium und Co.",
+    "topic": "Material in Windanlagen und Solarmodulen, Abraum",
+    "paper": "papers/Kupfer_Silizium_Research_Paper.pdf",
+    "easy": "papers/Kupfer_Silizium_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Kohle und Tagebau",
+    "topic": "Dörfer, Grundwasser und Rekultivierung",
+    "paper": "papers/Kohle_Tagebau_Research_Paper.pdf",
+    "easy": "papers/Kohle_Tagebau_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Öl und Teersand",
+    "topic": "Teersand in Alberta und Deepwater Horizon",
+    "paper": "papers/Oel_Teersand_Research_Paper.pdf",
+    "easy": "papers/Oel_Teersand_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Erdgas und Fracking",
+    "topic": "Risiken für Grundwasser und Erdbeben, Verbot in Deutschland",
+    "paper": "papers/Erdgas_Fracking_Research_Paper.pdf",
+    "easy": "papers/Erdgas_Fracking_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Tiefseebergbau",
+    "topic": "Ökosysteme am Meeresboden und Abbaulizenzen",
+    "paper": "papers/Tiefseebergbau_Research_Paper.pdf",
+    "easy": "papers/Tiefseebergbau_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Batterie-Recycling",
+    "topic": "Rückgewinnungsquoten und Grenzen",
+    "paper": "papers/Batterie_Recycling_Research_Paper.pdf",
+    "easy": "papers/Batterie_Recycling_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Rohstoffgerechtigkeit",
+    "topic": "Umweltlasten, Nutzen und Lieferkettengesetz",
+    "paper": "papers/Rohstoffgerechtigkeit_Research_Paper.pdf",
+    "easy": "papers/Rohstoffgerechtigkeit_Einfach_Erklaert.pdf"
   }
 ]

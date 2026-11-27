@@ -2,9 +2,18 @@
 
 Research papers as PDFs, each with an "easy explained" version.
 
-| Topic | Research paper | Easy explained |
-|---|---|---|
-| Seltene Erden (rare earth elements) | [PDF](papers/Seltene_Erden_Research_Paper.pdf) | [PDF](papers/Seltene_Erden_Einfach_Erklaert.pdf) |
+| Thema | Inhalt | Research paper | Easy explained |
+|---|---|---|---|
+| Lithium | Wasser in der Atacama und wer profitiert | [PDF](papers/Lithium_Research_Paper.pdf) | [PDF](papers/Lithium_Einfach_Erklaert.pdf) |
+| Kobalt und Nickel | Kleinbergbau im Kongo und Lieferkettenzertifikate | [PDF](papers/Kobalt_Nickel_Research_Paper.pdf) | [PDF](papers/Kobalt_Nickel_Einfach_Erklaert.pdf) |
+| Seltene Erden | Warum „selten“? Wie abhängig ist Europa von China? | [PDF](papers/Seltene_Erden_Research_Paper.pdf) | [PDF](papers/Seltene_Erden_Einfach_Erklaert.pdf) |
+| Kupfer, Silizium und Co. | Material in Windanlagen und Solarmodulen, Abraum | [PDF](papers/Kupfer_Silizium_Research_Paper.pdf) | [PDF](papers/Kupfer_Silizium_Einfach_Erklaert.pdf) |
+| Kohle und Tagebau | Dörfer, Grundwasser und Rekultivierung | [PDF](papers/Kohle_Tagebau_Research_Paper.pdf) | [PDF](papers/Kohle_Tagebau_Einfach_Erklaert.pdf) |
+| Öl und Teersand | Teersand in Alberta und Deepwater Horizon | [PDF](papers/Oel_Teersand_Research_Paper.pdf) | [PDF](papers/Oel_Teersand_Einfach_Erklaert.pdf) |
+| Erdgas und Fracking | Risiken für Grundwasser und Erdbeben, Verbot in Deutschland | [PDF](papers/Erdgas_Fracking_Research_Paper.pdf) | [PDF](papers/Erdgas_Fracking_Einfach_Erklaert.pdf) |
+| Tiefseebergbau | Ökosysteme am Meeresboden und Abbaulizenzen | [PDF](papers/Tiefseebergbau_Research_Paper.pdf) | [PDF](papers/Tiefseebergbau_Einfach_Erklaert.pdf) |
+| Batterie-Recycling | Rückgewinnungsquoten und Grenzen | [PDF](papers/Batterie_Recycling_Research_Paper.pdf) | [PDF](papers/Batterie_Recycling_Einfach_Erklaert.pdf) |
+| Rohstoffgerechtigkeit | Umweltlasten, Nutzen und Lieferkettengesetz | [PDF](papers/Rohstoffgerechtigkeit_Research_Paper.pdf) | [PDF](papers/Rohstoffgerechtigkeit_Einfach_Erklaert.pdf) |
 
 ## Website
 
