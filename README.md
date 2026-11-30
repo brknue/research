@@ -17,7 +17,7 @@ Research papers as PDFs, each with an "easy explained" version.
 
 ## Website
 
-`index.html` lists the papers from `papers.json`. The "Easy explained" switch shows the simpler versions instead. The page is plain white or dark, following your system setting.
+`index.html` lists the papers from `papers.json`. The "Easy explained" switch shows the simpler versions instead. The page is plain white or dark, following your system setting. "CRB" is top left, and the language menu works like plain: 20 built-in languages (`i18n.js`: interface text plus translated titles and topics of the papers) and any other language through Google Translate. The PDFs themselves are in German. When you add a paper, add its translated title and topic to `i18n.js` too (otherwise the German ones are shown).
 
 ## Adding a paper
 
