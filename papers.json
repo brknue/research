@@ -58,5 +58,12 @@
     "topic": "Umweltlasten, Nutzen und Lieferkettengesetz",
     "paper": "papers/Rohstoffgerechtigkeit_Research_Paper.pdf",
     "easy": "papers/Rohstoffgerechtigkeit_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Kleinwasserkraftwerk",
+    "topic": "Bauplan mit ESP32-Steuerung, Sicherheit, Kosten und Platine",
+    "paper": "papers/Kleinwasserkraftwerk_Research_Paper.pdf",
+    "paperLang": "en",
+    "easy": "papers/Kleinwasserkraftwerk_Einfach_Erklaert.pdf"
   }
 ]

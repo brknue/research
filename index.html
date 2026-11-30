@@ -133,7 +133,8 @@
       left.append(ti, s);
       const tag = document.createElement('span'); tag.className = 'tag';
       tag.textContent = t(easyMode ? 'easyPdf' : 'paperPdf');
-      if (lang !== 'de') { const g = document.createElement('div'); g.className = 'gl'; g.textContent = t('inGerman'); tag.append(g); }
+      const pl = (easyMode ? p.easyLang : p.paperLang) || 'de';
+      if (lang !== pl) { const g = document.createElement('div'); g.className = 'gl'; g.textContent = t(pl === 'en' ? 'inEnglish' : 'inGerman'); tag.append(g); }
       a.append(left, tag);
       li.append(a);
       list.append(li);

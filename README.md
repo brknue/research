@@ -14,10 +14,11 @@ Research papers as PDFs, each with an "easy explained" version.
 | Tiefseebergbau | Ökosysteme am Meeresboden und Abbaulizenzen | [PDF](papers/Tiefseebergbau_Research_Paper.pdf) | [PDF](papers/Tiefseebergbau_Einfach_Erklaert.pdf) |
 | Batterie-Recycling | Rückgewinnungsquoten und Grenzen | [PDF](papers/Batterie_Recycling_Research_Paper.pdf) | [PDF](papers/Batterie_Recycling_Einfach_Erklaert.pdf) |
 | Rohstoffgerechtigkeit | Umweltlasten, Nutzen und Lieferkettengesetz | [PDF](papers/Rohstoffgerechtigkeit_Research_Paper.pdf) | [PDF](papers/Rohstoffgerechtigkeit_Einfach_Erklaert.pdf) |
+| Kleinwasserkraftwerk | Bauplan mit ESP32-Steuerung, Sicherheit, Kosten und Platine (Research paper in English) | [PDF](papers/Kleinwasserkraftwerk_Research_Paper.pdf) | [PDF](papers/Kleinwasserkraftwerk_Einfach_Erklaert.pdf) |
 
 ## Website
 
-`index.html` lists the papers from `papers.json`. The "Easy explained" switch shows the simpler versions instead. The page is plain white or dark, following your system setting. "CRB" is top left, and the language menu works like plain: 20 built-in languages (`i18n.js`: interface text plus translated titles and topics of the papers) and any other language through Google Translate. The PDFs themselves are in German. When you add a paper, add its translated title and topic to `i18n.js` too (otherwise the German ones are shown).
+`index.html` lists the papers from `papers.json`. The "Easy explained" switch shows the simpler versions instead. The page is plain white or dark, following your system setting. "CRB" is top left, and the language menu works like plain: 20 built-in languages (`i18n.js`: interface text plus translated titles and topics of the papers) and any other language through Google Translate. The PDFs themselves are in German, except where `papers.json` says otherwise (`paperLang` / `easyLang`, e.g. `"en"`); the page then shows "in English" instead of "in German". When you add a paper, add its translated title and topic to `i18n.js` too (otherwise the German ones are shown).
 
 ## Adding a paper
 
@@ -28,4 +29,4 @@ Research papers as PDFs, each with an "easy explained" version.
 { "title": "…", "topic": "…", "paper": "papers/X.pdf", "easy": "papers/X_Easy.pdf" }
 ```
 
-Leave out `easy` if there is no easy version yet.
+Leave out `easy` if there is no easy version yet. Add `"paperLang": "en"` (or `"easyLang"`) when a PDF is not in German.
