@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" id="themeColor">
 <title>Research — CRB</title>
+<script>
+/* Set theme before first paint (shared key with the other CRB sites). */
+(function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t); })();
+</script>
 <style>
   :root { --bg: #fff; --fg: #111; --muted: #666; --line: #e5e5e5; --hover: #f5f5f5; --accent: #111; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0d0d0d; --fg: #eee; --muted: #999; --line: #262626; --hover: #181818; --accent: #eee; }
-  }
+  [data-theme=dark] { --bg: #0d0d0d; --fg: #eee; --muted: #999; --line: #262626; --hover: #181818; --accent: #eee; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -31,6 +36,8 @@
   .mode input:checked + .switch::after { transform: translateX(18px); }
   .mode input:checked ~ span { color: var(--fg); }
   .mode input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .iconbtn { height: 36px; width: 36px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; cursor: pointer; display: inline-grid; place-items: center; font-size: 15px; }
+  .iconbtn:hover { background: var(--hover); }
   ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   [dir=rtl] .tag { text-align: left; }
   li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 8px;
@@ -59,6 +66,7 @@
       <span class="switch" aria-hidden="true"></span>
       <span data-t="easy">Easy explained</span>
     </label>
+    <button class="iconbtn" id="theme" type="button" aria-label="Dark mode"></button>
     </div>
   </header>
   <h1 class="vh">Research</h1>
@@ -76,6 +84,21 @@
   };
   let lang = pickLang();
   const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+  if (!I18N.en.dark) { I18N.en.dark = 'Dark mode'; I18N.en.light = 'Light mode'; }
+  const themeBtn = document.getElementById('theme');
+  const paintTheme = () => {
+    const d = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = d ? '☀' : '☾';
+    themeBtn.setAttribute('aria-label', t(d ? 'light' : 'dark'));
+    themeBtn.title = t(d ? 'light' : 'dark');
+    document.getElementById('themeColor').setAttribute('content', d ? '#0d0d0d' : '#ffffff');
+  };
+  themeBtn.addEventListener('click', () => {
+    const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', n);
+    try { localStorage.setItem('plain.theme', n); } catch (e) {}
+    paintTheme();
+  });
   // Papers are written in German: German shows papers.json as is, other languages use the translated title and topic.
   const tr = p => { const i = KEYS.indexOf(p.title), d = I18N[lang] && I18N[lang].p, e = I18N.en.p; return lang === 'de' || i < 0 ? [p.title, p.topic || ''] : (d && d[i]) || (e && e[i]) || [p.title, p.topic || '']; };
   const langSel = document.getElementById('lang');
@@ -91,6 +114,7 @@
     document.documentElement.dir = I18N[lang] && I18N[lang]._rtl ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
     langSel.setAttribute('aria-label', t('language'));
+    paintTheme();
     if (papers.length) render();
   }
   langSel.addEventListener('change', () => {
