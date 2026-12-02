@@ -57,6 +57,7 @@
     <a class="logo" href="./" aria-label="CRB — Research">CRB</a>
     <div class="head-right">
     <a class="navbtn" href="/Claude/" data-t="projects">Projects</a>
+    <a class="navbtn" href="/apps/" data-t="apps">Apps</a>
     <a class="navbtn" href="/learning/" data-t="learning">Learning</a>
     <a class="navbtn" href="/games/" data-t="games">Games</a>
     <label class="vh" for="lang" data-t="language">Language</label>
@@ -85,6 +86,9 @@
   let lang = pickLang();
   const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
   if (!I18N.en.dark) { I18N.en.dark = 'Dark mode'; I18N.en.light = 'Light mode'; }
+  { const A = { en: 'Apps', de: 'Apps', tr: 'Uygulamalar', es: 'Aplicaciones', fr: 'Applications', it: 'App', pt: 'Apps', nl: 'Apps', pl: 'Aplikacje', ru: 'Приложения', uk: 'Застосунки' };
+    for (const k in A) if (I18N[k]) I18N[k].apps = A[k];
+    if (!I18N.en.apps) I18N.en.apps = 'Apps'; }
   const themeBtn = document.getElementById('theme');
   const paintTheme = () => {
     const d = document.documentElement.getAttribute('data-theme') === 'dark';
