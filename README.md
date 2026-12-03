@@ -15,6 +15,9 @@ Research papers as PDFs, each with an "easy explained" version.
 | Batterie-Recycling | Rückgewinnungsquoten und Grenzen | [PDF](papers/Batterie_Recycling_Research_Paper.pdf) | [PDF](papers/Batterie_Recycling_Einfach_Erklaert.pdf) |
 | Rohstoffgerechtigkeit | Umweltlasten, Nutzen und Lieferkettengesetz | [PDF](papers/Rohstoffgerechtigkeit_Research_Paper.pdf) | [PDF](papers/Rohstoffgerechtigkeit_Einfach_Erklaert.pdf) |
 | Kleinwasserkraftwerk | Bauplan mit ESP32-Steuerung, Sicherheit, Kosten und Platine (Research paper in English) | [PDF](papers/Kleinwasserkraftwerk_Research_Paper.pdf) | [PDF](papers/Kleinwasserkraftwerk_Einfach_Erklaert.pdf) |
+| Grüner Wasserstoff | Elektrolyse-Ziele, Kernnetz, Importe und Kosten | [PDF](papers/Gruener_Wasserstoff_Research_Paper.pdf) | [PDF](papers/Gruener_Wasserstoff_Einfach_Erklaert.pdf) |
+| Phosphor | Abhängigkeit von Marokko und China, Recycling aus Klärschlamm | [PDF](papers/Phosphor_Research_Paper.pdf) | [PDF](papers/Phosphor_Einfach_Erklaert.pdf) |
+| Sand und Kies | Warum Bausand knapp wird, Mekong-Delta und Recyclingbeton | [PDF](papers/Sand_Kies_Research_Paper.pdf) | [PDF](papers/Sand_Kies_Einfach_Erklaert.pdf) |
 
 ## Website
 

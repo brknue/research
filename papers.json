@@ -65,5 +65,23 @@
     "paper": "papers/Kleinwasserkraftwerk_Research_Paper.pdf",
     "paperLang": "en",
     "easy": "papers/Kleinwasserkraftwerk_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Grüner Wasserstoff",
+    "topic": "Elektrolyse-Ziele, Kernnetz, Importe und Kosten",
+    "paper": "papers/Gruener_Wasserstoff_Research_Paper.pdf",
+    "easy": "papers/Gruener_Wasserstoff_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Phosphor",
+    "topic": "Abhängigkeit von Marokko und China, Recycling aus Klärschlamm",
+    "paper": "papers/Phosphor_Research_Paper.pdf",
+    "easy": "papers/Phosphor_Einfach_Erklaert.pdf"
+  },
+  {
+    "title": "Sand und Kies",
+    "topic": "Warum Bausand knapp wird, Mekong-Delta und Recyclingbeton",
+    "paper": "papers/Sand_Kies_Research_Paper.pdf",
+    "easy": "papers/Sand_Kies_Einfach_Erklaert.pdf"
   }
 ]
