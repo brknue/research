@@ -35,7 +35,7 @@ The engine runs in a separate process with no network namespace access, as an un
 python3 -m worldsim verify
 ```
 
-This runs 54 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
+This runs 61 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
 
 ```bash
 python3 -m worldsim acceptance
@@ -72,7 +72,7 @@ Measured on 2026-12-04:
   * Weeks 2–4 take 15–16 s each, about 40,000× real time, with 21,000–24,000 events per week. Thirty days take 57 s.
   * One steady-state week of history is 10.5 MB as JSON lines, or 0.74 MB gzipped.
   * The observatory reports achieved speed separately from requested speed. A slower host lowers the achieved speed; it never drops events.
-* Origins mode, default region, seed 1: 1.3 s for 300 simulated million years and 10.2 s for 1,000 million years (cost grows with the number of stars). Mass-budget relative error stayed at or below 3.5e-15.
+* Origins mode, default region, seed 1: 2.1 s for 300 simulated million years and 11.6 s for 1,000 million years (cost grows with the number of stars). Mass-budget relative error stayed at or below 4.3e-15.
 
 ## Using the observatory
 
@@ -104,6 +104,6 @@ STATUS.md           what works, what is partial, unknowns, next milestones, resu
 
 ## Honesty notes
 
-* Most numeric parameters have **not** yet been compared with the text of their sources. The register marks each one in `value_check`, and `research/INDEX.md` lists every gap. DOIs and titles *were* checked against Crossref.
+* Eight sources have been read and their values compared with the code (`research/value_checks.json`, pinned by `tests/test_source_values.py`). One comparison found a real error: the mass-luminosity relation was off by up to 0.40 dex and now follows Eker et al. (2015). Most other parameters have **not** yet been compared with their sources; `value_check` in the register says which. DOIs and titles were checked against Crossref.
 * Many rules are labelled **design**. They are tractable choices, not claims about the world.
 * The sandbox reduces risk; it is not unbreakable. See `docs/THREAT_MODEL.md` for what was observed rather than only configured.

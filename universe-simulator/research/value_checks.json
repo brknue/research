@@ -1,0 +1,84 @@
+{
+  "about": "Parameter values compared with the text of their sources. Each record gives the value as printed, where it is printed, a short verbatim quote, how the text was obtained, and the code constant it pins. tests/test_source_values.py fails if a code constant drifts from the value recorded here. Values NOT listed here have not been compared with a source text; see research/evidence.toml value_check.",
+  "checked_on": "2026-12-04",
+  "checks": [
+    {
+      "rule": "ASTRO-IMF-01", "source": "SRC-KROUPA-2001",
+      "obtained": "arXiv:astro-ph/0009005 PDF, read as text",
+      "location": "eq. (2)",
+      "quote": "α1 = +1.3 ± 0.5 , 0.08 ≤ m/M⊙ < 0.50, ... α2 = +2.3 ± 0.3 , 0.50 ≤ m/M⊙ < 1.00, α3 = +2.3 ± 0.7 , 1.00 ≤ m/M⊙",
+      "values": {"alpha_0.08_0.5": 1.3, "alpha_above_0.5": 2.3},
+      "code": "worldsim/astro/stars.py _SEGMENTS",
+      "result": "matches"
+    },
+    {
+      "rule": "ASTRO-MLR-01", "source": "SRC-EKER-2015",
+      "obtained": "arXiv:1501.06585 PDF, read as text",
+      "location": "Table 4 (calibration sample as a whole, 268 main-sequence stars, 0.38 < M/M⊙ < 32)",
+      "quote": "log L = −0.705(41) × (log M )2 + 4.655(42) × (log M ) − 0.025(10) 0.992 0.130",
+      "values": {"a": -0.705, "b": 4.655, "c": -0.025, "sigma_dex": 0.130, "m_lo": 0.38, "m_hi": 32.0},
+      "code": "worldsim/astro/stars.py EKER_Q, EKER_RANGE",
+      "result": "MISMATCH FOUND AND FIXED: the earlier textbook relation differed from this fit by up to 0.40 dex (2.5x at 0.4 Msun, 0.43x at 7 Msun). Code now uses this quadratic, shifted by +0.025 dex so the Sun is 1 Lsun (design)."
+    },
+    {
+      "rule": "ASTRO-IFMR-01", "source": "SRC-KALIRAI-2008",
+      "obtained": "arXiv:0706.3894 PDF, read as text",
+      "location": "section 8, The Initial-Final Mass Relation",
+      "quote": "Mfinal = (0.109 ± 0.007) Minitial + 0.394 ± 0.025 M⊙ .",
+      "values": {"slope": 0.109, "intercept_msun": 0.394},
+      "code": "worldsim/astro/stars.py IFMR_SLOPE, IFMR_INTERCEPT_MSUN",
+      "result": "matches; the code applies it up to 8 Msun, which is an extrapolation beyond the clusters in the paper (range not re-extracted)"
+    },
+    {
+      "rule": "ASTRO-SF-01", "source": "SRC-KRUMHOLZ-TAN-2007",
+      "obtained": "arXiv:astro-ph/0606277 PDF, read as text",
+      "location": "abstract",
+      "quote": "is slow, in the sense that only ∼ 1% of the gas forms stars every free-fall time",
+      "values": {"eps_ff": 0.01},
+      "code": "worldsim/astro/region.py DEFAULTS['eps_ff']",
+      "result": "matches (order of magnitude, as the source states it)"
+    },
+    {
+      "rule": "PHYS-CONST-01", "source": "SRC-PRSA-2016",
+      "obtained": "arXiv:1605.09788 PDF, read as text",
+      "location": "Resolution B3 nominal values",
+      "quote": "1LN⊙ = 3.828 × 1026 W ... mean TSI value of S ⊙ = 1361 ± 0.5 W m−2 ... fully consistent with the uncertainty reported by Kopp & Lean (2011)",
+      "values": {"L_sun_W": 3.828e26, "TSI_W_m2": 1361.0, "TSI_unc_W_m2": 0.5},
+      "code": "worldsim/units.py L_SUN, S_EARTH",
+      "result": "L_sun matches. S_EARTH = 1360.8 (Kopp & Lean 2011, whose text could not be fetched: publisher returned HTTP 403) lies within the IAU 1361 ± 0.5."
+    },
+    {
+      "rule": "PHYS-CONST-01", "source": "SRC-CODATA-2018",
+      "obtained": "https://physics.nist.gov/cgi-bin/cuu/Value?bg",
+      "location": "NIST CODATA value page",
+      "quote": "Numerical value 6.674 30 x 10 -11 m 3 kg -1 s -2 Standard uncertainty 0.000 15 x 10 -11",
+      "values": {"G": 6.6743e-11},
+      "code": "worldsim/units.py G",
+      "result": "matches"
+    },
+    {
+      "rule": "ILL-RESP-01", "source": "SRC-LESSLER-2009",
+      "obtained": "PubMed Central author manuscript PMC4327893, read as text",
+      "location": "estimate table (time of symptom onset and dispersion), row Influenza A",
+      "quote": "Influenza A ‡ 0·7 (0·6–0·8) 1·1 (1·0–1·2) 1·4 (1·3–1·5) 1·9 (1·7–2·1) 2·8 (2·5–3·2) 1·51 (1·43–1·60)",
+      "values": {"median_d": 1.4, "dispersion": 1.51, "p5_d": 0.7, "p95_d": 2.8},
+      "code": "worldsim/world/body.py RESP_INCUBATION_MEDIAN_D, RESP_INCUBATION_DISPERSION",
+      "result": "matches. The paper defines dispersion so that about two-thirds of cases fall between median/dispersion and median*dispersion; the code samples ln T ~ N(ln 1.4, ln 1.51), giving 5th/95th percentiles 0.71/2.78 d against the printed 0.7/2.8."
+    },
+    {
+      "rule": "ROUTE-COST-01", "source": "SRC-ADA-2010",
+      "obtained": "https://www.access-board.gov/ada/ (2010 ADA Standards text)",
+      "location": "405.2 Slope",
+      "quote": "405.2 Slope Ramp runs shall have a running slope not steeper than 1:12.",
+      "values": {"max_running_slope": "1:12", "pct": 8.333},
+      "code": "worldsim/world/scenarios.py Dara max_slope_pct",
+      "result": "value matches. Note: this is a building standard for what a ramp must provide, used in the model as a proxy for one wheelchair user's limit. That use is a design choice, not something the standard claims."
+    }
+  ],
+  "not_reachable": [
+    {"source": "SRC-KOPP-LEAN-2011", "tried": "agupubs.onlinelibrary.wiley.com full text", "result": "HTTP 403 to automated access"},
+    {"source": "SRC-BORBELY-2016", "tried": "onlinelibrary.wiley.com full text; PMC search", "result": "HTTP 403; not found in PMC search results"},
+    {"source": "SRC-WATSON-YELLOTT-2012", "tried": "jov.arvojournals.org; PMC search", "result": "HTTP 403; not found in PMC search results"},
+    {"source": "SRC-SCHALLER-1992, SRC-GOUGH-1981, SRC-HOFSTETTER-1947, SRC-MOON-SPENCER-1945, SRC-KASTEN-YOUNG-1989, SRC-MEINEL-1976, SRC-KASTEN-CZEPLAK-1980, SRC-SHLAER-1937, SRC-BLACKWELL-1946, SRC-SMITH-1991, SRC-ANSI-S3.5-1997", "tried": "not attempted beyond host checks: no open full text known on a reachable host", "result": "gap"}
+  ]
+}

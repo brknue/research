@@ -27,7 +27,7 @@ citation = "Kroupa, P. (2001). On the variation of the initial mass function. Mo
 doi = "10.1046/j.1365-8711.2001.04022.x"
 kind = "primary (compilation and fit)"
 supports = "Broken power-law stellar initial mass function (slopes about 1.3 below 0.5 Msun and 2.3 above)."
-support_check = "values from prior knowledge; full text not re-read in this session"
+support_check = "read 2026-12-04 (arXiv astro-ph/0009005): eq. 2 exponents match"
 
 [[source]]
 id = "SRC-GOUGH-1981"
@@ -43,7 +43,7 @@ citation = "Kalirai, J. S. et al. (2008). The Initial-Final Mass Relation: Direc
 doi = "10.1086/527028"
 kind = "primary (observational)"
 supports = "Linear initial-final mass relation for white dwarfs, M_f = 0.109 M_i + 0.394 Msun."
-support_check = "coefficients from prior knowledge; full text not re-read in this session"
+support_check = "read 2026-12-04 (arXiv 0706.3894): section 8 linear fit matches"
 
 [[source]]
 id = "SRC-SCHALLER-1992"
@@ -59,7 +59,7 @@ citation = "Krumholz, M. R., Tan, J. C. (2007). Slow Star Formation in Dense Gas
 doi = "10.1086/509101"
 kind = "primary (observational synthesis)"
 supports = "Star formation efficiency per free-fall time of order 1 percent across a wide density range."
-support_check = "from prior knowledge; full text not re-read in this session"
+support_check = "read 2026-12-04 (arXiv astro-ph/0606277): abstract states about 1 percent per free-fall time"
 
 [[source]]
 id = "SRC-EKER-2015"
@@ -67,7 +67,7 @@ citation = "Eker, Z. et al. (2015). Main-sequence effective temperatures from a 
 doi = "10.1088/0004-6256/149/4/131"
 kind = "primary (observational calibration)"
 supports = "Empirical piecewise mass-luminosity relation from detached eclipsing binaries; scatter at fixed mass."
-support_check = "cited as the observational comparison for ASTRO-MLR-01; the exponents in code are textbook values and have NOT been compared with this paper"
+support_check = "read 2026-12-04 (arXiv 1501.06585): Table 4 quadratic now used in code; earlier textbook values differed by up to 0.40 dex"
 
 [[source]]
 id = "SRC-PRSA-2016"
@@ -75,7 +75,7 @@ citation = "Prša, A. et al. (2016). Nominal values for selected solar and plane
 doi = "10.3847/0004-6256/152/2/41"
 kind = "standard (IAU resolution)"
 supports = "Nominal solar luminosity 3.828e26 W."
-support_check = "value from prior knowledge of the resolution"
+support_check = "read 2026-12-04 (arXiv 1605.09788): nominal L_sun and TSI match"
 
 [[source]]
 id = "SRC-CODATA-2018"
@@ -83,7 +83,7 @@ citation = "Tiesinga, E. et al. (2021). CODATA recommended values of the fundame
 doi = "10.1103/revmodphys.93.025010"
 kind = "standard (reference data)"
 supports = "G = 6.67430e-11 m^3 kg^-1 s^-2; Stefan-Boltzmann constant (exact in the 2019 SI)."
-support_check = "values from prior knowledge"
+support_check = "read 2026-12-04 (NIST value page): G matches"
 
 [[source]]
 id = "SRC-KOPP-LEAN-2011"
@@ -91,7 +91,7 @@ citation = "Kopp, G., Lean, J. L. (2011). A new, lower value of total solar irra
 doi = "10.1029/2010gl045777"
 kind = "primary (measurement)"
 supports = "Total solar irradiance about 1360.8 W m^-2 at solar minimum."
-support_check = "value from prior knowledge; full text not re-read in this session"
+support_check = "full text not reachable (HTTP 403); value is consistent with the IAU 2015 nominal TSI, which Prsa et al. 2016 say agrees with Kopp and Lean"
 
 [[source]]
 id = "SRC-ALMANAC-YEAR"
@@ -179,7 +179,7 @@ citation = "Watson, A. B., Yellott, J. I. (2012). A unified formula for light-ad
 doi = "10.1167/12.10.12"
 kind = "review and model"
 supports = "Review of pupil-size formulas including Moon and Spencer; age and field-size effects."
-support_check = "from prior knowledge"
+support_check = "full text not reachable (HTTP 403; not found on PMC); pupil formula not yet compared"
 
 [[source]]
 id = "SRC-MOON-SPENCER-1945"
@@ -187,7 +187,7 @@ citation = "Moon, P., Spencer, D. E. (1945). The Visual Effect of Non-Uniform Su
 doi = "10.1364/josa.35.000233"
 kind = "primary"
 supports = "Pupil diameter d = 4.9 - 3 tanh(0.4 log10 L) mm (L in cd/m^2 after unit conversion)."
-support_check = "formula as reproduced by Watson and Yellott; Crossref gives 1945 (code comments said 1944, corrected)"
+support_check = "formula as reproduced by Watson and Yellott (not re-read: HTTP 403). OPEN QUESTION: the recorded DOI is a 1945 paper titled The Visual Effect of Non-Uniform Surrounds; whether the pupil formula is in this paper or in another Moon and Spencer paper of the same period is unverified"
 
 [[source]]
 id = "SRC-HOFSTETTER-1947"
@@ -275,7 +275,7 @@ citation = "Lessler, J. et al. (2009). Incubation periods of acute respiratory v
 doi = "10.1016/s1473-3099(09)70069-6"
 kind = "systematic review"
 supports = "Influenza A incubation: lognormal, median about 1.4 days, dispersion about 1.5."
-support_check = "values from prior knowledge of the review; not re-read in this session"
+support_check = "read 2026-12-04 (PMC4327893): influenza A median 1.4 d (1.3-1.5), dispersion 1.51 (1.43-1.60)"
 
 [[source]]
 id = "SRC-JENA-2017"
@@ -291,7 +291,7 @@ citation = "Borbély, A. A., Daan, S., Wirz-Justice, A., Deboer, T. (2016). The 
 doi = "10.1111/jsr.12371"
 kind = "review"
 supports = "Homeostatic process S rising during wake and falling during sleep, interacting with circadian process C."
-support_check = "structure from prior knowledge; time constants 18.2 h and 4.2 h are commonly quoted values (Daan et al. 1984), not re-checked"
+support_check = "full text not reachable (HTTP 403; not found on PMC); time constants not yet compared"
 
 [[source]]
 id = "SRC-DAAN-1984"
@@ -323,7 +323,7 @@ citation = "2010 ADA Standards for Accessible Design, section 405.2 (ramp runnin
 doi = ""
 kind = "standard (regulation)"
 supports = "8.33 percent maximum running slope for ramps."
-support_check = "from prior knowledge; it is a design regulation for new construction, not a measurement of what every wheelchair user can do"
+support_check = "read 2026-12-04 (access-board.gov): 405.2 running slope not steeper than 1:12"
 
 [[source]]
 id = "SRC-SHUMWAY-COOK-2002"
@@ -381,8 +381,8 @@ population_context = "not applicable"
 uncertainty = "negligible at simulator precision"
 validation = "unit test of derived solar mass and dimensions"
 code = ["worldsim/units.py"]
-tests = ["tests/test_core.py::TestUnits::test_dimension_errors_and_constants"]
-value_check = "not yet (values from prior knowledge)"
+tests = ["tests/test_core.py::TestUnits::test_dimension_errors_and_constants", "tests/test_source_values.py::TestSourceValues::test_constants_match_codata_and_iau"]
+value_check = "G (NIST CODATA page) and L_sun (Prsa et al. 2016) checked 2026-12-04; S_earth 1360.8 lies within the IAU 1361 +/- 0.5, Kopp and Lean full text not reachable (HTTP 403)"
 
 [[entry]]
 id = "SIM-UNITS-01"
@@ -669,26 +669,26 @@ population_context = "Milky Way field and clusters"
 uncertainty = "Variation with environment is debated; brown dwarfs excluded."
 validation = "statistical test of sample mean"
 code = ["worldsim/astro/stars.py"]
-tests = ["tests/test_astro.py::TestStars::test_imf_sampling_matches_analytic_mean"]
-value_check = "not yet"
+tests = ["tests/test_astro.py::TestStars::test_imf_sampling_matches_analytic_mean", "tests/test_source_values.py::TestSourceValues::test_imf_exponents_match_kroupa"]
+value_check = "checked against source text 2026-12-04; see research/value_checks.json"
 
 [[entry]]
 id = "ASTRO-MLR-01"
 domain = "stellar astrophysics"
 claim_type = "simplified"
 status = "implemented"
-claim = "Main-sequence luminosity follows a piecewise power law in mass."
-mechanism = "L = 0.23 M^2.3 (M < 0.43), M^4 (< 2), 1.4 M^3.5 (< 55), 32000 M."
+claim = "Main-sequence luminosity follows the Eker et al. (2015) quadratic mass-luminosity relation of 268 detached eclipsing-binary stars within 0.38-32 Msun (scatter 0.13 dex not modelled)."
+mechanism = "log L = -0.705 x^2 + 4.655 x - 0.025 + 0.025 (x = log M); power laws with slopes 2.3 below 0.38 Msun and 1.0 above 32 Msun, joined continuously (design extrapolation)."
 scale = "star"
-parameters = ["exponents 2.3, 4, 3.5, 1"]
+parameters = ["a = -0.705, b = 4.655, c = -0.025 (Eker 2015 Table 4)", "solar anchor shift +0.025 dex (design)", "extrapolation slopes 2.3 and 1.0 (design)"]
 sources = ["SRC-EKER-2015"]
 evidence_quality = "moderate (textbook approximation)"
 population_context = "near-solar composition"
-uncertainty = "Real scatter at fixed mass is large; composition and rotation ignored."
+uncertainty = "Fit scatter 0.13 dex at fixed mass; the sample is solar-neighbourhood stars of mixed age and composition; outside 0.38-32 Msun the relation is extrapolated."
 validation = "Sun normalisation test"
 code = ["worldsim/astro/stars.py"]
-tests = ["tests/test_astro.py::TestStars::test_sun_luminosity_lifetime_and_ordering"]
-value_check = "not yet (exponents not compared with Eker et al.)"
+tests = ["tests/test_astro.py::TestStars::test_sun_luminosity_lifetime_and_ordering", "tests/test_source_values.py::TestSourceValues::test_mlr_coefficients_match_eker", "tests/test_astro.py::TestStars::test_mass_luminosity_matches_eker_2015"]
+value_check = "checked against source text 2026-12-04. The previous textbook relation differed by up to 0.40 dex and was replaced; see research/value_checks.json"
 
 [[entry]]
 id = "ASTRO-TMS-01"
@@ -698,7 +698,7 @@ status = "implemented"
 claim = "Main-sequence lifetime scales as fuel over luminosity below 7 Msun (10 Gyr for the Sun) and follows a stellar-model table above 9 Msun, joined smoothly."
 mechanism = "t = 10 Gyr M/L; log-log interpolation of a lifetime table."
 scale = "star"
-parameters = ["t_sun = 10 Gyr", "table 9-120 Msun in stars.py"]
+parameters = ["t_sun = 10 Gyr", "fuel estimate up to 5 Msun, log-log bridge to 9 Msun (design)", "table 9-120 Msun in stars.py"]
 sources = ["SRC-SCHALLER-1992"]
 evidence_quality = "moderate"
 population_context = "solar metallicity"
@@ -741,8 +741,8 @@ population_context = "open-cluster white dwarfs"
 uncertainty = "Above 8 Msun the outcomes depend on physics not modelled."
 validation = "unit test"
 code = ["worldsim/astro/stars.py"]
-tests = ["tests/test_astro.py::TestStars::test_remnants"]
-value_check = "not yet"
+tests = ["tests/test_astro.py::TestStars::test_remnants", "tests/test_source_values.py::TestSourceValues::test_ifmr_matches_kalirai"]
+value_check = "checked against source text 2026-12-04 (matches); applied up to 8 Msun, beyond the paper's clusters (extrapolation)"
 
 [[entry]]
 id = "ASTRO-SF-01"
@@ -759,8 +759,8 @@ population_context = "Milky Way molecular clouds"
 uncertainty = "Feedback, turbulence, cooling and cloud dispersal not modelled; region is a closed box apart from SN outflow."
 validation = "mass budget test"
 code = ["worldsim/astro/region.py"]
-tests = ["tests/test_astro.py::TestRegion::test_mass_budget_planets_and_life_off"]
-value_check = "not yet"
+tests = ["tests/test_astro.py::TestRegion::test_mass_budget_planets_and_life_off", "tests/test_source_values.py::TestSourceValues::test_star_formation_efficiency_matches_krumholz_tan"]
+value_check = "checked against source text 2026-12-04 (about 1 percent per free-fall time, order of magnitude)"
 
 [[entry]]
 id = "ASTRO-BUDGET-01"
@@ -1195,8 +1195,8 @@ population_context = "influenza A, mostly adults in reviewed studies"
 uncertainty = "Transmission rate and severity course are not calibrated."
 validation = "statistical incubation test; acceptance C (branch vs control)"
 code = ["worldsim/world/body.py"]
-tests = ["tests/test_body_mind_settlement.py::TestBody::test_respiratory_incubation_distribution", "tests/test_body_mind_settlement.py::TestBody::test_body_record_separate_from_felt_and_observed"]
-value_check = "not yet"
+tests = ["tests/test_body_mind_settlement.py::TestBody::test_respiratory_incubation_distribution", "tests/test_body_mind_settlement.py::TestBody::test_body_record_separate_from_felt_and_observed", "tests/test_source_values.py::TestSourceValues::test_incubation_matches_lessler"]
+value_check = "incubation median and dispersion checked against source text 2026-12-04 (influenza A row); symptomatic duration and transmission remain design"
 
 [[entry]]
 id = "ILL-KNEE-01"
@@ -1286,8 +1286,8 @@ population_context = "US adults with mobility disabilities (cited studies)"
 uncertainty = "Individual wheelchair users vary widely (strength, chair type, assistance); one profile is modelled."
 validation = "route tests; acceptance B"
 code = ["worldsim/world/settlement.py"]
-tests = ["tests/test_body_mind_settlement.py::TestSettlement::test_level_entrance_makes_hall_reachable_for_wheelchair", "tests/test_body_mind_settlement.py::TestSettlement::test_mud_slows_dirt_paths_only"]
-value_check = "slope limit from prior knowledge"
+tests = ["tests/test_body_mind_settlement.py::TestSettlement::test_level_entrance_makes_hall_reachable_for_wheelchair", "tests/test_body_mind_settlement.py::TestSettlement::test_mud_slows_dirt_paths_only", "tests/test_source_values.py::TestSourceValues::test_wheelchair_slope_matches_ada"]
+value_check = "8.33 percent checked against ADA 2010 405.2 (1:12) on 2026-12-04. The standard is for ramps; using it as one person's capability limit is a design proxy"
 gaps = "No participatory input from disabled people has shaped these parameters; the cited first-person studies inform which features exist, not their numbers."
 
 [[entry]]

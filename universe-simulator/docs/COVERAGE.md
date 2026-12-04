@@ -13,7 +13,7 @@ The basis column gives rule IDs from `research/evidence.toml`. Tests named here 
 | Feature | Basis | Status | Observable consequence | Test / demonstration | Limitation |
 |---|---|---|---|---|---|
 | Two-body orbit and year length | PHYS-KEPLER-01, ASTRO-ORBIT-01 | **calibrated** (7e-8 vs sidereal year, tolerance 1e-6) | Seasons, star distance, day length | `tools/reference_case.py`, acceptance F | No perturbations |
-| Stellar population in origins mode (IMF, lifetimes, remnants, mass budget) | ASTRO-IMF-01, ASTRO-TMS-01, ASTRO-IFMR-01, ASTRO-BUDGET-01 | implemented | Star census, planet climates over Myr | `test_astro.py` | Parameter values not yet compared with source texts; no element yields |
+| Stellar population in origins mode (IMF, lifetimes, remnants, mass budget) | ASTRO-IMF-01, ASTRO-TMS-01, ASTRO-IFMR-01, ASTRO-BUDGET-01 | implemented | Star census, planet climates over Myr | `test_astro.py` | IMF, MLR, IFMR and eps_ff values checked against source texts (MLR corrected); lifetimes above 9 Msun not checked; no element yields |
 | Planet energy balance | CLIM-TEQ-01, CLIM-EBM0-01, CLIM-EBM1-01 | implemented (T_eq calibrated to 255 K) | Liquid-water labels | `test_astro.py` | Earth coefficients applied to other planets |
 | Origins → inhabited transition | — | **deferred** | — | — | The settlement is seeded; it is not grown from origins mode |
 | Sun position, daylight, twilight, cloud | SKY-* | implemented | Lux at each place every minute | `test_sky_vision_hearing.py` | Twilight table is order-of-magnitude (gap) |

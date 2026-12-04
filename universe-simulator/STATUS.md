@@ -26,7 +26,7 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 * **Headless, seed 1, 7 days:** 6.2–6.7 s, 13,833 events, peak RSS 94 MB. The state hash was identical in all three runs.
 * **Steady state (weeks 2–4):** 15–16 s per week, about 40,000× real time. 30 days take 57 s.
 * **History:** about 10.5 MB per steady-state week as JSON lines, or 0.74 MB gzipped.
-* **Origins mode:** 300 Myr in 1.3 s and 1,000 Myr in 10.2 s. The mass budget error stayed at or below 3.5e-15.
+* **Origins mode** (after the mass-luminosity correction): 300 Myr in 2.1 s and 1,000 Myr in 11.6 s. The mass budget error stayed at or below 4.3e-15.
 
 ## Found and fixed this session by the checks
 
@@ -48,7 +48,12 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
 ## Partial or simplified
 
-* Most numeric parameters have not been compared with the text of their sources (`value_check = "not yet"`). DOIs and titles were checked.
+* **Source values checked so far (8 sources).** Kroupa 2001, Eker 2015, Kalirai 2008, Krumholz & Tan 2007, Prša 2016, CODATA 2018 (NIST), Lessler 2009 and ADA 2010 §405.2 were read, and their values compared with the code. Each is recorded with a quote and location in `research/value_checks.json` and pinned by `tests/test_source_values.py`; a mutation of a recorded value was caught.
+  * One real error was found. The mass-luminosity relation was a textbook approximation that differed from Eker et al. 2015 by up to 0.40 dex: 2.5× too bright at 0.4 M☉ and 0.43× at 7 M☉, well beyond the fit's 0.13 dex scatter. It now uses Eker's Table 4 quadratic, anchored so the Sun stays at 1 L☉.
+  * The inhabited world is unchanged (seed-1 hash `32d39b16…` before and after). In origins mode at 300 Myr there are 7 liquid-water planets instead of 2.
+  * The lifetime bridge to the massive-star table now starts at 5 M☉, so lifetimes stay monotonic.
+* **Not reachable:** Kopp & Lean 2011, Borbély 2016 and Watson & Yellott 2012 refuse automated access (HTTP 403), and Schaller 1992, Gough 1981, Hofstetter 1947, Moon & Spencer, Kasten & Young, Meinel, Kasten & Czeplak, Shlaer, Blackwell, Smith 1991 and ANSI S3.5 have no known open full text on a reachable host. Their values remain unchecked.
+* **Open citation question:** the Moon & Spencer DOI in the register points to a 1945 paper on non-uniform surrounds. Whether that paper contains the pupil formula is unverified.
 * Vision blur scaling (K_BLUR) is not fitted. Compared with Smith 1991, the model may be optimistic about recognition at distance.
 * Twilight illuminance is an order-of-magnitude table, and the ANSI S3.5 standard was not accessed.
 * Utility weights, relationship dynamics, transmission constants and weather are design choices. Decisions and speech acts have no register entries yet; this is recorded as a gap in `docs/COVERAGE.md`.
@@ -63,7 +68,7 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
 ## Most important unfinished milestone
 
-**Ground the parameters that decide outcomes.** Compare each `value_check = "not yet"` parameter with its source text. Start with the vision constants (K_BLUR, the twilight table) and the illness and transmission constants, because they decide who recognises whom and who falls ill. Record each comparison with page or table references, and replace design weights in the social model with sourced ones where literature exists, or mark them explicitly.
+**Ground the vision parameters that decide who recognises whom** (in progress). The open-access astrophysics, incubation, constants and ramp values are now checked. The remaining outcome-deciding values are K_BLUR, the twilight table, the pupil and accommodation formulas and the hearing thresholds, and their sources are not reachable from this environment. They need library access, or a replacement with open-access measurements (for example open studies of face recognition versus distance and illuminance) that are read and recorded in `research/value_checks.json`. Transmission and social weights are design values and should either gain sources or stay explicitly marked.
 
 After that:
 

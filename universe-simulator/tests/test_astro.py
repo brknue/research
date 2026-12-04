@@ -47,6 +47,24 @@ class TestStars(unittest.TestCase):
         self.assertTrue(all(a > b for a, b in zip(ts, ts[1:])), ts)
         self.assertTrue(0.002 < stars.ms_lifetime_gyr(40) < 0.008)
 
+    def test_mass_luminosity_matches_eker_2015(self):
+        """Rules: ASTRO-MLR-01. Within 0.38-32 Msun the relation follows Eker et al. (2015)
+        Table 4 quadratic, log L = -0.705 x^2 + 4.655 x - 0.025 (x = log M, sigma 0.130 dex),
+        shifted by +0.025 dex so the Sun stays at 1 Lsun. The previous textbook relation
+        differed by up to 0.40 dex and fails this test. Outside the range the relation is
+        continuous and monotonic."""
+        import math
+        for m in [0.4, 0.5, 0.7, 1.0, 1.5, 2.4, 3, 5, 7, 10, 15, 20, 30]:
+            x = math.log10(m)
+            eker = -0.705 * x * x + 4.655 * x - 0.025
+            self.assertLess(abs(math.log10(stars.luminosity_ref_lsun(m)) - eker), 0.03, m)
+        for edge in (0.38, 32.0):
+            lo, hi = stars.luminosity_ref_lsun(edge * 0.9999), stars.luminosity_ref_lsun(edge * 1.0001)
+            self.assertLess(abs(math.log10(hi / lo)), 0.002, edge)
+        ms = [0.08, 0.1, 0.2, 0.38, 0.5, 1, 5, 32, 60, 120]
+        ls = [stars.luminosity_ref_lsun(m) for m in ms]
+        self.assertTrue(all(a < b for a, b in zip(ls, ls[1:])), ls)
+
     def test_gough_brightening(self):
         """Rules: ASTRO-LUM-01. Gough (1981): L(t) = [1 + 0.4 (1 - t/t_sun)]^-1, so the
         zero-age Sun has about 0.714 of today's luminosity."""

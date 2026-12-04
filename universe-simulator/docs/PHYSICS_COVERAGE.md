@@ -8,12 +8,12 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 | Kepler's equation for position | implemented | ASTRO-KEPLER-02 | Exact to 1e-12; no perturbations or precession | Daily star distance and declination |
 | Many-body dynamics, tides | deferred | — | — | — |
 | Cosmology (expansion, structure formation) | outside | — | The region is a static box | — |
-| Gas cooling and collapse physics | approximated | ASTRO-SF-01 | eps_ff = 0.01 per free-fall time; no cooling or turbulence model | Star formation rate in origins mode |
-| Initial mass function | implemented | ASTRO-IMF-01 | 0.08 Msun to the upper limit; brown dwarfs excluded | Which stars exist |
-| Mass-luminosity relation | approximated | ASTRO-MLR-01 | Piecewise; scatter ignored | Star luminosity |
-| Stellar lifetimes | approximated | ASTRO-TMS-01 | Table values above 9 Msun not yet checked against the source | When stars die |
+| Gas cooling and collapse physics | approximated | ASTRO-SF-01 | eps_ff = 0.01 per free-fall time (checked against Krumholz & Tan 2007); no cooling or turbulence model | Star formation rate in origins mode |
+| Initial mass function | implemented, values checked against Kroupa 2001 eq. 2 | ASTRO-IMF-01 | 0.08 Msun to the upper limit; brown dwarfs excluded | Which stars exist |
+| Mass-luminosity relation | implemented, values checked against Eker 2015 Table 4 | ASTRO-MLR-01 | Quadratic fit within 0.38–32 Msun (scatter 0.13 dex ignored); power-law extrapolation outside | Star luminosity and lifetimes |
+| Stellar lifetimes | approximated | ASTRO-TMS-01 | Fuel estimate to 5 Msun, bridge to 9 Msun; table values above 9 Msun not yet checked against the source (unreachable) | When stars die |
 | Main-sequence brightening | approximated | ASTRO-LUM-01 | Solar law applied to all masses | Planet climate over Gyr |
-| Stellar remnants | approximated | ASTRO-IFMR-01 | White dwarfs from a relation; NS/BH assumed | Remnant census, SN energy |
+| Stellar remnants | approximated | ASTRO-IFMR-01 | White-dwarf relation checked against Kalirai 2008 sect. 8; NS/BH masses assumed | Remnant census, SN energy |
 | Nucleosynthesis, element yields | deferred | — | — | — |
 | Mass budget across the boundary | implemented | ASTRO-BUDGET-01 | Relative error about 3e-15 (300 Myr run) | Checked every step |
 | Radiative equilibrium | implemented, calibrated | CLIM-TEQ-01 | 255 K for Earth within 1 K | Planet temperature labels |
