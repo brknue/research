@@ -291,6 +291,7 @@ class World:
             if c:
                 c["fluct"] = round(0.7 * c["fluct"] + self._draw(f"body{pid}", lambda s: s.gauss(0, 0.8)), 4)
             p["body"].age_years += 1 / 365.0
+            p["mind"].relax_resentment(self.t, 1.0)
         imp = self.cfg["infection_import_per_day"]
         if imp > 0 and self._draw("import", lambda s: s.chance(imp)):
             cands = [q for q in sorted(self.people) if not self._immune_or_ill(q)]
@@ -698,7 +699,7 @@ class World:
                              place=p["place"])
         p["mind"].adjust(self.t, q["id"], "familiarity", 0.01, eid, "greeted")
         if q_knows:
-            q["mind"].adjust(self.t, p["id"], "affection", 0.01, eid, "was greeted")
+            q["mind"].adjust(self.t, p["id"], "affection", 0.01, eid, "was greeted", saturating=True)
             q["mind"].remember(self.t, "greeted_by", {"who": p["id"]}, "observed", 0.9, event_id=eid, about=[p["id"]])
             self.expectations = [e for e in self.expectations if not (e["observer"] == q["id"] and e["target"] == p["id"])]
             self._maybe_converse(p, q, eid)
@@ -796,7 +797,7 @@ class World:
                    "inferred", 0.6, salience=0.25 + 0.5 * p_snub, event_id=eid, about=[q["id"]])
         m.believe(self.t, f"snub:{eid}", {"who": q["id"], "p_snub": round(p_snub, 3)}, 0.6, "inferred", [eid])
         if p_snub > 0.1:
-            m.adjust(self.t, q["id"], "resentment", 0.25 * p_snub, eid, "felt ignored")
+            m.add_grievance(self.t, q["id"], 0.25 * p_snub, eid, "felt ignored")
             m.adjust(self.t, q["id"], "affection", -0.05 * p_snub, eid, "felt ignored")
         if p_snub > 0.35:
             m.goals.append({"kind": "raise_grievance", "with": q["id"], "about_event": eid, "since": self.t})
@@ -915,8 +916,8 @@ class World:
             if self._draw(f"dec{li['id']}", lambda s: s.chance(laugh_p)):
                 self.emit_sound(li, "laugh", "raised")
                 self.add_event("laughed", [li["id"]], {"at_joke_by": sp["id"]}, [cause(eid)], place=c["place"])
-                lm.adjust(self.t, sp["id"], "affection", 0.02, eid, "shared a laugh")
-                sm.adjust(self.t, li["id"], "affection", 0.015, eid, "shared a laugh")
+                lm.adjust(self.t, sp["id"], "affection", 0.02, eid, "shared a laugh", saturating=True)
+                sm.adjust(self.t, li["id"], "affection", 0.015, eid, "shared a laugh", saturating=True)
         elif topic == "small_talk":
             lm.adjust(self.t, sp["id"], "familiarity", 0.005, eid, "talked")
         elif topic == "news":
@@ -1022,7 +1023,7 @@ class World:
             delta = (old["value"]["p_snub"] - new_p) * 0.25
             if delta > 0:
                 sp["mind"].adjust(self.t, li["id"], "resentment", -delta, reid, "heard an explanation")
-                sp["mind"].adjust(self.t, li["id"], "affection", 0.02, reid, "talked it through")
+                sp["mind"].adjust(self.t, li["id"], "affection", 0.02, reid, "talked it through", saturating=True)
         li["mind"].remember(self.t, "learned", {"that": f"{sp['name']} felt ignored", "explained": explanation},
                             "told", 0.8, salience=0.35, event_id=reid, about=[sp["id"]])
         li["mind"].believe(self.t, f"was_thought_ignoring:{sp['id']}", True, 0.8, "told", [reid])
@@ -1104,7 +1105,7 @@ class World:
                 self.greeted[_pair(p["id"], f["id"])] = self.t
                 eid = self.add_event("visited", [p["id"], f["id"]], {"friend_home": True}, [cause(aev)], place=place)
                 f["mind"].remember(self.t, "visited_by", {"who": p["id"]}, "observed", 0.9, salience=0.3, event_id=eid, about=[p["id"]])
-                f["mind"].adjust(self.t, p["id"], "affection", 0.02, eid, "came to visit")
+                f["mind"].adjust(self.t, p["id"], "affection", 0.02, eid, "came to visit", saturating=True)
                 if f["act"] is None or f["act"]["kind"] != "conversation":
                     self.start_conversation([p["id"], f["id"]], eid, minutes=self._draw("conv", lambda s: s.randint(10, 30)))
             else:

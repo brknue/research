@@ -1,11 +1,12 @@
-"""Save format, validation, migration and state hashing (rules SAVE-*).
+"""Save format, validation, migration and state hashing (rules SAVE-FORMAT-01,
+SAVE-VALIDATE-01, SAVE-MIGRATE-01).
 
 Format: gzip-compressed canonical JSON with an envelope
   {"format": "worldsim-save", "schema_version": N, "sha256": <payload digest>, "payload": {...}}
 
 * Writes are atomic: temp file in the same directory, fsync, rename. The
   previous file is kept as ``<name>.bak``. A crash mid-write leaves the old
-  save intact (tested by tests/test_persist.py).
+  save intact (tested in tests/test_persist_time_security.py).
 * Loads are bounded (compressed and decompressed size limits), checksummed and
   structurally validated before any World object is built. A malformed or
   hostile file raises SaveError and changes nothing on disk.

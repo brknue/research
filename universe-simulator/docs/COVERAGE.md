@@ -1,0 +1,39 @@
+# Coverage register
+
+Status meanings:
+
+* **researched**: sources recorded, not yet in code.
+* **implemented**: in code, affects the world, tested.
+* **calibrated**: implemented, and compared against a measured reference with a stated tolerance.
+* **design**: implemented as an explicit modelling choice with no empirical claim.
+* **deferred**: not present.
+
+The basis column gives rule IDs from `research/evidence.toml`. Tests named here are in `tests/`; demonstrations are in `docs/acceptance/`.
+
+| Feature | Basis | Status | Observable consequence | Test / demonstration | Limitation |
+|---|---|---|---|---|---|
+| Two-body orbit and year length | PHYS-KEPLER-01, ASTRO-ORBIT-01 | **calibrated** (7e-8 vs sidereal year, tolerance 1e-6) | Seasons, star distance, day length | `tools/reference_case.py`, acceptance F | No perturbations |
+| Stellar population in origins mode (IMF, lifetimes, remnants, mass budget) | ASTRO-IMF-01, ASTRO-TMS-01, ASTRO-IFMR-01, ASTRO-BUDGET-01 | implemented | Star census, planet climates over Myr | `test_astro.py` | Parameter values not yet compared with source texts; no element yields |
+| Planet energy balance | CLIM-TEQ-01, CLIM-EBM0-01, CLIM-EBM1-01 | implemented (T_eq calibrated to 255 K) | Liquid-water labels | `test_astro.py` | Earth coefficients applied to other planets |
+| Origins → inhabited transition | — | **deferred** | — | — | The settlement is seeded; it is not grown from origins mode |
+| Sun position, daylight, twilight, cloud | SKY-* | implemented | Lux at each place every minute | `test_sky_vision_hearing.py` | Twilight table is order-of-magnitude (gap) |
+| Weather, water, crops | ENV-* | design | Mud, well level, market food | `test_body_mind_settlement.py` | Not fitted to station data |
+| Terrain, places, routes with steps and slopes | ROUTE-COST-01 | implemented | Who can reach where, travel times | acceptance B | Hand-built map |
+| Vision: refractive error, accommodation, pupil, light, distance → identification | VIS-* | implemented | Recognition succeeds or fails | acceptance A, D; `test_sky_vision_hearing.py` | K_BLUR not fitted; may be optimistic compared with Smith 1991 |
+| Corrective lenses (wear, forget, break) | VIS-DEFOCUS-01 | implemented | Recognition with and without glasses | acceptance A | No lens-making |
+| Hearing and voice recognition in noise | AUD-* | implemented | Greetings heard or missed | acceptance A | Free-field acoustics |
+| Mobility: wheelchair, steps, slope limit, wet ground | ROUTE-COST-01 | implemented | Routes exist or not; travel time | acceptance B | Participatory input not yet obtained (gap recorded) |
+| Environment-dependent participation (activity depends on the environment, not the person alone) | ROUTE-COST-01 (sources: Shumway-Cook 2002, Meyers 2002, Rosenberg 2012, Hammel 2008) | implemented | Dara's gathering option appears only when a route exists *and* she knows of it | acceptance B | Weights are design |
+| Fluctuating condition (knee osteoarthritis pain driven by recent load) | ILL-KNEE-01 | implemented (simplified) | Pain changes walking speed and choices | `test_body_mind_settlement.py` | The weather link is a labelled hypothesis, off by default |
+| Infectious illness course (incubation, symptoms, recovery, transmission) | ILL-RESP-01 (Lessler 2009) | implemented | Work vs rest, help, secondary cases | acceptance C | Single pathogen; transmission constants are design |
+| Sleep and fatigue | BODY-SLEEP-01 (two-process model) | implemented | When people sleep; performance | `test_body_mind_settlement.py` | — |
+| Needs and decision with recorded reasons | none yet (gap: no register entry) | design | Every choice logs options and utility terms | acceptance C (`decision_record`) | Utility weights are design |
+| Episodic memory, beliefs with versions, belief revision | MIND-MEM-01, MIND-BELIEF-01 | design | Different witnesses remember differently; earlier belief kept | acceptance D | No forgetting curve calibration |
+| Relationships, trust, promises, gratitude | MIND-REL-01 | design | Help, snubs, trust changes with causes | acceptance A, C | — |
+| Speech acts and information spread | none yet (gap: no register entry) | design | Telling changes another person's plans | acceptance B, D | No language model; utterances are structured data |
+| Culture, technology, institutions | — | **deferred** (no register entries) | — | — | Gap stated in `research/INDEX.md` |
+| Evolution, ecology beyond crops | — | **deferred** | — | — | Thin coverage |
+| Playback independent of world | TIME-PLAYBACK-01 | implemented | Same hash at 1×, 600×, headless, after pause | acceptance E; `test_persist_time_security.py` | — |
+| Save / restore / replay / review / branch | SAVE-*, REC-* | implemented | Checkpoints, review mode, branches | acceptance E, H | — |
+| Isolation | SEC-* | implemented (host-dependent layers) | Network-less engine as uid 65534 | acceptance H; `docs/THREAT_MODEL.md` | Not unbreakable; see gaps |
+| Emergence reporting | G pre-registered seeds | implemented | Patterns vs anecdotes over 5 seeds | acceptance G | 5 seeds × 14 days is a small sample |

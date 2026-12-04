@@ -1,0 +1,430 @@
+{
+ "checked_at": "2026-12-04",
+ "method": "Crossref /works/{doi}; title word overlap >= 0.6 and year +/- 1",
+ "sources": {
+  "SRC-KROUPA-2001": {
+   "doi": "10.1046/j.1365-8711.2001.04022.x",
+   "crossref_title": "On the variation of the initial mass function",
+   "crossref_year": 2001,
+   "crossref_container": "Monthly Notices of the Royal Astronomical Society",
+   "first_author": "Kroupa",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-GOUGH-1981": {
+   "doi": "10.1007/bf00151270",
+   "crossref_title": "Solar interior structure and luminosity variations",
+   "crossref_year": 1981,
+   "crossref_container": "Solar Physics",
+   "first_author": "Gough",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KALIRAI-2008": {
+   "doi": "10.1086/527028",
+   "crossref_title": "The Initial‐Final Mass Relation: Direct Constraints at the Low‐Mass End",
+   "crossref_year": 2008,
+   "crossref_container": "The Astrophysical Journal",
+   "first_author": "Kalirai",
+   "title_overlap": 0.78,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-SCHALLER-1992": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.1051/aas:1998388",
+    "title": "Grids of stellar models",
+    "year": 1998
+   }
+  },
+  "SRC-KRUMHOLZ-TAN-2007": {
+   "doi": "10.1086/509101",
+   "crossref_title": "Slow Star Formation in Dense Gas: Evidence and Implications",
+   "crossref_year": 2007,
+   "crossref_container": "The Astrophysical Journal",
+   "first_author": "Krumholz",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-EKER-2015": {
+   "doi": "10.1088/0004-6256/149/4/131",
+   "crossref_title": "MAIN-SEQUENCE EFFECTIVE TEMPERATURES FROM A REVISED MASS–LUMINOSITY RELATION BASED ON ACCURATE PROPERTIES",
+   "crossref_year": 2015,
+   "crossref_container": "The Astronomical Journal",
+   "first_author": "Eker",
+   "title_overlap": 0.92,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-PRSA-2016": {
+   "doi": "10.3847/0004-6256/152/2/41",
+   "crossref_title": "NOMINAL VALUES FOR SELECTED SOLAR AND PLANETARY QUANTITIES: IAU 2015 RESOLUTION B3\n                    <sup>*</sup>\n                    <sup>†</sup>",
+   "crossref_year": 2016,
+   "crossref_container": "The Astronomical Journal",
+   "first_author": "Prša",
+   "title_overlap": 0.92,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-CODATA-2018": {
+   "doi": "10.1103/revmodphys.93.025010",
+   "crossref_title": "CODATA recommended values of the fundamental physical constants: 2018",
+   "crossref_year": 2021,
+   "crossref_container": "Reviews of Modern Physics",
+   "first_author": "Tiesinga",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KOPP-LEAN-2011": {
+   "doi": "10.1029/2010gl045777",
+   "crossref_title": "A new, lower value of total solar irradiance: Evidence and climate significance",
+   "crossref_year": 2011,
+   "crossref_container": "Geophysical Research Letters",
+   "first_author": "Kopp",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ALMANAC-YEAR": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.1093/acprof:oso/9780198508410.003.0012",
+    "title": "The making of astronomical tables in HM Nautical Almanac Office",
+    "year": 2003
+   }
+  },
+  "SRC-IERS-2010": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.1007/978-3-642-32998-2_10",
+    "title": "The 2010 Reference Edition of the IERS Conventions",
+    "year": 2012
+   }
+  },
+  "SRC-BUDYKO-1969": {
+   "doi": "10.3402/tellusa.v21i5.10109",
+   "crossref_title": "The effect of solar radiation variations on the climate of the\n                        Earth",
+   "crossref_year": 1969,
+   "crossref_container": "Tellus A: Dynamic Meteorology and Oceanography",
+   "first_author": "Budyko",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-SELLERS-1969": {
+   "doi": "10.1175/1520-0450(1969)008<0392:agcmbo>2.0.co;2",
+   "crossref_title": "A Global Climatic Model Based on the Energy Balance of the Earth-Atmosphere System",
+   "crossref_year": 1969,
+   "crossref_container": "Journal of Applied Meteorology",
+   "first_author": "Sellers",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-MCGEHEE-2014": {
+   "doi": "10.1137/120871286",
+   "crossref_title": "A Quadratic Approximation to Budyko's Ice-Albedo Feedback Model with Ice Line Dynamics",
+   "crossref_year": 2014,
+   "crossref_container": "SIAM Journal on Applied Dynamical Systems",
+   "first_author": "McGehee",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KOPPARAPU-2013": {
+   "doi": "10.1088/0004-637x/765/2/131",
+   "crossref_title": "HABITABLE ZONES AROUND MAIN-SEQUENCE STARS: NEW ESTIMATES",
+   "crossref_year": 2013,
+   "crossref_container": "The Astrophysical Journal",
+   "first_author": "Kopparapu",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KASTEN-YOUNG-1989": {
+   "doi": "10.1364/ao.28.004735",
+   "crossref_title": "Revised optical air mass tables and approximation formula",
+   "crossref_year": 1989,
+   "crossref_container": "Applied Optics",
+   "first_author": "Kasten",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KASTEN-CZEPLAK-1980": {
+   "doi": "10.1016/0038-092x(80)90391-6",
+   "crossref_title": "Solar and terrestrial radiation dependent on the amount and type of cloud",
+   "crossref_year": 1980,
+   "crossref_container": "Solar Energy",
+   "first_author": "Kasten",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-MEINEL-1976": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.1016/0038-092x(76)90016-5",
+    "title": "Energy transfer in a large-scale thermal solar power farm",
+    "year": 1976
+   }
+  },
+  "SRC-LITTLEFAIR-1985": {
+   "doi": "10.1177/14771535850170040401",
+   "crossref_title": "The luminous efficacy of daylight: a review",
+   "crossref_year": 1985,
+   "crossref_container": "Lighting Research &amp; Technology",
+   "first_author": "Littlefair",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-WATSON-YELLOTT-2012": {
+   "doi": "10.1167/12.10.12",
+   "crossref_title": "A unified formula for light-adapted pupil size",
+   "crossref_year": 2012,
+   "crossref_container": "Journal of Vision",
+   "first_author": "Watson",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-MOON-SPENCER-1945": {
+   "doi": "10.1364/josa.35.000233",
+   "crossref_title": "The Visual Effect of Non-Uniform Surrounds*",
+   "crossref_year": 1945,
+   "crossref_container": "Journal of the Optical Society of America",
+   "first_author": "Moon",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-HOFSTETTER-1947": {
+   "doi": "10.1097/00006324-194704000-00030",
+   "crossref_title": "A USEFUL AGE-AMPLITUDE FORMULA",
+   "crossref_year": 1947,
+   "crossref_container": "Optometry and Vision Science",
+   "first_author": "Hofstetter",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-SMITH-1991": {
+   "doi": "10.1097/00006324-199108000-00004",
+   "crossref_title": "Relation between Spherical Refractive Error and Visual Acuity",
+   "crossref_year": 1991,
+   "crossref_container": "Optometry and Vision Science",
+   "first_author": "SMITH",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-SHLAER-1937": {
+   "doi": "10.1085/jgp.21.2.165",
+   "crossref_title": "THE RELATION BETWEEN VISUAL ACUITY AND ILLUMINATION",
+   "crossref_year": 1937,
+   "crossref_container": "Journal of General Physiology",
+   "first_author": "Shlaer",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-BLACKWELL-1946": {
+   "doi": "10.1364/josa.36.000624",
+   "crossref_title": "Contrast Thresholds of the Human Eye",
+   "crossref_year": 1946,
+   "crossref_container": "Journal of the Optical Society of America",
+   "first_author": "Blackwell",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-NASANEN-1999": {
+   "doi": "10.1016/s0042-6989(99)00096-6",
+   "crossref_title": "Spatial frequency bandwidth used in the recognition of facial images",
+   "crossref_year": 1999,
+   "crossref_container": "Vision Research",
+   "first_author": "Näsänen",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-COSTEN-1996": {
+   "doi": "10.3758/bf03213093",
+   "crossref_title": "Effects of high-pass and low-pass spatial filtering on face identification",
+   "crossref_year": 1996,
+   "crossref_container": "Perception &amp; Psychophysics",
+   "first_author": "Costen",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-OLSEN-1998": {
+   "doi": "10.1044/1059-0889(1998/012)",
+   "crossref_title": "Average Speech Levels and Spectra in Various Speaking/Listening Conditions",
+   "crossref_year": 1998,
+   "crossref_container": "American Journal of Audiology",
+   "first_author": "Olsen",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ANSI-S3.5-1997": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.3789/ansi.niso.z39.87-2006r2017",
+    "title": "ANSI/NISO Z39.87-2006 (R2017), Data Dictionary - Technical Metadata for Digital Still Images",
+    "year": null
+   }
+  },
+  "SRC-PLOMP-1978": {
+   "doi": "10.1121/1.381753",
+   "crossref_title": "Auditory handicap of hearing impairment and the limited benefit of hearing aids",
+   "crossref_year": 1978,
+   "crossref_container": "The Journal of the Acoustical Society of America",
+   "first_author": "Plomp",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-PLOMP-MIMPEN-1979": {
+   "doi": "10.3109/00206097909072618",
+   "crossref_title": "Improving the Reliability of Testing the Speech Reception Threshold for Sentences",
+   "crossref_year": 1979,
+   "crossref_container": "International Journal of Audiology",
+   "first_author": "Plomp",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-LESSLER-2009": {
+   "doi": "10.1016/s1473-3099(09)70069-6",
+   "crossref_title": "Incubation periods of acute respiratory viral infections: a systematic review",
+   "crossref_year": 2009,
+   "crossref_container": "The Lancet Infectious Diseases",
+   "first_author": "Lessler",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-JENA-2017": {
+   "doi": "10.1136/bmj.j5326",
+   "crossref_title": "Association between rainfall and diagnoses of joint or back pain: retrospective claims analysis",
+   "crossref_year": 2017,
+   "crossref_container": "BMJ",
+   "first_author": "Jena",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-BORBELY-2016": {
+   "doi": "10.1111/jsr.12371",
+   "crossref_title": "The two‐process model of sleep regulation: a reappraisal",
+   "crossref_year": 2016,
+   "crossref_container": "Journal of Sleep Research",
+   "first_author": "Borbély",
+   "title_overlap": 0.88,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-DAAN-1984": {
+   "doi": "10.1152/ajpregu.1984.246.2.r161",
+   "crossref_title": "Timing of human sleep: recovery process gated by a circadian pacemaker",
+   "crossref_year": 1984,
+   "crossref_container": "American Journal of Physiology-Regulatory, Integrative and Comparative Physiology",
+   "first_author": "Daan",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-WIXTED-1991": {
+   "doi": "10.1111/j.1467-9280.1991.tb00175.x",
+   "crossref_title": "On the Form of Forgetting",
+   "crossref_year": 1991,
+   "crossref_container": "Psychological Science",
+   "first_author": "Wixted",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-RICHARDSON-1981": {
+   "doi": "10.1029/wr017i001p00182",
+   "crossref_title": "Stochastic simulation of daily precipitation, temperature, and solar radiation",
+   "crossref_year": 1981,
+   "crossref_container": "Water Resources Research",
+   "first_author": "Richardson",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ADA-2010": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.1002/9781119900276.ch9",
+    "title": "Toilet Rooms &amp; Bathing Facilities",
+    "year": 2023
+   }
+  },
+  "SRC-SHUMWAY-COOK-2002": {
+   "doi": "10.1093/ptj/82.7.670",
+   "crossref_title": "Environmental Demands Associated With Community Mobility in Older Adults With and Without Mobility Disabilities",
+   "crossref_year": 2002,
+   "crossref_container": "Physical Therapy",
+   "first_author": "Shumway-Cook",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-MEYERS-2002": {
+   "doi": "10.1016/s0277-9536(01)00269-6",
+   "crossref_title": "Barriers, facilitators, and access for wheelchair users: sbstantive and methodologic lessons from a pilot study of environmental effects",
+   "crossref_year": 2002,
+   "crossref_container": "Social Science &amp; Medicine",
+   "first_author": "Meyers",
+   "title_overlap": 0.94,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ROSENBERG-2012": {
+   "doi": "10.1093/geront/gns119",
+   "crossref_title": "Outdoor Built Environment Barriers and Facilitators to Activity among Midlife and Older Adults with Mobility Disabilities",
+   "crossref_year": 2012,
+   "crossref_container": "The Gerontologist",
+   "first_author": "Rosenberg",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-HAMMEL-2008": {
+   "doi": "10.1080/09638280701625534",
+   "crossref_title": "What does participation mean? An insider perspective from people with disabilities",
+   "crossref_year": 2008,
+   "crossref_container": "Disability and Rehabilitation",
+   "first_author": "Hammel",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-SPIEGEL-TURNER-2012": {
+   "doi": "10.1073/pnas.1111694108",
+   "crossref_title": "Bayesian analysis of the astrobiological implications of life’s early emergence on Earth",
+   "crossref_year": 2011,
+   "crossref_container": "Proceedings of the National Academy of Sciences",
+   "first_author": "Spiegel",
+   "title_overlap": 0.91,
+   "year_match": true,
+   "status": "ok"
+  }
+ }
+}

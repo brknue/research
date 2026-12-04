@@ -19,6 +19,10 @@ from __future__ import annotations
 import math
 
 SOURCES = ("observed", "heard", "inferred", "told", "record", "felt")
+# Design choice (MIND-REL-01), not from a source: time constant for resentment to
+# fade without new grievances. 21 days means a half-life of about 15 days.
+RESENTMENT_TAU_DAYS = 21.0
+
 REL_FIELDS = ("familiarity", "affection", "trust_promises", "trust_skill", "resentment",
               "gratitude", "attraction", "dependence", "commitment")
 
@@ -83,15 +87,50 @@ class Mind:
                            "dependence": 0.0, "commitment": 0.0, "last_contact": None}
         return self.rel[k]
 
-    def adjust(self, t: int, other: int, fld: str, delta: float, event_id=None, why: str = ""):
+    def adjust(self, t: int, other: int, fld: str, delta: float, event_id=None, why: str = "",
+               saturating: bool = False):
+        """Change one scalar relationship field and log it (MIND-REL-01).
+
+        With saturating=True a positive delta is scaled by the room left below the
+        ceiling (design choice), so many small repeated experiences approach but do
+        not pin the value at 1.0.
+        """
         r = self.r(other)
         old = r[fld]
         if not isinstance(old, (int, float)) or isinstance(old, bool):
             raise TypeError(f"relationship field {fld} is not a scalar; use its own update method")
         lo, hi = (-1.0, 1.0) if fld == "affection" else (0.0, 1.0)
+        if saturating and delta > 0 and old > 0:
+            delta *= (hi - old) / hi
         r[fld] = round(max(lo, min(hi, old + delta)), 6)
         self.rel_history.setdefault(str(other), []).append(
             {"t": t, "field": fld, "from": old, "to": r[fld], "event": event_id, "why": why})
+
+    def add_grievance(self, t: int, other: int, delta: float, event_id=None, why: str = ""):
+        """Raise resentment by delta scaled by the room left below the ceiling (MIND-REL-01).
+
+        Design choice: increments shrink as resentment approaches 1.0, so a run of
+        perceived snubs approaches the ceiling without pinning it there.
+        """
+        self.adjust(t, other, "resentment", delta, event_id, why, saturating=True)
+
+    def relax_resentment(self, t: int, days: float):
+        """Resentment relaxes towards zero without new grievances (MIND-REL-01, design).
+
+        Time constant RESENTMENT_TAU_DAYS. Each change is logged in rel_history; values
+        below 0.001 are set to zero so the history does not grow forever.
+        """
+        f = math.exp(-days / RESENTMENT_TAU_DAYS)
+        for k in sorted(self.rel):
+            old = self.rel[k]["resentment"]
+            if old <= 0.0:
+                continue
+            new = round(old * f, 6)
+            if new < 0.001:
+                new = 0.0
+            self.rel[k]["resentment"] = new
+            self.rel_history.setdefault(k, []).append(
+                {"t": t, "field": "resentment", "from": old, "to": new, "event": None, "why": "time passed"})
 
     def record_promise(self, t: int, other: int, kept: bool, event_id=None, why: str = ""):
         """trust_promises is a Beta(kept + 1, broken + 1) count pair (MIND-REL-01)."""

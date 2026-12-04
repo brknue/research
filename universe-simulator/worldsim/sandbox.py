@@ -1,4 +1,4 @@
-"""Least-privilege runtime for the simulation engine (rules SEC-*).
+"""Least-privilege runtime for the simulation engine (rule SEC-SANDBOX-01).
 
 Two layers. The threat model (docs/THREAT_MODEL.md) explains which layer
 stops what, and which claims were observed rather than only configured.

@@ -3,8 +3,8 @@
  "checkpoint": {
   "checkpoint": "c0",
   "t": 173760,
-  "sha256": "57e0eb48fbd2b4ffb3eec22f2316d1c3a0b077b60363466ab6a56d122a6fb1be",
-  "state_hash": "57e0eb48fbd2b4ffb3eec22f2316d1c3a0b077b60363466ab6a56d122a6fb1be"
+  "sha256": "3c20001fa984e8cb68d969dc959cb650f03aeb0f3530b817ee46a0451b67e8df",
+  "state_hash": "3c20001fa984e8cb68d969dc959cb650f03aeb0f3530b817ee46a0451b67e8df"
  },
  "days": 9,
  "illness_window": [
@@ -52,51 +52,52 @@
  ],
  "cai_choices_in_window": {
   "ill": {
-   "rest": 58,
-   "drink": 13,
-   "idle": 5,
+   "drink": 12,
+   "rest": 60,
+   "idle": 6,
    "sleep": 51,
    "eat": 10,
-   "market": 4,
-   "collect_food": 2
+   "market": 1,
+   "work": 3,
+   "collect_food": 1
   },
   "control": {
-   "rest": 27,
    "drink": 14,
-   "idle": 19,
-   "sleep": 52,
-   "eat": 10,
-   "work": 8,
+   "rest": 30,
+   "idle": 16,
+   "sleep": 53,
+   "eat": 11,
+   "work": 10,
+   "collect_food": 3,
    "market": 11,
-   "fetch_water": 2,
-   "collect_food": 18
+   "fetch_water": 2
   }
  },
  "example_decision": {
-  "id": 1553,
-  "t": 175724,
+  "id": 1506,
+  "t": 175723,
   "situation": "next activity",
   "options": [
    {
     "action": "sleep",
-    "utility": 1.3432,
+    "utility": 1.378,
     "terms": {
-     "sleep_pressure": 0.345,
+     "sleep_pressure": 0.357,
      "night": true
     }
    },
    {
     "action": "eat",
-    "utility": 0.7491,
+    "utility": 0.6883,
     "terms": {
-     "hunger_kcal": 524
+     "hunger_kcal": 482
     }
    },
    {
     "action": "drink",
-    "utility": 0.78,
+    "utility": 0.81,
     "terms": {
-     "thirst_l": 0.65
+     "thirst_l": 0.68
     }
    },
    {
@@ -151,6 +152,14 @@
    }
   ],
   [
+   180165,
+   "felt_unwell",
+   {
+    "felt": 0.2084,
+    "description": "feels hot, achy and tired"
+   }
+  ],
+  [
    180870,
    "felt_better",
    {
@@ -171,7 +180,7 @@
    }
   ],
   [
-   176235,
+   176805,
    "noticed_cough",
    [
     7
@@ -182,7 +191,51 @@
    }
   ],
   [
-   176250,
+   176820,
+   "noticed_cough",
+   [
+    7
+   ],
+   {
+    "who": 3,
+    "how": "voice"
+   }
+  ],
+  [
+   177705,
+   "noticed_cough",
+   [
+    7
+   ],
+   {
+    "who": 3,
+    "how": "voice"
+   }
+  ],
+  [
+   177720,
+   "noticed_cough",
+   [
+    7
+   ],
+   {
+    "who": 3,
+    "how": "voice"
+   }
+  ],
+  [
+   177721,
+   "health_reply",
+   [
+    3,
+    7
+   ],
+   {
+    "reply": "not feeling well"
+   }
+  ],
+  [
+   177735,
    "noticed_cough",
    [
     7
@@ -193,7 +246,29 @@
    }
   ],
   [
-   176250,
+   177780,
+   "noticed_cough",
+   [
+    7
+   ],
+   {
+    "who": 3,
+    "how": "voice"
+   }
+  ],
+  [
+   177795,
+   "noticed_cough",
+   [
+    7
+   ],
+   {
+    "who": 3,
+    "how": "voice"
+   }
+  ],
+  [
+   177967,
    "health_reply",
    [
     3,
@@ -204,7 +279,7 @@
    }
   ],
   [
-   176265,
+   177975,
    "noticed_cough",
    [
     7
@@ -215,73 +290,7 @@
    }
   ],
   [
-   176295,
-   "health_reply",
-   [
-    3,
-    7
-   ],
-   {
-    "reply": "not feeling well"
-   }
-  ],
-  [
-   176310,
-   "noticed_cough",
-   [
-    7
-   ],
-   {
-    "who": 3,
-    "how": "voice"
-   }
-  ],
-  [
-   176325,
-   "noticed_cough",
-   [
-    7
-   ],
-   {
-    "who": 3,
-    "how": "voice"
-   }
-  ],
-  [
-   176360,
-   "health_reply",
-   [
-    3,
-    7
-   ],
-   {
-    "reply": "not feeling well"
-   }
-  ],
-  [
-   176370,
-   "noticed_cough",
-   [
-    7
-   ],
-   {
-    "who": 3,
-    "how": "voice"
-   }
-  ],
-  [
-   176385,
-   "noticed_cough",
-   [
-    7
-   ],
-   {
-    "who": 3,
-    "how": "voice"
-   }
-  ],
-  [
-   176388,
+   177975,
    "health_reply",
    [
     3,
@@ -292,59 +301,19 @@
    }
   ]
  ],
- "n_observed": 68,
- "help": [
-  [
-   176464,
-   "help_offered",
-   [
-    7,
-    3
-   ],
-   {
-    "task": "fetch water"
-   }
-  ],
-  [
-   176548,
-   "help_given",
-   [
-    7,
-    3
-   ],
-   {
-    "task": "fetched water",
-    "litres": 12.0
-   }
-  ]
- ],
- "later": {
-  "gratitude_after_help": 0.15,
-  "gratitude_in_control": 0.0
+ "n_observed": 25,
+ "help": [],
+ "later": {},
+ "help_observation": {
+  "help_events": 0,
+  "cai_told_someone_he_was_unwell": 6,
+  "note": "A water-fetch offer is considered only when the unwell person's household holds under 10 L (world.py _offer_help). No offer in this run means nobody learned of the illness while that need existed, or the helper chose not to offer; decision records show which."
  },
  "secondary_infections_in_branch": [
   [
-   177525,
+   176520,
    [
     5
-   ]
-  ],
-  [
-   179130,
-   [
-    7
-   ]
-  ],
-  [
-   184230,
-   [
-    2
-   ]
-  ],
-  [
-   184230,
-   [
-    8
    ]
   ]
  ],
@@ -369,12 +338,12 @@
    "pass": true,
    "detail": {
     "work [ill, control]": [
-     0,
-     8
+     3,
+     10
     ],
     "rest [ill, control]": [
-     58,
-     27
+     60,
+     30
     ]
    }
   },
@@ -384,16 +353,18 @@
    "detail": null
   },
   {
-   "check": "help was offered (accepted or declined is the people's choice)",
+   "check": "branch starts from the control's checkpoint plus only the declared intervention",
    "pass": true,
-   "detail": null
-  },
-  {
-   "check": "branch and control share the checkpoint state",
-   "pass": true,
-   "detail": "57e0eb48fbd2b4ffb3eec22f2316d1c3a0b077b60363466ab6a56d122a6fb1be"
+   "detail": {
+    "checkpoint_state_hash": "3c20001fa984e8cb68d969dc959cb650f03aeb0f3530b817ee46a0451b67e8df",
+    "reloaded_matches": true,
+    "t": [
+     173760,
+     173760
+    ]
+   }
   }
  ],
- "wall_s": 23.3,
- "mode": "quick"
+ "wall_s": 27.2,
+ "mode": "full"
 }

@@ -1,0 +1,109 @@
+# Universe simulator: a world whose inhabitants live their own history
+
+A first release of a persistent, research-linked simulator. It has two modes:
+
+* **Origins mode**: a bounded star-forming region (10,000 solar masses of gas). Stars form, live and die, planets receive their star's light, and the mass budget is checked every step. Life is a selectable hypothesis and is off by default.
+* **Inhabited mode**: the small river settlement of Riverbend on a temperate planet around a Sun-like star. Ten people live there, each with their own body, senses, memories, beliefs, relationships and needs. Light comes from the star's position, the atmosphere and the clouds. People see and hear through modelled optics and acoustics, decide with what they know, and remember what they experienced.
+
+The core test case is a short-sighted person who fails to recognise a friend across the square at dusk. The light, the distance, her eyes and glasses, his greeting, and what he later thinks happened all come from the same mechanisms. No scripted event decides any of it.
+
+**Where the code lives.** No separate simulator repository was designated, so the code lives in this directory, `universe-simulator/`, on the `universe-simulator` branch of the `research` repository. Nothing outside this directory was changed.
+
+## Quick start (from a clean checkout)
+
+Requirements: Python 3.11 or newer (tested on 3.13.18). No third-party packages. Linux is needed for the operating-system sandbox layers (`unshare`, `setpriv`, `prlimit`). Without them the engine still runs, with only the in-process guard, and the observatory says which layers are active.
+
+```bash
+cd universe-simulator
+```
+
+```bash
+python3 -m worldsim setup
+```
+
+```bash
+python3 -m worldsim run --seed 1 --port 8765
+```
+
+Then open http://127.0.0.1:8765/ in a browser on the same machine. Stop the server with Ctrl+C.
+
+The engine runs in a separate process with no network namespace access, as an unprivileged user. If you are not root, it uses a user namespace where available. `--no-sandbox` disables the OS layers, for debugging only.
+
+## Verification commands
+
+```bash
+python3 -m worldsim verify
+```
+
+This runs 54 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
+
+```bash
+python3 -m worldsim acceptance
+```
+
+This runs acceptance demonstrations A–H and writes `docs/acceptance/REPORT.md` plus one JSON record per demonstration. The full run takes about 6 minutes (333 s measured), because E includes 3 real minutes at 1× and G runs 5 seeds for 14 simulated days each. Add `--quick` for a short version; it simulates the 1× wall clock in E and runs G for 3 days.
+
+```bash
+python3 tools/verify_refs.py
+```
+
+This re-checks every DOI against Crossref and is the only command that needs the network. It writes `research/verification.json`.
+
+```bash
+python3 -m worldsim headless --seed 1 --days 7
+```
+
+This runs the world with rendering disabled and prints the speed and state hash.
+
+```bash
+python3 -m worldsim origins --seed 1 --myr 1000
+```
+
+This runs origins mode.
+
+## Tested environment and measured performance
+
+Measured on 2026-12-04:
+
+* Hardware: Intel Xeon @ 2.30 GHz, 4 cores, 15 GB RAM.
+* Software: Linux 6.18, Python 3.13.18. The UI checks used Playwright 1.63 with Chromium on Node 22.
+* Inhabited mode, headless, 10 people at full fidelity, seed 1:
+  * The first simulated week takes 6.2–6.7 s (about 90,000–97,000× real time, 13,833 events, peak RSS 94 MB). The state hash was identical in all three runs.
+  * Weeks 2–4 take 15–16 s each, about 40,000× real time, with 21,000–24,000 events per week. Thirty days take 57 s.
+  * One steady-state week of history is 10.5 MB as JSON lines, or 0.74 MB gzipped.
+  * The observatory reports achieved speed separately from requested speed. A slower host lowers the achieved speed; it never drops events.
+* Origins mode, default region, seed 1: 1.3 s for 300 simulated million years and 10.2 s for 1,000 million years (cost grows with the number of stars). Mass-budget relative error stayed at or below 3.5e-15.
+
+## Using the observatory
+
+* **Clock bar.** Shows simulated date and time, requested and achieved speed, pause, ±1 minute or hour steps, and the speed choice. Speed is what *you* see. Inside the world every process uses simulated minutes; nobody in the world can read the speed, the pause, or which page you have open.
+* **Settlement.** Map, paths with steps (dashed), light and noise per place, and who is where. Values marked *model state* are the simulation's own numbers; inhabitants do not know them.
+* **People → person.** Body record (model state), what they feel, what others have observed, their aids, recent decisions with every option and its utility terms, memories and versioned beliefs.
+* **"What can they perceive right now?"** The probabilities for detection, appearance, face identity and voice at the current distance and light, from the vision and hearing models. Any blurred picture is labelled as an approximation.
+* **Relationship and "why" views.** For two people: each side's view of the relationship, its history of changes with causes, and the event chain behind a missed greeting.
+* **Event history.** Every event with its causes, labelled *recorded* (direct) or *inferred* (heuristic).
+* **Time, saves and branches.** Save, restore, review the recorded past (this rebuilds a separate world; the live one is untouched), and create a branch from a checkpoint with an intervention such as levelling a doorway.
+* **Research and models.** The research register with sources, claim types and gaps.
+
+## Layout
+
+```
+worldsim/           engine (stdlib only)
+  rng.py events.py clock.py units.py persist.py engine.py engine_main.py server.py sandbox.py views.py
+  astro/            orbits, stars, climate, sky light, origins region
+  world/            vision, hearing, body, mind, settlement, scenarios, actions, world
+observatory/        index.html, app.js, app.css (no external resources; strict CSP)
+research/           evidence.toml (register), verification.json, INDEX.md (generated)
+tests/              unittest suites; every test names the rules it checks
+tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report
+docs/               ARCHITECTURE, COVERAGE, PHYSICS_COVERAGE, THREAT_MODEL, acceptance/
+STATUS.md           what works, what is partial, unknowns, next milestones, resume notes
+```
+
+`data/` holds run data: recordings, checkpoints and branches. It is created on first run and is not committed.
+
+## Honesty notes
+
+* Most numeric parameters have **not** yet been compared with the text of their sources. The register marks each one in `value_check`, and `research/INDEX.md` lists every gap. DOIs and titles *were* checked against Crossref.
+* Many rules are labelled **design**. They are tractable choices, not claims about the world.
+* The sandbox reduces risk; it is not unbreakable. See `docs/THREAT_MODEL.md` for what was observed rather than only configured.

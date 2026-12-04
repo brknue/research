@@ -1,5 +1,5 @@
 """Engine: simulation clock vs playback clock, recording, review and branches
-(rules TIME-*, REC-*, BRANCH-*).
+(rules TIME-PLAYBACK-01, REC-REVIEW-01, REC-BRANCH-01).
 
 The world has one clock: integer simulated minutes, advanced only by
 ``World.run_until``. The observer has a separate playback clock owned by

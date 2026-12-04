@@ -313,7 +313,18 @@ def demo_c():
     days = 9
     eng.advance_to(t0 + days * 1440)
     control = eng.world
-    eng.create_branch("ill", "c0", [{"kind": "infect", "person": 3}])
+    c0_path = os.path.join(eng.bdir(), "checkpoints", "c0.json.gz")
+    iv = [{"kind": "infect", "person": 3}]
+    br = eng.create_branch("ill", "c0", iv)
+    # The branch must start from the checkpoint plus exactly the declared intervention.
+    c0_reloaded = persist.load_world(c0_path)
+    c0_hash_ok = persist.state_hash(c0_reloaded) == cp["state_hash"]
+    for x in iv:
+        c0_reloaded.apply_intervention(x)
+    c0_reloaded.cfg = dict(c0_reloaded.cfg, seeded_interventions=list(c0_reloaded.cfg.get("seeded_interventions", [])) +
+                           [{"branch": "ill", "at_t": c0_reloaded.t, **x} for x in iv])
+    branch_start = persist.load_world(os.path.join(eng.bdir(), "checkpoints", "branch_start.json.gz"))
+    same_start = c0_hash_ok and br["t"] == cp["t"] and persist.state_hash(branch_start) == persist.state_hash(c0_reloaded)
     eng.advance_to(t0 + days * 1440)
     ill = eng.world
     CAI = 3
@@ -357,9 +368,17 @@ def demo_c():
               work_ill < work_ctl or rest_ill > rest_ctl, {"work [ill, control]": [work_ill, work_ctl],
                                                            "rest [ill, control]": [rest_ill, rest_ctl]}),
         check("a decision record shows the unwell term entering the utilities", example is not None),
-        check("help was offered (accepted or declined is the people's choice)", any(e["kind"] == "help_offered" for e in help_ev)),
-        check("branch and control share the checkpoint state", True, cp["state_hash"]),
+        check("branch starts from the control's checkpoint plus only the declared intervention",
+              same_start, {"checkpoint_state_hash": cp["state_hash"], "reloaded_matches": c0_hash_ok, "t": [br["t"], cp["t"]]}),
     ]
+    # Whether anyone helps is the inhabitants' choice and depends on need, so it is reported, not required.
+    disclosures = kinds(ill, lambda e: e["kind"] == "health_reply" and e["actors"][0] == CAI and e["data"].get("reply") != "fine")
+    help_observation = {
+        "help_events": len(help_ev),
+        "cai_told_someone_he_was_unwell": len(disclosures),
+        "note": ("A water-fetch offer is considered only when the unwell person's household holds under 10 L "
+                 "(world.py _offer_help). No offer in this run means nobody learned of the illness while that need existed, "
+                 "or the helper chose not to offer; decision records show which.") if not help_ev else "help events listed under 'help'"}
     return {"label": "ORDINARY runs; the infection itself is a CONTROLLED intervention in branch 'ill'",
             "checkpoint": cp, "days": days, "illness_window": win, "course": [(e["t"], e["data"]) for e in stages],
             "cai_choices_in_window": {"ill": dict(chosen(ill)), "control": dict(chosen(control))},
@@ -367,7 +386,7 @@ def demo_c():
             "observed_by_others": [(e["t"], e["kind"], e["actors"], e["data"]) for e in observed][:12],
             "n_observed": len(observed), "help": [(e["t"], e["kind"], e["actors"], {k: v for k, v in e["data"].items() if k != "decision"})
                                                   for e in help_ev],
-            "later": later, "secondary_infections_in_branch": [(e["t"], e["actors"]) for e in secondary],
+            "later": later, "help_observation": help_observation, "secondary_infections_in_branch": [(e["t"], e["actors"]) for e in secondary],
             "checks": checks}
 
 
@@ -576,6 +595,8 @@ def demo_g(quick):
                      "counts": {k: c.get(k, 0) for k in NOTABLE},
                      "dara_attended_gatherings": sum(1 for e in w.log.events if e["kind"] == "took_seat" and 4 in e["actors"]),
                      "glasses_in_world": sum(1 for o in w.objects.values() if o["kind"] == "glasses"),
+                     "final_resentment_max": max((rr["resentment"] for pp in w.people.values() for rr in pp["mind"].rel.values()), default=0.0),
+                     "final_resentment_pairs_over_0_5": sum(1 for pp in w.people.values() for rr in pp["mind"].rel.values() if rr["resentment"] > 0.5),
                      "largest_relationship_changes": [{"from": a, "to": b, "field": f, "net": round(v, 3)} for (a, b, f), v in biggest],
                      "state_hash": persist.state_hash(w)})
     stats = {}

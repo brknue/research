@@ -1,8 +1,9 @@
 """Read-only views for the observatory (rule OBS-READONLY-01).
 
 Every function takes a World and returns plain data. None of them draws a
-random number, schedules an event or creates a record. tests/test_time.py
-checks this by hashing the world before and after calling every view.
+random number, schedules an event or creates a record.
+tests/test_persist_time_security.py checks this by comparing state hashes of
+runs with and without every view called at each tick.
 
 Each view labels what kind of knowledge it shows:
   "model state"     the engine's underlying truth (inhabitants do not have it)

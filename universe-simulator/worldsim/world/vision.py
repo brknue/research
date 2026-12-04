@@ -16,9 +16,9 @@ VIS-DEFOCUS-01  Geometric optics. Accommodation demand for an object at d is
                 factor K_BLUR = 0.2 that is a DESIGN CALIBRATION to clinical
                 rules of thumb (about 1 D of myopia -> roughly 6/12-6/18).
 VIS-ACCOM-01    Accommodation amplitude falls with age (Duane's data; the
-                Hofstetter average 18.5 - 0.30 x age, floor 0.5 D). ESTABLISHED
+                Hofstetter (1947) average 18.5 - 0.30 x age, floor 0.5 D). ESTABLISHED
                 average; individual scale factor per eye.
-VIS-PUPIL-01    Pupil diameter vs luminance: Moon & Spencer (1944) formula as
+VIS-PUPIL-01    Pupil diameter vs luminance: Moon & Spencer (1945) formula as
                 reviewed by Watson & Yellott (2012). ESTABLISHED average; age
                 reduces it (pupil_scale, design value).
 VIS-LOWLUM-01   Neural acuity worsens at low luminance: +0.3 logMAR per decade

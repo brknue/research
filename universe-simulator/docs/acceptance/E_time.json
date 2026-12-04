@@ -3,15 +3,15 @@
  "checkpoint": {
   "checkpoint": "half",
   "t": 173303,
-  "sha256": "ba6a0645edb27426fa4f681abd8e9c3ce9fd661880685ca12149c4b2179720d6",
-  "state_hash": "ba6a0645edb27426fa4f681abd8e9c3ce9fd661880685ca12149c4b2179720d6"
+  "sha256": "e304ee5a3930a1bb45488656a367ebcd0e1ec2a79fdb7ec1d42225180d1f9c39",
+  "state_hash": "e304ee5a3930a1bb45488656a367ebcd0e1ec2a79fdb7ec1d42225180d1f9c39"
  },
  "target_t": 173306,
- "one_x_mode": "simulated wall clock (0.5 s ticks at 1x)",
- "view_calls_during_runs": 519,
+ "one_x_mode": "real time: 3 simulated minutes over about 180 real seconds",
+ "view_calls_during_runs": 95277,
  "results": {
   "1x": {
-   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -29,7 +29,7 @@
    }
   },
   "600x_with_pause": {
-   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -47,7 +47,7 @@
    }
   },
   "headless": {
-   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -65,7 +65,7 @@
    }
   },
   "restore_and_replay": {
-   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -87,17 +87,17 @@
   {
    "check": "600x_with_pause matches 1x: state hash, health, memories, relationships, activities, pending events",
    "pass": true,
-   "detail": "4f19bdc58d4fa495"
+   "detail": "51a8db13b86f12ca"
   },
   {
    "check": "headless matches 1x: state hash, health, memories, relationships, activities, pending events",
    "pass": true,
-   "detail": "4f19bdc58d4fa495"
+   "detail": "51a8db13b86f12ca"
   },
   {
    "check": "restore_and_replay matches 1x: state hash, health, memories, relationships, activities, pending events",
    "pass": true,
-   "detail": "4f19bdc58d4fa495"
+   "detail": "51a8db13b86f12ca"
   },
   {
    "check": "pause froze every process",
@@ -128,6 +128,6 @@
    }
   }
  ],
- "wall_s": 2.1,
- "mode": "quick"
+ "wall_s": 181.4,
+ "mode": "full"
 }
