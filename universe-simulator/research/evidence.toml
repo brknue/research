@@ -366,6 +366,38 @@ supports = "Life's early emergence on Earth only weakly constrains the abiogenes
 support_check = "from prior knowledge; Crossref issue date 2011, print 2012"
 
 # ------------------------------------------------------------------ entries
+[[source]]
+id = "SRC-KLEINSTEIN-2021"
+citation = "Kleinstein, R. N. et al. (2021). Uncorrected Refractive Error and Distance Visual Acuity in Children Aged 6 to 14 Years. Optometry and Vision Science 98(1). Open access: PMC7789395."
+doi = "10.1097/OPX.0000000000001630"
+kind = "primary (cohort, 2,212 children, CLEERE study)"
+supports = "Uncorrected acuity worsens by about 0.5 arcmin of MAR per 0.30-0.40 D of myopic spherical error (high-contrast chart at 10-19 ft)."
+support_check = "read 2026-12-04 (PMC7789395): abstract and results state the slope; chart luminance not stated"
+
+[[source]]
+id = "SRC-GUILLON-2016"
+citation = "Guillon, M. et al. (2016). The Effects of Age, Refractive Status, and Luminance on Pupil Size. Optometry and Vision Science 93(9). Open access: PMC5006796."
+doi = "10.1097/OPX.0000000000000893"
+kind = "primary (cross-sectional, 304 adults aged 18-78)"
+supports = "Mean pupil diameter 2.73 mm at 250 cd/m^2, 3.51 mm at 50 cd/m^2, 5.76 mm at 2.5 cd/m^2; smaller with age, most at low luminance."
+support_check = "read 2026-12-04 (PMC5006796): values from the results text (Table 2 is an image and was not read)"
+
+[[source]]
+id = "SRC-ANDERSON-2008"
+citation = "Anderson, H. A. et al. (2008). Minus-Lens-Stimulated Accommodative Amplitude Decreases Sigmoidally with Age: A Study of Objectively Measured Accommodative Amplitudes from Age 3. Investigative Ophthalmology and Visual Science 49(7). Open access: PMC2730890."
+doi = "10.1167/iovs.07-1492"
+kind = "primary (objective measurements, 140 subjects aged 3-40, pooled with earlier objective data to age 70)"
+supports = "Objective amplitude y = 7.083/(1 + e^(0.2031(age - 36.2) - 0.6109)); subjective push-up norms overestimate the response."
+support_check = "read 2026-12-04 (PMC2730890): sigmoid quoted from the abstract"
+
+[[source]]
+id = "SRC-ANDERSON-2014"
+citation = "Anderson, H. A., Stuebing, K. K. (2014). Subjective versus Objective Accommodative Amplitude: Preschool to Presbyopia. Optometry and Vision Science 91(11). Open access: PMC4300538."
+doi = "10.1097/OPX.0000000000000402"
+kind = "primary (236 subjects aged 3-64, three techniques)"
+supports = "Objective amplitudes are lower than subjective push-up amplitudes at all ages and below 9 D in every age bin, about 56 percent of Hofstetter's prediction at age 8."
+support_check = "read 2026-12-04 (PMC4300538): abstract and discussion"
+
 [[entry]]
 id = "PHYS-CONST-01"
 domain = "physics"
@@ -952,15 +984,15 @@ status = "implemented"
 claim = "Uncorrected refractive error beyond what accommodation covers blurs the retinal image; blur angle = pupil diameter x defocus; resolution combines neural and blur limits."
 mechanism = "MAR = sqrt(MAR_neural^2 + (K_BLUR x blur)^2)."
 scale = "person"
-parameters = ["K_BLUR = 0.2 (design calibration)"]
-sources = ["SRC-SMITH-1991"]
+parameters = ["K_BLUR = 0.147 (calibrated to Kleinstein et al. 2021 at an assumed chart luminance of 100 cd/m^2; allowed range 0.129-0.166)"]
+sources = ["SRC-SMITH-1991", "SRC-KLEINSTEIN-2021"]
 evidence_quality = "geometric optics high; K_BLUR mapping low"
 population_context = "adult eyes, spherical error only"
 uncertainty = "Astigmatism and higher-order aberrations ignored; K_BLUR not fitted."
 validation = "sign readability and moving-closer tests; acceptance A"
 code = ["worldsim/world/vision.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestVision::test_sign_readability_distance_light_correction", "tests/test_sky_vision_hearing.py::TestVision::test_moving_closer_helps_myope_not_contrast_limited_cataract"]
-value_check = "not yet"
+tests = ["tests/test_sky_vision_hearing.py::TestVision::test_sign_readability_distance_light_correction", "tests/test_sky_vision_hearing.py::TestVision::test_moving_closer_helps_myope_not_contrast_limited_cataract", "tests/test_sky_vision_hearing.py::TestVision::test_myopic_blur_slope_matches_cleere", "tests/test_source_values.py::TestSourceValues::test_vision_constants_match_open_data"]
+value_check = "validated 2026-12-04 against open data (PMC7789395): model slope 1.46 arcmin/D within the measured 1.25-1.67; the previous design value 0.2 gave 1.90 and was replaced"
 gaps = "GAP: compare K_BLUR with Smith (1991). The acceptance run gives logMAR ~0.56 at -2.5 D in daylight; clinical experience suggests worse acuity, so the model may be optimistic."
 
 [[entry]]
@@ -968,36 +1000,36 @@ id = "VIS-ACCOM-01"
 domain = "vision"
 claim_type = "established"
 status = "implemented"
-claim = "Accommodation amplitude falls with age (Hofstetter average 18.5 - 0.30 age, floor 0.5 D), producing presbyopia."
-mechanism = "Defocus for near targets beyond the amplitude."
+claim = "The objective (optical) amplitude of accommodation is stable to about 20 years, falls fastest between 20 and 50, and approaches zero after about 55, following the Anderson et al. (2008) sigmoid."
+mechanism = "amplitude = 7.083 / (1 + exp(0.2031 (age - 36.2) - 0.6109)) D, times a per-eye scale (design). Defocus = demand beyond that amplitude."
 scale = "person"
-parameters = ["18.5 D", "0.30 D/year", "0.5 D floor"]
-sources = ["SRC-HOFSTETTER-1947"]
+parameters = ["7.083 D, 0.2031 /yr, 36.2 yr, 0.6109 (Anderson et al. 2008 sigmoid)"]
+sources = ["SRC-HOFSTETTER-1947", "SRC-ANDERSON-2008", "SRC-ANDERSON-2014"]
 evidence_quality = "high (average); large individual variation"
 population_context = "adults in Duane's data"
 uncertainty = "Individual scale factor per eye."
 validation = "unit test"
 code = ["worldsim/world/vision.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestVision::test_presbyopia_near_task"]
-value_check = "not yet"
+tests = ["tests/test_sky_vision_hearing.py::TestVision::test_presbyopia_near_task", "tests/test_source_values.py::TestSourceValues::test_vision_constants_match_open_data"]
+value_check = "checked 2026-12-04 against open source text (PMC2730890). Replaced Hofstetter 18.5 - 0.30 x age, which Anderson et al. 2014 show overstates objective amplitude (about 56 percent at age 8)"
 
 [[entry]]
 id = "VIS-PUPIL-01"
 domain = "vision"
-claim_type = "established"
+claim_type = "simplified"
 status = "implemented"
 claim = "Pupil diameter shrinks with luminance (Moon and Spencer formula); older eyes have smaller pupils (design scale)."
 mechanism = "d = 4.9 - 3 tanh(0.4 log10 L) mm, scaled."
 scale = "person"
-parameters = ["4.9 mm", "3", "0.4"]
-sources = ["SRC-MOON-SPENCER-1945", "SRC-WATSON-YELLOTT-2012"]
+parameters = ["A = 6.575 mm, B = 5.175 mm in d = A - B tanh(0.4 log10 L), least-squares fit to Guillon et al. 2016", "clamp 1.5-8 mm outside 2.5-250 cd/m^2 (design)"]
+sources = ["SRC-MOON-SPENCER-1945", "SRC-WATSON-YELLOTT-2012", "SRC-GUILLON-2016"]
 evidence_quality = "moderate (average formula)"
 population_context = "young adults, large fields"
 uncertainty = "Field size, age and individual variation simplified."
 validation = "unit test"
 code = ["worldsim/world/vision.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestVision::test_pupil_formula"]
-value_check = "not yet"
+tests = ["tests/test_sky_vision_hearing.py::TestVision::test_pupil_formula", "tests/test_source_values.py::TestSourceValues::test_vision_constants_match_open_data"]
+value_check = "validated 2026-12-04 against open data (PMC5006796): within 0.01 mm at 250, 50 and 2.5 cd/m^2; the Moon and Spencer constants gave 4.43 mm at 2.5 cd/m^2 against 5.76 measured and were replaced"
 
 [[entry]]
 id = "VIS-LOWLUM-01"

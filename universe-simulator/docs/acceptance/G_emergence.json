@@ -17,135 +17,20 @@
  "runs": [
   {
    "seed": 11,
-   "wall_s": 21.8,
-   "events": 34797,
+   "wall_s": 19.9,
+   "events": 38033,
    "counts": {
-    "missed_greeting_interpreted": 45,
-    "grievance_answered": 11,
-    "identity_revised": 43,
+    "missed_greeting_interpreted": 29,
+    "grievance_answered": 6,
+    "identity_revised": 71,
     "infection": 0,
     "help_given": 0,
     "help_offered": 0,
     "help_declined": 0,
     "glasses_made": 0,
     "lens_order_answer": 0,
-    "took_seat": 31,
-    "followed_story": 31,
-    "read_sign": 9,
-    "path_not_as_expected": 0,
-    "habit_changed": 0,
-    "preference_changed": 6,
-    "near_work_difficult": 0,
-    "felt_unwell": 0,
-    "visited": 21,
-    "answered_call": 41,
-    "asked_companion": 47,
-    "declined_talk": 165
-   },
-   "dara_attended_gatherings": 0,
-   "glasses_in_world": 1,
-   "final_resentment_max": 0.836543,
-   "final_resentment_pairs_over_0_5": 3,
-   "largest_relationship_changes": [
-    {
-     "from": "Ivo",
-     "to": "Fen",
-     "field": "resentment",
-     "net": 0.837
-    },
-    {
-     "from": "Dara",
-     "to": "Ana",
-     "field": "resentment",
-     "net": 0.742
-    },
-    {
-     "from": "Ana",
-     "to": "Dara",
-     "field": "resentment",
-     "net": 0.704
-    }
-   ],
-   "state_hash": "d5636b9f852e77b1f90f36338638938cef2b1e9fc5a4e740af1fe88565651990",
-   "surprising": [
-    "took_seat",
-    "followed_story",
-    "preference_changed",
-    "preference_changed"
-   ],
-   "little_happened": false
-  },
-  {
-   "seed": 12,
-   "wall_s": 23.0,
-   "events": 36317,
-   "counts": {
-    "missed_greeting_interpreted": 16,
-    "grievance_answered": 7,
-    "identity_revised": 48,
-    "infection": 0,
-    "help_given": 0,
-    "help_offered": 0,
-    "help_declined": 0,
-    "glasses_made": 0,
-    "lens_order_answer": 0,
-    "took_seat": 10,
-    "followed_story": 10,
-    "read_sign": 9,
-    "path_not_as_expected": 0,
-    "habit_changed": 0,
-    "preference_changed": 0,
-    "near_work_difficult": 0,
-    "felt_unwell": 0,
-    "visited": 34,
-    "answered_call": 38,
-    "asked_companion": 65,
-    "declined_talk": 152
-   },
-   "dara_attended_gatherings": 0,
-   "glasses_in_world": 1,
-   "final_resentment_max": 0.692891,
-   "final_resentment_pairs_over_0_5": 2,
-   "largest_relationship_changes": [
-    {
-     "from": "Ivo",
-     "to": "Fen",
-     "field": "resentment",
-     "net": 0.693
-    },
-    {
-     "from": "Cai",
-     "to": "Fen",
-     "field": "resentment",
-     "net": 0.51
-    },
-    {
-     "from": "Dara",
-     "to": "Ivo",
-     "field": "affection",
-     "net": 0.466
-    }
-   ],
-   "state_hash": "2d8e82724a630bbf7d3b455e2b630b5af89e3b74320ec37011fe478f08c6a710",
-   "surprising": [],
-   "little_happened": false
-  },
-  {
-   "seed": 13,
-   "wall_s": 21.7,
-   "events": 34892,
-   "counts": {
-    "missed_greeting_interpreted": 35,
-    "grievance_answered": 14,
-    "identity_revised": 56,
-    "infection": 0,
-    "help_given": 0,
-    "help_offered": 0,
-    "help_declined": 0,
-    "glasses_made": 0,
-    "lens_order_answer": 0,
-    "took_seat": 6,
-    "followed_story": 6,
+    "took_seat": 8,
+    "followed_story": 8,
     "read_sign": 9,
     "path_not_as_expected": 0,
     "habit_changed": 0,
@@ -153,48 +38,101 @@
     "near_work_difficult": 0,
     "felt_unwell": 0,
     "visited": 27,
-    "answered_call": 49,
-    "asked_companion": 71,
-    "declined_talk": 152
+    "answered_call": 54,
+    "asked_companion": 84,
+    "declined_talk": 142
    },
    "dara_attended_gatherings": 0,
    "glasses_in_world": 1,
-   "final_resentment_max": 0.539623,
+   "final_resentment_max": 0.803557,
    "final_resentment_pairs_over_0_5": 2,
    "largest_relationship_changes": [
+    {
+     "from": "Ivo",
+     "to": "Fen",
+     "field": "resentment",
+     "net": 0.804
+    },
+    {
+     "from": "Ivo",
+     "to": "Bo",
+     "field": "resentment",
+     "net": 0.504
+    },
     {
      "from": "Dara",
      "to": "Eli",
      "field": "resentment",
-     "net": 0.54
-    },
-    {
-     "from": "Eli",
-     "to": "Dara",
-     "field": "resentment",
-     "net": 0.533
-    },
-    {
-     "from": "Ana",
-     "to": "Juno",
-     "field": "affection",
-     "net": 0.449
+     "net": 0.455
     }
    ],
-   "state_hash": "1dcfb22ecb0917aefbc912e823c8151a95b3ed18e91246a8839588e2f053eabe",
-   "surprising": [
-    "identity_revised"
-   ],
+   "state_hash": "a93dbb87141b96d22cda600ad3612c49057626cb47ee48a21791cc316f68cd53",
+   "surprising": [],
    "little_happened": false
   },
   {
-   "seed": 14,
-   "wall_s": 21.3,
-   "events": 33726,
+   "seed": 12,
+   "wall_s": 22.2,
+   "events": 36596,
    "counts": {
-    "missed_greeting_interpreted": 33,
-    "grievance_answered": 15,
-    "identity_revised": 47,
+    "missed_greeting_interpreted": 25,
+    "grievance_answered": 11,
+    "identity_revised": 58,
+    "infection": 0,
+    "help_given": 0,
+    "help_offered": 0,
+    "help_declined": 0,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 4,
+    "followed_story": 4,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 2,
+    "preference_changed": 0,
+    "near_work_difficult": 0,
+    "felt_unwell": 0,
+    "visited": 24,
+    "answered_call": 42,
+    "asked_companion": 72,
+    "declined_talk": 156
+   },
+   "dara_attended_gatherings": 0,
+   "glasses_in_world": 1,
+   "final_resentment_max": 0.7888,
+   "final_resentment_pairs_over_0_5": 1,
+   "largest_relationship_changes": [
+    {
+     "from": "Ivo",
+     "to": "Fen",
+     "field": "resentment",
+     "net": 0.789
+    },
+    {
+     "from": "Gus",
+     "to": "Fen",
+     "field": "resentment",
+     "net": 0.433
+    },
+    {
+     "from": "Gus",
+     "to": "Cai",
+     "field": "affection",
+     "net": 0.428
+    }
+   ],
+   "state_hash": "df1342974662704961024d29896255591d5080e35d22ccd42d40942e29ac7948",
+   "surprising": [],
+   "little_happened": false
+  },
+  {
+   "seed": 13,
+   "wall_s": 21.6,
+   "events": 34829,
+   "counts": {
+    "missed_greeting_interpreted": 31,
+    "grievance_answered": 11,
+    "identity_revised": 61,
     "infection": 0,
     "help_given": 0,
     "help_offered": 0,
@@ -205,115 +143,175 @@
     "followed_story": 6,
     "read_sign": 9,
     "path_not_as_expected": 0,
-    "habit_changed": 1,
+    "habit_changed": 0,
     "preference_changed": 0,
     "near_work_difficult": 0,
     "felt_unwell": 0,
-    "visited": 34,
-    "answered_call": 44,
-    "asked_companion": 55,
-    "declined_talk": 155
+    "visited": 31,
+    "answered_call": 56,
+    "asked_companion": 79,
+    "declined_talk": 160
    },
    "dara_attended_gatherings": 0,
    "glasses_in_world": 1,
-   "final_resentment_max": 0.619273,
-   "final_resentment_pairs_over_0_5": 4,
+   "final_resentment_max": 0.689954,
+   "final_resentment_pairs_over_0_5": 2,
    "largest_relationship_changes": [
     {
-     "from": "Ana",
-     "to": "Juno",
+     "from": "Ivo",
+     "to": "Fen",
      "field": "resentment",
-     "net": 0.619
+     "net": 0.69
+    },
+    {
+     "from": "Dara",
+     "to": "Eli",
+     "field": "resentment",
+     "net": 0.517
     },
     {
      "from": "Juno",
      "to": "Ana",
-     "field": "resentment",
-     "net": 0.558
-    },
-    {
-     "from": "Ana",
-     "to": "Fen",
-     "field": "resentment",
-     "net": 0.548
+     "field": "affection",
+     "net": 0.481
     }
    ],
-   "state_hash": "787b6294b98c95641d42c6594d223583ace931f2dd7eaa0a504e115935ff9348",
-   "surprising": [],
+   "state_hash": "5811835af5b7ad9e10ef1aaca7fc464833d83b247ef4136e95b98ec5bfa51f3f",
+   "surprising": [
+    "visited"
+   ],
    "little_happened": false
   },
   {
-   "seed": 15,
-   "wall_s": 22.3,
-   "events": 35418,
+   "seed": 14,
+   "wall_s": 21.6,
+   "events": 36135,
    "counts": {
-    "missed_greeting_interpreted": 20,
-    "grievance_answered": 7,
-    "identity_revised": 46,
+    "missed_greeting_interpreted": 36,
+    "grievance_answered": 12,
+    "identity_revised": 66,
     "infection": 0,
     "help_given": 0,
     "help_offered": 0,
     "help_declined": 0,
     "glasses_made": 0,
     "lens_order_answer": 0,
-    "took_seat": 11,
-    "followed_story": 11,
+    "took_seat": 20,
+    "followed_story": 20,
     "read_sign": 9,
     "path_not_as_expected": 0,
     "habit_changed": 1,
-    "preference_changed": 0,
+    "preference_changed": 3,
     "near_work_difficult": 0,
     "felt_unwell": 0,
-    "visited": 32,
-    "answered_call": 55,
-    "asked_companion": 66,
-    "declined_talk": 133
+    "visited": 28,
+    "answered_call": 43,
+    "asked_companion": 94,
+    "declined_talk": 177
    },
    "dara_attended_gatherings": 0,
    "glasses_in_world": 1,
-   "final_resentment_max": 0.448783,
-   "final_resentment_pairs_over_0_5": 0,
+   "final_resentment_max": 0.671544,
+   "final_resentment_pairs_over_0_5": 2,
    "largest_relationship_changes": [
     {
-     "from": "Ana",
+     "from": "Ivo",
      "to": "Fen",
      "field": "resentment",
-     "net": 0.449
+     "net": 0.672
     },
     {
      "from": "Dara",
-     "to": "Eli",
-     "field": "affection",
-     "net": 0.427
+     "to": "Ana",
+     "field": "resentment",
+     "net": 0.552
     },
     {
-     "from": "Eli",
-     "to": "Dara",
+     "from": "Juno",
+     "to": "Eli",
      "field": "affection",
-     "net": 0.419
+     "net": 0.5
     }
    ],
-   "state_hash": "4b6d7c0b35cbfdc01fb4550ce1c3f17f3d97ec58722e9caf8fee51fc26d110cf",
+   "state_hash": "b74a2b0322735e4f6c4aa3c64b838217cee66fa5015f2bfc55a162b2adc4f6fc",
    "surprising": [
-    "answered_call"
+    "missed_greeting_interpreted",
+    "preference_changed",
+    "declined_talk",
+    "preference_changed"
    ],
+   "little_happened": false
+  },
+  {
+   "seed": 15,
+   "wall_s": 20.5,
+   "events": 38142,
+   "counts": {
+    "missed_greeting_interpreted": 23,
+    "grievance_answered": 9,
+    "identity_revised": 50,
+    "infection": 0,
+    "help_given": 0,
+    "help_offered": 0,
+    "help_declined": 0,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 22,
+    "followed_story": 22,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 0,
+    "preference_changed": 0,
+    "near_work_difficult": 0,
+    "felt_unwell": 0,
+    "visited": 24,
+    "answered_call": 33,
+    "asked_companion": 61,
+    "declined_talk": 164
+   },
+   "dara_attended_gatherings": 0,
+   "glasses_in_world": 1,
+   "final_resentment_max": 0.655269,
+   "final_resentment_pairs_over_0_5": 1,
+   "largest_relationship_changes": [
+    {
+     "from": "Ivo",
+     "to": "Fen",
+     "field": "resentment",
+     "net": 0.655
+    },
+    {
+     "from": "Ivo",
+     "to": "Bo",
+     "field": "resentment",
+     "net": 0.428
+    },
+    {
+     "from": "Dara",
+     "to": "Ivo",
+     "field": "affection",
+     "net": 0.396
+    }
+   ],
+   "state_hash": "a9cfaa319d9b3f17c41086763993a65b19b5f8293f6b2b5edd4ac6ad7bc05820",
+   "surprising": [],
    "little_happened": false
   }
  ],
  "across_runs": {
   "missed_greeting_interpreted": {
-   "mean": 29.8,
-   "sd": 10.53,
+   "mean": 28.8,
+   "sd": 4.58,
    "runs_with_any": 5
   },
   "grievance_answered": {
-   "mean": 10.8,
-   "sd": 3.37,
+   "mean": 9.8,
+   "sd": 2.14,
    "runs_with_any": 5
   },
   "identity_revised": {
-   "mean": 48,
-   "sd": 4.34,
+   "mean": 61.2,
+   "sd": 7.14,
    "runs_with_any": 5
   },
   "infection": {
@@ -347,13 +345,13 @@
    "runs_with_any": 0
   },
   "took_seat": {
-   "mean": 12.8,
-   "sd": 9.33,
+   "mean": 12,
+   "sd": 7.48,
    "runs_with_any": 5
   },
   "followed_story": {
-   "mean": 12.8,
-   "sd": 9.33,
+   "mean": 12,
+   "sd": 7.48,
    "runs_with_any": 5
   },
   "read_sign": {
@@ -367,13 +365,13 @@
    "runs_with_any": 0
   },
   "habit_changed": {
-   "mean": 0.4,
-   "sd": 0.49,
+   "mean": 0.6,
+   "sd": 0.8,
    "runs_with_any": 2
   },
   "preference_changed": {
-   "mean": 1.2,
-   "sd": 2.4,
+   "mean": 0.6,
+   "sd": 1.2,
    "runs_with_any": 1
   },
   "near_work_difficult": {
@@ -387,23 +385,23 @@
    "runs_with_any": 0
   },
   "visited": {
-   "mean": 29.6,
-   "sd": 5.0,
+   "mean": 26.8,
+   "sd": 2.64,
    "runs_with_any": 5
   },
   "answered_call": {
-   "mean": 45.4,
-   "sd": 6.02,
+   "mean": 45.6,
+   "sd": 8.45,
    "runs_with_any": 5
   },
   "asked_companion": {
-   "mean": 60.8,
-   "sd": 8.63,
+   "mean": 78,
+   "sd": 11.12,
    "runs_with_any": 5
   },
   "declined_talk": {
-   "mean": 151.4,
-   "sd": 10.37,
+   "mean": 159.8,
+   "sd": 11.36,
    "runs_with_any": 5
   }
  },
@@ -434,6 +432,6 @@
    "detail": null
   }
  ],
- "wall_s": 112.2,
+ "wall_s": 107.5,
  "mode": "full"
 }

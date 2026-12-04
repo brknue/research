@@ -69,6 +69,21 @@ class TestSourceValues(unittest.TestCase):
         self.assertAlmostEqual(dara["body"].mobility.max_slope_pct, v["pct"], places=1)
         self.assertAlmostEqual(100 / 12, v["pct"], places=2)
 
+    def test_vision_constants_match_open_data(self):
+        """Rules: VIS-DEFOCUS-01, VIS-PUPIL-01, VIS-ACCOM-01. K_BLUR, pupil constants and the
+        accommodation sigmoid equal the values recorded from Kleinstein 2021, Guillon 2016 and
+        Anderson 2008; the pupil curve reproduces the three measured means."""
+        from worldsim.world import vision
+        k = CHECKS[("VIS-DEFOCUS-01", "SRC-KLEINSTEIN-2021")]
+        self.assertEqual(vision.K_BLUR, k["K_BLUR"])
+        pu = CHECKS[("VIS-PUPIL-01", "SRC-GUILLON-2016")]
+        self.assertEqual((vision.PUPIL_A_MM, vision.PUPIL_B_MM), (pu["A"], pu["B"]))
+        for lum, key in ((250.0, "d_250"), (50.0, "d_50"), (2.5, "d_2_5")):
+            self.assertAlmostEqual(vision.pupil_diameter_mm(lum), pu[key], delta=0.02)
+        ac = CHECKS[("VIS-ACCOM-01", "SRC-ANDERSON-2008")]
+        self.assertEqual((vision.ACCOM_MAX_D, vision.ACCOM_K, vision.ACCOM_AGE0, vision.ACCOM_C),
+                         (ac["max_d"], ac["k"], ac["age0"], ac["c"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -142,9 +142,12 @@ def demo_a():
         check("with blur removed, more light raises face identification (deep dusk -> midday, glasses on)",
               table["illumination (corrected): midday, 15 m, glasses"]["model_terms"]["p_identify"] >
               table["illumination (corrected): deep dusk ~0.5 lux, 15 m, glasses"]["model_terms"]["p_identify"] + 0.2),
-        check("observation: uncorrected at 15 m, light alone does not rescue identification (blur-limited)",
-              table["illumination: midday, 15 m, no glasses"]["model_terms"]["p_identify"] < 0.2,
-              table["illumination: midday, 15 m, no glasses"]["model_terms"]["p_identify"]),
+        check("at midday, uncorrected blur still limits identification: glasses raise it by more than 0.3",
+              table["illumination (corrected): midday, 15 m, glasses"]["model_terms"]["p_identify"] >
+              table["illumination: midday, 15 m, no glasses"]["model_terms"]["p_identify"] + 0.3,
+              {"midday_no_glasses": table["illumination: midday, 15 m, no glasses"]["model_terms"]["p_identify"],
+               "midday_glasses": table["illumination (corrected): midday, 15 m, glasses"]["model_terms"]["p_identify"],
+               "note": "before the 2026-12-04 recalibration (K_BLUR 0.2, Moon-Spencer pupil) the uncorrected value was 0.0096; with the evidence-based values it is about 0.26"}),
         check("shorter distance raises face identification",
               table["distance: dusk, 4 m, no glasses"]["model_terms"]["p_identify"] > b["p_identify"] + 0.2),
         check("appropriate correction raises face identification",

@@ -13,14 +13,18 @@ VIS-DEFOCUS-01  Geometric optics. Accommodation demand for an object at d is
                 leaves defocus |demand + R_eff| beyond what accommodation
                 covers. Blur-circle angle = pupil diameter (m) x defocus (D).
                 ESTABLISHED physics; the mapping blur -> acuity loss uses a
-                factor K_BLUR = 0.2 that is a DESIGN CALIBRATION to clinical
-                rules of thumb (about 1 D of myopia -> roughly 6/12-6/18).
-VIS-ACCOM-01    Accommodation amplitude falls with age (Duane's data; the
-                Hofstetter (1947) average 18.5 - 0.30 x age, floor 0.5 D). ESTABLISHED
-                average; individual scale factor per eye.
-VIS-PUPIL-01    Pupil diameter vs luminance: Moon & Spencer (1945) formula as
-                reviewed by Watson & Yellott (2012). ESTABLISHED average; age
-                reduces it (pupil_scale, design value).
+                factor K_BLUR = 0.147 CALIBRATED to open data on uncorrected
+                myopia and acuity in 2,212 children (CLEERE, PMC7789395); the
+                chart luminance had to be assumed (100 cd/m^2).
+VIS-ACCOM-01    Accommodation amplitude falls with age: objective sigmoid of
+                Anderson et al. (2008, open data, ages 3-70). Hofstetter's (1947)
+                push-up formula is kept only as history: it overstates the optical
+                amplitude. Individual scale factor per eye (design).
+VIS-PUPIL-01    Pupil diameter vs luminance: Moon & Spencer's tanh form with
+                constants refitted to measured adult pupils (Guillon et al. 2016,
+                open data). CALIBRATED within 2.5-250 cd/m^2; extrapolated and
+                clamped outside. Age reduces it (pupil_scale, design value,
+                roughly consistent with that paper's age groups in dim light).
 VIS-LOWLUM-01   Neural acuity worsens at low luminance: +0.3 logMAR per decade
                 below 10 cd/m^2 (SIMPLIFIED approximation of classic data;
                 numeric check pending).
@@ -40,7 +44,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field, asdict
 
-K_BLUR = 0.2
+# Recalibrated 2026-12-04 against open data (Kleinstein et al. 2021, CLEERE study, PMC7789395):
+# MAR worsens by about 0.5 arcmin per 0.30-0.40 D of myopia (1.25-1.67 arcmin/D). With an
+# assumed chart luminance of 100 cd/m^2 (not stated in the paper) and the refitted pupil
+# (3.14 mm there) the range allows K = 0.129-0.166; 0.147 gives the midpoint, 1.46 arcmin/D.
+# The previous design value 0.2 (with the Moon & Spencer pupil) gave 1.90 arcmin/D.
+K_BLUR = 0.147
 ARCMIN_PER_RAD = 180.0 * 60.0 / math.pi
 
 # Target detail sizes (m) and typical Weber contrasts.
@@ -74,13 +83,30 @@ class Lens:
     fit_error_d: float = 0.0           # residual error from poor fit / wrong strength
 
 
+# Objective accommodative amplitude by age: Anderson et al. (2008, PMC2730890), sigmoid fit
+# to their objective data pooled with earlier objective studies, ages 3-70:
+# y = 7.083 / (1 + e^(0.2031 (age - 36.2) - 0.6109)). Replaces Hofstetter's push-up
+# formula 18.5 - 0.30 x age, which measures perceived blur onset, not the optical change.
+ACCOM_MAX_D, ACCOM_K, ACCOM_AGE0, ACCOM_C = 7.083, 0.2031, 36.2, 0.6109
+
+
 def accommodation_amplitude_d(age_years: float, scale: float = 1.0) -> float:
-    return max(0.5, (18.5 - 0.30 * age_years)) * scale
+    """Rule VIS-ACCOM-01. Objective amplitude of accommodation (D) at an age."""
+    return ACCOM_MAX_D / (1.0 + math.exp(ACCOM_K * (age_years - ACCOM_AGE0) - ACCOM_C)) * scale
+
+
+# Moon & Spencer's functional form d = A - B tanh(0.4 log10 L), with A and B refitted
+# (least squares) to open data: Guillon et al. (2016, PMC5006796), 304 adults aged 18-78
+# (mean 39.5), mean pupils 2.73 / 3.51 / 5.76 mm at 250 / 50 / 2.5 cd/m^2. Residuals
+# below 0.01 mm. Moon & Spencer's constants (4.9, 3.0) gave 4.43 mm at 2.5 cd/m^2.
+# Outside 2.5-250 cd/m^2 the curve is extrapolated and clamped to 1.5-8 mm (design).
+PUPIL_A_MM, PUPIL_B_MM = 6.575, 5.175
 
 
 def pupil_diameter_mm(lum_cd_m2: float, pupil_scale: float = 1.0) -> float:
+    """Rule VIS-PUPIL-01. Mean adult pupil diameter (mm) at a luminance (cd/m^2)."""
     L = max(lum_cd_m2, 1e-6)
-    d = 4.9 - 3.0 * math.tanh(0.4 * math.log10(L))
+    d = PUPIL_A_MM - PUPIL_B_MM * math.tanh(0.4 * math.log10(L))
     return max(1.5, min(8.0, d * pupil_scale))
 
 

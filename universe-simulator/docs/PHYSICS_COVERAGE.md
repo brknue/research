@@ -28,6 +28,6 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 | Hydrology (well bucket, river) | approximated (design) | ENV-WATER-01 | Bucket model | Water fetching, well-low belief |
 | Soil and crop growth | approximated (design) | ENV-CROP-01 | Bucket soil, 5 C base | Food in the market |
 | Geology, terrain formation, rivers | outside (seeded map) | — | Hand-built settlement graph | Routes, steps and slopes |
-| Optics of the eye (defocus, pupil, accommodation) | approximated | VIS-* | Spherical error only; K_BLUR not fitted | Who recognises whom |
+| Optics of the eye (defocus, pupil, accommodation) | implemented, calibrated to open data | VIS-DEFOCUS-01, VIS-PUPIL-01, VIS-ACCOM-01 | Spherical error only. Blur slope fitted to Kleinstein 2021 (chart luminance assumed); pupil fitted to Guillon 2016 within 2.5–250 cd/m²; accommodation follows the Anderson 2008 objective sigmoid. Low-light acuity is not yet checked | Who recognises whom |
 | Sound propagation | approximated | AUD-SPREAD-01 | Free field; no reverberation | Who hears and recognises whom |
 | Thermodynamics of bodies (heat stress) | deferred | — | — | — |

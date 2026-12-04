@@ -20,10 +20,10 @@
     "p_appearance": 0.9933,
     "p_face": 0.0,
     "p_identify": 0.0,
-    "face_mar_arcmin": 7.9105,
+    "face_mar_arcmin": 7.7259,
     "face_detail_arcmin": 2.1486,
     "defocus_d": 2.4333,
-    "pupil_mm": 4.6047,
+    "pupil_mm": 6.1106,
     "p_voice_id_normal_speech": 0.046,
     "noise_db": 51.2
    },
@@ -47,7 +47,7 @@
     "face_mar_arcmin": 5.036,
     "face_detail_arcmin": 2.1486,
     "defocus_d": 0.0,
-    "pupil_mm": 6.2172,
+    "pupil_mm": 8.0,
     "p_voice_id_normal_speech": 0.046,
     "noise_db": 51.2
    },
@@ -71,7 +71,7 @@
     "face_mar_arcmin": 1.0,
     "face_detail_arcmin": 2.1486,
     "defocus_d": 0.0,
-    "pupil_mm": 2.1051,
+    "pupil_mm": 1.7989,
     "p_voice_id_normal_speech": 0.046,
     "noise_db": 51.2
    },
@@ -90,19 +90,19 @@
     "glare_cd_m2": 0.0,
     "p_detect": 0.9933,
     "p_appearance": 0.9933,
-    "p_face": 0.0096,
-    "p_identify": 0.0096,
-    "face_mar_arcmin": 3.6611,
+    "p_face": 0.2555,
+    "p_identify": 0.2555,
+    "face_mar_arcmin": 2.4276,
     "face_detail_arcmin": 2.1486,
     "defocus_d": 2.4333,
-    "pupil_mm": 2.1051,
+    "pupil_mm": 1.7989,
     "p_voice_id_normal_speech": 0.046,
     "noise_db": 51.2
    },
    "sampled_outcomes": {
     "detected": 0.912,
     "appearance": 0.907,
-    "identified": 0.007,
+    "identified": 0.26,
     "n": 400
    }
   },
@@ -114,19 +114,19 @@
     "glare_cd_m2": 0.0,
     "p_detect": 0.9933,
     "p_appearance": 0.9933,
-    "p_face": 0.6858,
-    "p_identify": 0.6858,
-    "face_mar_arcmin": 7.3464,
+    "p_face": 0.7272,
+    "p_identify": 0.7272,
+    "face_mar_arcmin": 7.1765,
     "face_detail_arcmin": 8.0572,
     "defocus_d": 2.25,
-    "pupil_mm": 4.6047,
+    "pupil_mm": 6.1106,
     "p_voice_id_normal_speech": 0.892,
     "noise_db": 51.2
    },
    "sampled_outcomes": {
     "detected": 0.877,
     "appearance": 0.87,
-    "identified": 0.59,
+    "identified": 0.618,
     "n": 400
    }
   },
@@ -143,7 +143,7 @@
     "face_mar_arcmin": 1.7965,
     "face_detail_arcmin": 2.1486,
     "defocus_d": 0.0,
-    "pupil_mm": 4.6047,
+    "pupil_mm": 6.1106,
     "p_voice_id_normal_speech": 0.046,
     "noise_db": 51.2
    },
@@ -258,9 +258,13 @@
    "detail": null
   },
   {
-   "check": "observation: uncorrected at 15 m, light alone does not rescue identification (blur-limited)",
+   "check": "at midday, uncorrected blur still limits identification: glasses raise it by more than 0.3",
    "pass": true,
-   "detail": 0.0096
+   "detail": {
+    "midday_no_glasses": 0.2555,
+    "midday_glasses": 0.992,
+    "note": "before the 2026-12-04 recalibration (K_BLUR 0.2, Moon-Spencer pupil) the uncorrected value was 0.0096; with the evidence-based values it is about 0.26"
+   }
   },
   {
    "check": "shorter distance raises face identification",
@@ -332,6 +336,6 @@
    }
   }
  ],
- "wall_s": 0.2,
+ "wall_s": 0.1,
  "mode": "full"
 }

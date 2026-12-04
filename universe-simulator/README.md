@@ -35,7 +35,7 @@ The engine runs in a separate process with no network namespace access, as an un
 python3 -m worldsim verify
 ```
 
-This runs 61 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
+This runs 64 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
 
 ```bash
 python3 -m worldsim acceptance
@@ -104,6 +104,6 @@ STATUS.md           what works, what is partial, unknowns, next milestones, resu
 
 ## Honesty notes
 
-* Eight sources have been read and their values compared with the code (`research/value_checks.json`, pinned by `tests/test_source_values.py`). One comparison found a real error: the mass-luminosity relation was off by up to 0.40 dex and now follows Eker et al. (2015). Most other parameters have **not** yet been compared with their sources; `value_check` in the register says which. DOIs and titles were checked against Crossref.
+* Twelve sources have been read and their values compared with the code (`research/value_checks.json`, pinned by `tests/test_source_values.py`). These comparisons found four real errors, all now corrected: the mass-luminosity relation (off by up to 0.40 dex), and in vision the blur scaling, the pupil sizes in dim light and the accommodation range. Most other parameters have **not** yet been compared with their sources; `value_check` in the register says which. DOIs and titles were checked against Crossref.
 * Many rules are labelled **design**. They are tractable choices, not claims about the world.
 * The sandbox reduces risk; it is not unbreakable. See `docs/THREAT_MODEL.md` for what was observed rather than only configured.

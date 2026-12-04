@@ -96,20 +96,42 @@ class TestVision(unittest.TestCase):
         self.assertGreater(gain_my, gain_cat)
 
     def test_presbyopia_near_task(self):
-        """Rules: VIS-ACCOM-01. Hofstetter average amplitude: a 25-year-old focuses 0.4 m
-        easily; a 68-year-old (amplitude 0.5 D floor) cannot without a near add."""
-        self.assertAlmostEqual(V.accommodation_amplitude_d(25), 11.0)
-        self.assertAlmostEqual(V.accommodation_amplitude_d(68), 0.5)
+        """Rules: VIS-ACCOM-01. Validation against open data: Anderson et al. (2008,
+        PMC2730890) pooled objective amplitudes, ages 3-70, sigmoid
+        y = 7.083 / (1 + e^(0.2031 (age - 36.2) - 0.6109)). Hofstetter's push-up formula
+        (18.5 - 0.30 age) overstates the optical amplitude (11.0 D at 25, against 6.6 D
+        objective) and fails. A 25-year-old focuses 0.4 m; a 68-year-old needs a +2.5 D add."""
+        for age in (10, 25, 36.2, 45, 55, 68):
+            y = 7.083 / (1 + math.exp(0.2031 * (age - 36.2) - 0.6109))
+            self.assertAlmostEqual(V.accommodation_amplitude_d(age), y, places=6)
         self.assertEqual(V.defocus_d(V.Eye(), None, 0.4, 25), 0.0)
-        self.assertAlmostEqual(V.defocus_d(V.Eye(), None, 0.4, 68), 2.0)
-        self.assertEqual(V.defocus_d(V.Eye(), V.Lens(power_d=2.0), 0.4, 68), 0.0)
+        self.assertGreater(V.defocus_d(V.Eye(), None, 0.4, 68), 2.4)
+        self.assertLess(V.defocus_d(V.Eye(), V.Lens(power_d=2.5), 0.4, 68), 0.05)
+
+    def test_myopic_blur_slope_matches_cleere(self):
+        """Rules: VIS-DEFOCUS-01. Validation against open data: Kleinstein et al. 2021 (CLEERE, 2,212
+        children, PMC7789395) report MAR worse by about 0.5 arcmin per 0.30-0.40 D of myopia,
+        i.e. 1.25-1.67 arcmin/D, on a high-contrast chart at 10-19 ft. Chart luminance is not
+        stated; at an assumed 100 cd/m^2 the model slope between -1 and -3 D must lie in that
+        range. K_BLUR = 0.2 gave 1.90 and fails."""
+        def mar(R):
+            return V.eye_task(V.Eye(refraction_d=R), None, age_years=10, detail_m=0.001,
+                                   dist_m=4.0, contrast=0.9, lum_cd_m2=100.0)["mar_arcmin"]
+        slope = (mar(-3.0) - mar(-1.0)) / 2.0
+        self.assertGreaterEqual(slope, 1.25)
+        self.assertLessEqual(slope, 1.67)
 
     def test_pupil_formula(self):
-        """Rules: VIS-PUPIL-01. Moon & Spencer: d = 4.9 - 3 tanh(0.4 log10 L) mm;
-        100 cd/m^2 gives about 2.91 mm; pupils shrink with luminance."""
-        self.assertAlmostEqual(V.pupil_diameter_mm(100.0), 4.9 - 3 * math.tanh(0.8), places=6)
-        ds = [V.pupil_diameter_mm(L) for L in (0.001, 0.1, 10, 1000)]
-        self.assertTrue(all(a > b for a, b in zip(ds, ds[1:])))
+        """Rules: VIS-PUPIL-01. Validation against open data: Guillon et al. (2016, PMC5006796),
+        304 adults aged 18-78 (mean 39.5), overall mean pupil 2.73 mm at 250 cd/m^2, 3.51 mm at
+        50 cd/m^2 and 5.76 mm at 2.5 cd/m^2. The model must be within 0.1 mm of each. The
+        Moon & Spencer constants (4.9, 3) gave 4.43 mm at 2.5 cd/m^2 and fail. Pupils shrink
+        monotonically with luminance and stay within 1.5-8 mm outside the measured range."""
+        for lum, d in ((250.0, 2.73), (50.0, 3.51), (2.5, 5.76)):
+            self.assertAlmostEqual(V.pupil_diameter_mm(lum), d, delta=0.1)
+        ds = [V.pupil_diameter_mm(L) for L in (0.001, 0.1, 10, 1000, 1e5)]
+        self.assertTrue(all(a >= b for a, b in zip(ds, ds[1:])))
+        self.assertTrue(all(1.5 <= x <= 8.0 for x in ds))
 
     def test_binocular_uses_better_eye(self):
         """Rules: VIS-BINOC-01. One non-functional eye does not reduce performance."""

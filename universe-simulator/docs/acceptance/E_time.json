@@ -3,15 +3,15 @@
  "checkpoint": {
   "checkpoint": "half",
   "t": 173303,
-  "sha256": "e304ee5a3930a1bb45488656a367ebcd0e1ec2a79fdb7ec1d42225180d1f9c39",
-  "state_hash": "e304ee5a3930a1bb45488656a367ebcd0e1ec2a79fdb7ec1d42225180d1f9c39"
+  "sha256": "3d1c6549d770c2811d55c7f7e3c46fae9d36bf4663b989d4842f10dad0bcdf9c",
+  "state_hash": "3d1c6549d770c2811d55c7f7e3c46fae9d36bf4663b989d4842f10dad0bcdf9c"
  },
  "target_t": 173306,
  "one_x_mode": "real time: 3 simulated minutes over about 180 real seconds",
- "view_calls_during_runs": 95277,
+ "view_calls_during_runs": 100459,
  "results": {
   "1x": {
-   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
+   "state_hash": "f670b0331a23652ac835d9e45634b4e9e5088f772a8dfaabcce2a2c284a77b7c",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -29,7 +29,7 @@
    }
   },
   "600x_with_pause": {
-   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
+   "state_hash": "f670b0331a23652ac835d9e45634b4e9e5088f772a8dfaabcce2a2c284a77b7c",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -47,7 +47,7 @@
    }
   },
   "headless": {
-   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
+   "state_hash": "f670b0331a23652ac835d9e45634b4e9e5088f772a8dfaabcce2a2c284a77b7c",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -65,7 +65,7 @@
    }
   },
   "restore_and_replay": {
-   "state_hash": "51a8db13b86f12caf0d2bb7509315b139a95f18c1b1a769822e0d5d33a334464",
+   "state_hash": "f670b0331a23652ac835d9e45634b4e9e5088f772a8dfaabcce2a2c284a77b7c",
    "t": 173306,
    "events": 77,
    "pending_events": 31,
@@ -87,17 +87,17 @@
   {
    "check": "600x_with_pause matches 1x: state hash, health, memories, relationships, activities, pending events",
    "pass": true,
-   "detail": "51a8db13b86f12ca"
+   "detail": "f670b0331a23652a"
   },
   {
    "check": "headless matches 1x: state hash, health, memories, relationships, activities, pending events",
    "pass": true,
-   "detail": "51a8db13b86f12ca"
+   "detail": "f670b0331a23652a"
   },
   {
    "check": "restore_and_replay matches 1x: state hash, health, memories, relationships, activities, pending events",
    "pass": true,
-   "detail": "51a8db13b86f12ca"
+   "detail": "f670b0331a23652a"
   },
   {
    "check": "pause froze every process",

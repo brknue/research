@@ -19,7 +19,7 @@ The basis column gives rule IDs from `research/evidence.toml`. Tests named here 
 | Sun position, daylight, twilight, cloud | SKY-* | implemented | Lux at each place every minute | `test_sky_vision_hearing.py` | Twilight table is order-of-magnitude (gap) |
 | Weather, water, crops | ENV-* | design | Mud, well level, market food | `test_body_mind_settlement.py` | Not fitted to station data |
 | Terrain, places, routes with steps and slopes | ROUTE-COST-01 | implemented | Who can reach where, travel times | acceptance B | Hand-built map |
-| Vision: refractive error, accommodation, pupil, light, distance → identification | VIS-* | implemented | Recognition succeeds or fails | acceptance A, D; `test_sky_vision_hearing.py` | K_BLUR not fitted; may be optimistic compared with Smith 1991 |
+| Vision: refractive error, accommodation, pupil, light, distance → identification | VIS-* | **calibrated** (blur, pupil, accommodation against open data) | Recognition succeeds or fails | acceptance A, D; `test_sky_vision_hearing.py`; `test_source_values.py` | Low-light acuity rule and twilight table not yet checked; chart luminance assumed for the blur fit |
 | Corrective lenses (wear, forget, break) | VIS-DEFOCUS-01 | implemented | Recognition with and without glasses | acceptance A | No lens-making |
 | Hearing and voice recognition in noise | AUD-* | implemented | Greetings heard or missed | acceptance A | Free-field acoustics |
 | Mobility: wheelchair, steps, slope limit, wet ground | ROUTE-COST-01 | implemented | Routes exist or not; travel time | acceptance B | Participatory input not yet obtained (gap recorded) |

@@ -4,7 +4,7 @@
   "label": "CONTROLLED",
   "passed": 15,
   "checks": 15,
-  "wall_s": 0.2,
+  "wall_s": 0.1,
   "failed": []
  },
  "B": {
@@ -12,7 +12,7 @@
   "label": "CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted)",
   "passed": 8,
   "checks": 8,
-  "wall_s": 13.9,
+  "wall_s": 12.8,
   "failed": []
  },
  "C": {
@@ -20,7 +20,7 @@
   "label": "ORDINARY runs; the infection itself is a CONTROLLED intervention in branch 'ill'",
   "passed": 6,
   "checks": 6,
-  "wall_s": 27.2,
+  "wall_s": 28.5,
   "failed": []
  },
  "D": {
@@ -52,7 +52,7 @@
   "label": "ORDINARY (seeds fixed in G_preregistered_seeds.json before any of these runs were viewed)",
   "passed": 2,
   "checks": 2,
-  "wall_s": 112.2,
+  "wall_s": 107.5,
   "failed": []
  },
  "H": {

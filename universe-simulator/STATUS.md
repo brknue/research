@@ -50,11 +50,16 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
 * **Source values checked so far (8 sources).** Kroupa 2001, Eker 2015, Kalirai 2008, Krumholz & Tan 2007, Prša 2016, CODATA 2018 (NIST), Lessler 2009 and ADA 2010 §405.2 were read, and their values compared with the code. Each is recorded with a quote and location in `research/value_checks.json` and pinned by `tests/test_source_values.py`; a mutation of a recorded value was caught.
   * One real error was found. The mass-luminosity relation was a textbook approximation that differed from Eker et al. 2015 by up to 0.40 dex: 2.5× too bright at 0.4 M☉ and 0.43× at 7 M☉, well beyond the fit's 0.13 dex scatter. It now uses Eker's Table 4 quadratic, anchored so the Sun stays at 1 L☉.
-  * The inhabited world is unchanged (seed-1 hash `32d39b16…` before and after). In origins mode at 300 Myr there are 7 liquid-water planets instead of 2.
+  * The MLR change left the inhabited world unchanged (seed-1 hash `32d39b16…` before and after; the later vision recalibration changed it to `d42cf728…`). In origins mode at 300 Myr there are 7 liquid-water planets instead of 2.
   * The lifetime bridge to the massive-star table now starts at 5 M☉, so lifetimes stay monotonic.
 * **Not reachable:** Kopp & Lean 2011, Borbély 2016 and Watson & Yellott 2012 refuse automated access (HTTP 403), and Schaller 1992, Gough 1981, Hofstetter 1947, Moon & Spencer, Kasten & Young, Meinel, Kasten & Czeplak, Shlaer, Blackwell, Smith 1991 and ANSI S3.5 have no known open full text on a reachable host. Their values remain unchecked.
 * **Open citation question:** the Moon & Spencer DOI in the register points to a 1945 paper on non-uniform surrounds. Whether that paper contains the pupil formula is unverified.
-* Vision blur scaling (K_BLUR) is not fitted. Compared with Smith 1991, the model may be optimistic about recognition at distance.
+* **Vision recalibrated against open data (2026-12-04).** Three of the values that decide who recognises whom were tested against open-access measurements, and all three were wrong:
+  * **Blur:** K_BLUR 0.2 → 0.147. With 0.2, acuity fell by 1.90 arcmin per dioptre of myopia; Kleinstein et al. 2021 (2,212 children) measured 1.25–1.67. The chart luminance is not stated, so 100 cd/m² was assumed.
+  * **Pupil:** Moon & Spencer's constants gave pupils 23% too small at 2.5 cd/m² (4.43 vs 5.76 mm, Guillon et al. 2016, 304 adults). The constants were refitted; residuals are under 0.01 mm.
+  * **Accommodation:** Hofstetter's push-up formula overstates the eye's optical range (Anderson & Stuebing 2014). It was replaced by the objective sigmoid of Anderson et al. 2008: 1.7 D at age 45 instead of 5.0.
+  * **Effect:** acceptance A–H still pass (60/60). One A check had encoded an artefact of the old model ("light alone does not rescue identification", p = 0.01). With the evidence-based values the uncorrected midday probability is 0.26, so the check now tests that glasses still matter (0.99 vs 0.26). In G, interpreted missed greetings rose to 23–36 per run (from 12–32), and maximum final resentment is 0.66–0.80.
+  * **Limitation:** presbyopia now follows the data, but no daily task yet demands fine near detail from older inhabitants. Ivo's carpentry detail of 0.8 mm is coarse enough that he works at 0.76–0.99 quality, so `near_work_difficult` did not occur in G.
 * Twilight illuminance is an order-of-magnitude table, and the ANSI S3.5 standard was not accessed.
 * Utility weights, relationship dynamics, transmission constants and weather are design choices. Decisions and speech acts have no register entries yet; this is recorded as a gap in `docs/COVERAGE.md`.
 * Disability modelling uses published environment-participation research, but no participatory input from disabled people has been obtained. This is recorded as a gap and must not be presented as validated.
@@ -68,7 +73,13 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
 ## Most important unfinished milestone
 
-**Ground the vision parameters that decide who recognises whom** (in progress). The open-access astrophysics, incubation, constants and ramp values are now checked. The remaining outcome-deciding values are K_BLUR, the twilight table, the pupil and accommodation formulas and the hearing thresholds, and their sources are not reachable from this environment. They need library access, or a replacement with open-access measurements (for example open studies of face recognition versus distance and illuminance) that are read and recorded in `research/value_checks.json`. Transmission and social weights are design values and should either gain sources or stay explicitly marked.
+**Ground the remaining vision values: low-light acuity and twilight light** (in progress). Blur, pupil and accommodation are now calibrated against open data. Still unchecked:
+* the low-luminance acuity rule (+0.3 logMAR per decade below 10 cd/m²);
+* the twilight illuminance table;
+* the contrast threshold;
+* the hearing levels.
+
+Together these decide dusk recognition. Candidate open papers on PMC were found (for example PMC11037493, scotopic and photopic acuity; PMC7545082, mesopic resolution). PMC started serving a CAPTCHA after repeated fetches, so they were not read; they can be read from a normal browser or a later session. Transmission and social weights are design values and should either gain sources or stay explicitly marked.
 
 After that:
 

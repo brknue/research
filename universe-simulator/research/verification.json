@@ -425,6 +425,46 @@
    "title_overlap": 0.91,
    "year_match": true,
    "status": "ok"
+  },
+  "SRC-KLEINSTEIN-2021": {
+   "doi": "10.1097/OPX.0000000000001630",
+   "crossref_title": "Uncorrected Refractive Error and Distance Visual Acuity in Children Aged 6 to 14 Years",
+   "crossref_year": 2021,
+   "crossref_container": "Optometry and Vision Science",
+   "first_author": "Kleinstein",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-GUILLON-2016": {
+   "doi": "10.1097/OPX.0000000000000893",
+   "crossref_title": "The Effects of Age, Refractive Status, and Luminance on Pupil Size",
+   "crossref_year": 2016,
+   "crossref_container": "Optometry and Vision Science",
+   "first_author": "Guillon",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ANDERSON-2008": {
+   "doi": "10.1167/iovs.07-1492",
+   "crossref_title": "Minus-Lens–Stimulated Accommodative Amplitude Decreases Sigmoidally with Age: A Study of Objectively Measured Accommodative Amplitudes from Age 3",
+   "crossref_year": 2008,
+   "crossref_container": "Investigative Opthalmology &amp; Visual Science",
+   "first_author": "Anderson",
+   "title_overlap": 0.94,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ANDERSON-2014": {
+   "doi": "10.1097/OPX.0000000000000402",
+   "crossref_title": "Subjective versus Objective Accommodative Amplitude",
+   "crossref_year": 2014,
+   "crossref_container": "Optometry and Vision Science",
+   "first_author": "Anderson",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
   }
  }
 }
