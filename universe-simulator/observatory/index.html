@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="control-token" content="__CONTROL_TOKEN__">
+<meta name="color-scheme" content="light dark">
+<title>Observatory</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" aria-label="Simulation clock and controls">
+  <div class="clock" id="clock" aria-live="polite" aria-atomic="true">
+    <span class="k">Loading</span>
+  </div>
+  <form class="controls" id="controls" aria-label="Playback controls">
+    <button type="button" id="btn-play">Resume</button>
+    <button type="button" id="btn-step1" title="Advance one simulated minute">+1 min</button>
+    <button type="button" id="btn-step60" title="Advance one simulated hour">+1 h</button>
+    <label for="speed">Speed</label>
+    <select id="speed">
+      <option value="1">1x (real time)</option>
+      <option value="10">10x</option>
+      <option value="60" selected>60x (1 s = 1 min)</option>
+      <option value="600">600x</option>
+      <option value="3600">3600x (1 s = 1 h)</option>
+      <option value="21600">21600x</option>
+      <option value="86400">86400x (1 s = 1 day)</option>
+    </select>
+  </form>
+</header>
+<nav class="tabs" aria-label="Views">
+  <a href="#/settlement">Settlement</a>
+  <a href="#/people">People</a>
+  <a href="#/universe">Universe and planet</a>
+  <a href="#/events">Event history</a>
+  <a href="#/time">Time, saves and branches</a>
+  <a href="#/research">Research and models</a>
+</nav>
+<main id="main" tabindex="-1">
+  <p>Loading the observatory.</p>
+</main>
+<footer class="foot">
+  <p>Numbers marked <strong>model state</strong> are the simulation's underlying values. Inhabitants do not know them. Their own knowledge is marked <strong>their belief</strong>.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

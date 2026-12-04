@@ -1,0 +1,97 @@
+"""Command line: setup, run, verify, headless, reference, origins, acceptance."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def cmd_setup(a):
+    ok = sys.version_info >= (3, 11)
+    print(f"Python {platform.python_version()} ({'ok' if ok else 'needs 3.11 or newer'})")
+    os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
+    print("No third-party packages are required. Data directory:", os.path.join(ROOT, "data"))
+    from .world.world import World
+    t0 = time.perf_counter()
+    w = World(1)
+    w.run_until(w.t + 60)
+    print(f"Smoke run: one simulated hour in {time.perf_counter() - t0:.2f} s, {len(w.log.events)} events. Setup complete.")
+    return 0 if ok else 1
+
+
+def cmd_run(a):
+    from .server import serve
+    serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox)
+
+
+def cmd_headless(a):
+    """Rendering disabled: advance the world directly, no observatory."""
+    from .world.world import World
+    from . import persist
+    w = World(a.seed)
+    t0 = time.perf_counter()
+    w.run_until(w.t + int(a.days * 1440))
+    dt = time.perf_counter() - t0
+    print(json.dumps({"seed": a.seed, "simulated_days": a.days, "wall_s": round(dt, 2),
+                      "speed_x": round(a.days * 86400 / dt), "events": len(w.log.events),
+                      "state_hash": persist.state_hash(w)}, indent=1))
+
+
+def cmd_reference(a):
+    from tools import reference_case
+    return reference_case.main()
+
+
+def cmd_origins(a):
+    from tools import origins_report
+    return origins_report.main(a.seed, a.myr, a.abiogenesis_rate)
+
+
+def cmd_verify(a):
+    r1 = subprocess.call([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"], cwd=ROOT)
+    r2 = subprocess.call([sys.executable, "tools/reference_case.py"], cwd=ROOT)
+    r3 = subprocess.call([sys.executable, "tools/check_links.py"], cwd=ROOT)
+    print(f"\nunit+integration tests: {'PASS' if r1 == 0 else 'FAIL'}; reference case: {'PASS' if r2 == 0 else 'FAIL'}; "
+          f"research links: {'PASS' if r3 == 0 else 'FAIL'}")
+    return 0 if r1 == r2 == r3 == 0 else 1
+
+
+def cmd_acceptance(a):
+    return subprocess.call([sys.executable, "tools/acceptance.py"] + (["--quick"] if a.quick else []), cwd=ROOT)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="python3 -m worldsim")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("setup")
+    r = sub.add_parser("run")
+    r.add_argument("--seed", type=int, default=1)
+    r.add_argument("--run", default="default")
+    r.add_argument("--port", type=int, default=8765)
+    r.add_argument("--no-sandbox", action="store_true")
+    h = sub.add_parser("headless")
+    h.add_argument("--seed", type=int, default=1)
+    h.add_argument("--days", type=float, default=7)
+    sub.add_parser("reference")
+    o = sub.add_parser("origins")
+    o.add_argument("--seed", type=int, default=1)
+    o.add_argument("--myr", type=float, default=1000)
+    o.add_argument("--abiogenesis-rate", type=float, default=0.0)
+    sub.add_parser("verify")
+    ac = sub.add_parser("acceptance")
+    ac.add_argument("--quick", action="store_true")
+    a = ap.parse_args()
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    fn = globals()["cmd_" + a.cmd]
+    sys.exit(fn(a) or 0)
+
+
+if __name__ == "__main__":
+    main()

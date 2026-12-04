@@ -1,0 +1,1556 @@
+"""Inhabited world engine (rules SIM-*, PERC-*, SOC-*, CARE-*, ACT-*).
+
+The world advances only through scheduled events on an integer-minute clock.
+``run_until(t)`` processes every event up to ``t`` and nothing else touches
+world state. Observers read; they never write (see engine.py for the split
+between read and control commands).
+
+Causal path implemented for every inhabitant:
+  world state -> senses (vision.py, hearing.py, felt body) -> attention
+  -> percept with uncertainty -> memory / belief (mind.py)
+  -> decision (options and scores recorded) -> typed action (actions.py)
+  -> state change -> other people's senses ...
+"""
+from __future__ import annotations
+
+import math
+
+from ..astro import sky
+from ..clock import Scheduler, PRIO_ENV, PRIO_BODY, PRIO_PERCEPT, PRIO_SOCIAL, PRIO_AGENT, fmt_time
+from ..events import EventLog, cause
+from ..rng import Stream, key_hash
+from . import settlement as S
+from . import scenarios as SC
+from .body import Body, Mobility, circadian_c, new_infection, resp_severity, knee_pain, RESP_TRANSMISSION_PER_HOUR_CLOSE
+from .hearing import Ears, speech_task
+from .mind import Mind
+from .vision import Eye, Lens, binocular_task, FACE_DETAIL_M, FACE_CONTRAST, BODY_DETAIL_M, APPEARANCE_DETAIL_M
+from . import actions as A
+
+SCHEMA_VERSION = 1
+GLANCE_MIN = 2
+BODY_TICK_MIN = 15
+PUBLIC = {"square", "well", "river", "garden", "workshop", "hall", "hall_front", "hill_road"}
+COAT_REFLECTANCE = {"light": 0.6, "dark": 0.1}
+BACKGROUND_REFLECTANCE = 0.25
+SKIN_REFLECTANCE = 0.3
+ID_CONFIDENCE = 0.6
+
+
+def _pair(a, b):
+    return f"{min(a, b)}-{max(a, b)}"
+
+
+def _logit_softmax(utils, temp=0.15):
+    m = max(utils)
+    return [math.exp((u - m) / temp) for u in utils]
+
+
+class World:
+    def __init__(self, seed: int, config: dict | None = None):
+        cfg = {"scenario": SC.SCENARIO_ID, "mode": "inhabited", "control": "ordinary",
+               "weather_pain_hypothesis": False, "infection_import_per_day": 1 / 90.0,
+               "fidelity": "full", "start_day": 120, "seeded_interventions": []}
+        cfg.update(config or {})
+        self.cfg = cfg
+        self.seed = seed
+        self.t = cfg["start_day"] * 1440 + 6 * 60
+        self.star = sky.StarSystem()
+        self.places = S.initial_places()
+        self.edges = S.initial_edges()
+        self.env = S.new_env(self.star, self.t)
+        self.log = EventLog()
+        self.sched = Scheduler()
+        self.streams: dict[str, int] = {}
+        self.people: dict[int, dict] = {}
+        self.objects: dict[str, dict] = {}
+        self.figures: dict[str, int] = {}
+        self.expectations: list[dict] = []
+        self.convs: dict[str, dict] = {}
+        self.greeted: dict[str, int] = {}
+        self.lamps: dict[str, float] = {"workshop": S.WORKSHOP_LAMP_LUX}
+        self.households: dict[str, dict] = {}
+        self.market_food_kcal = 40000.0
+        self.counters = {"conv": 0, "fig": 0, "dec": 0, "act": 0, "obj": 0, "order": 0}
+        self.orders: dict[str, dict] = {}
+        self.gathering: dict | None = None
+        self.sign = dict(SC.SIGN)
+        self._seed_people()
+        self.manifest = self._manifest()
+        self.log.add(self.t, "world_seeded", data={"manifest_digest": key_hash(str(sorted(self.cfg.items())))})
+        self._schedule_initial()
+
+    # ------------------------------------------------------------------ setup
+    def rng(self, name: str) -> Stream:
+        st = Stream(self.streams.get(name, key_hash(self.seed, name)))
+        return st
+
+    def save_rng(self, name: str, st: Stream):
+        self.streams[name] = st.state
+
+    def _draw(self, name, fn):
+        st = self.rng(name)
+        v = fn(st)
+        self.save_rng(name, st)
+        return v
+
+    def _seed_people(self):
+        spec = SC.people_spec()
+        for sp in spec:
+            body = Body(age_years=float(sp["age"]), sex=sp["sex"], height_m=sp["height"], eyes=sp["eyes"],
+                        ears=sp["ears"], mobility=sp["mobility"], pupil_scale=max(0.6, 1.0 - 0.006 * max(0, sp["age"] - 30)),
+                        hand_dexterity=sp.get("dexterity", 1.0))
+            body.energy_kcal = 200.0
+            if "knee_pain" in sp:
+                body.conditions.append({"kind": "knee_osteoarthritis", "active": True, **sp["knee_pain"],
+                                        "pattern": "chronic, fluctuating"})
+            mind = Mind()
+            mind.skills = dict(SC.SKILLS.get(sp["id"], {}))
+            mind.prefs = {"seat_front": 0.5 if sp["age"] < 60 else 0.6}
+            hh = sp["household"]
+            self.households.setdefault(hh, {"id": hh, "home": sp["home"], "members": [], "water_l": 20.0,
+                                            "food_kcal": 8000.0})
+            self.households[hh]["members"].append(sp["id"])
+            self.people[sp["id"]] = {
+                "id": sp["id"], "name": sp["name"], "household": hh, "home": sp["home"], "role": sp["role"],
+                "work_place": sp["work_place"], "traits": sp["traits"], "coat": sp["coat"],
+                "body": body, "mind": mind, "place": sp["home"], "pos": [0.0, 0.0], "act": None,
+                "glasses": None, "glasses_worn": False, "glasses_habit": sp.get("glasses_habit", 0.0),
+                "felt": {"unwell": 0.0, "pain": 0.0, "fatigue": 0.0}, "steps_24h": 0.0,
+                "condition_note": sp.get("condition_note", ""), "alive": True, "near_struggles": 0,
+                "decisions": [], "visit_place_since": self.t, "last_seen": {},
+            }
+            if sp.get("glasses_power"):
+                gid = self._new_object("glasses", owner=sp["id"], maker=4, made_at=self.t - 3 * 365 * 1440,
+                                       powers=sp["glasses_power"], scratch=0.1, fit_error=0.0,
+                                       material="ground glass in a horn frame")
+                self.people[sp["id"]]["glasses"] = gid
+                self.people[sp["id"]]["glasses_worn"] = True
+        ids = sorted(self.people)
+        for a in ids:
+            for b in ids:
+                if a != b:
+                    r = self.people[a]["mind"].r(b)
+                    r["familiarity"], r["affection"] = SC.DEFAULT_FAMILIARITY, SC.DEFAULT_AFFECTION
+        for a, b, fam, aff in SC.RELATIONSHIPS:
+            for x, y in ((a, b), (b, a)):
+                r = self.people[x]["mind"].r(y)
+                r["familiarity"], r["affection"] = fam, aff
+        for (a, b), kind in SC.KIN.items():
+            for x, y in ((a, b), (b, a)):
+                self.people[x]["mind"].r(y)["commitment"] = 0.8
+                self.people[x]["mind"].believe(self.t, f"kin:{y}", kind, 1.0, "told", note="seeded")
+        # Seeded shared knowledge (each item recorded in the manifest).
+        for pid, p in self.people.items():
+            m = p["mind"]
+            for qid, q in self.people.items():
+                if qid != pid and m.r(qid)["familiarity"] >= 0.3:
+                    m.believe(self.t, f"coat:{qid}", q["coat"], 0.8, "observed", note="seeded")
+                    m.believe(self.t, f"role:{qid}", q["role"], 0.9, "told", note="seeded")
+            for eid, e in self.edges.items():
+                m.believe(self.t, f"edge:{eid}", {"open": e["open"], "steps": e["steps"]}, 0.9, "observed", note="seeded")
+            m.believe(self.t, "well_low", False, 0.7, "observed", note="seeded")
+            m.knowledge["lens_making_exists"] = {"how": "seeded", "since": self.t}
+        for pid in (1,):
+            for q in self.people:
+                if q != pid and self.people[q]["mind"].r(pid)["familiarity"] >= 0.6:
+                    self.people[q]["mind"].believe(self.t, f"eyesight:{pid}", "short-sighted, wears glasses", 0.7,
+                                                   "observed", note="seeded")
+
+    def _new_object(self, kind, **kw) -> str:
+        self.counters["obj"] += 1
+        oid = f"{kind}-{self.counters['obj']}"
+        self.objects[oid] = {"id": oid, "kind": kind, "condition": "intact", "history": [], **kw}
+        return oid
+
+    def _manifest(self) -> dict:
+        return {
+            "schema_version": SCHEMA_VERSION, "seed": self.seed, "config": self.cfg,
+            "mode": "inhabited-world (seeded; not derived from origins mode)",
+            "star_system": self.star.to_dict(),
+            "places": self.places, "edges": self.edges,
+            "people": {pid: {"name": p["name"], "age": p["body"].age_years, "role": p["role"],
+                             "household": p["household"], "condition_note": p["condition_note"],
+                             "eyes": [e.to_dict() for e in p["body"].eyes], "ears": p["body"].ears.to_dict(),
+                             "mobility": p["body"].mobility.to_dict(), "traits": p["traits"],
+                             "skills": p["mind"].skills, "coat": p["coat"]} for pid, p in sorted(self.people.items())},
+            "relationships": SC.RELATIONSHIPS, "kin": {f"{a}-{b}": k for (a, b), k in SC.KIN.items()},
+            "objects": self.objects, "households": self.households,
+            "seeded_knowledge": ["everyone knows the path network as it was at the start",
+                                 "familiar people know each other's usual coat and role",
+                                 "people who know Ana well know she is short-sighted and wears glasses",
+                                 "everyone knows lens making exists (Dara's craft)",
+                                 "weekly hall gathering custom (every 7th day, 18:00)"],
+            "seeded_materials": {"workshop_glass_blanks": 3},
+            "not_seeded": ["no planned encounters, couples, illnesses or conflicts",
+                           "illness can enter only through the documented import rate (ordinary runs) "
+                           "or a labelled controlled intervention"],
+        }
+
+    def _schedule_initial(self):
+        day0 = (self.t // 1440 + 1) * 1440
+        self.sched.schedule(day0, PRIO_ENV, "env_day", {})
+        self.workshop_blanks = 3
+        for pid in sorted(self.people):
+            self.people[pid]["body"].asleep = False
+            self.sched.schedule(self.t + pid % 5, PRIO_AGENT, "decide", {"p": pid})
+            self.sched.schedule(self.t + BODY_TICK_MIN, PRIO_BODY, "body", {"p": pid})
+            self.sched.schedule(self.t + 1 + pid % GLANCE_MIN, PRIO_PERCEPT, "glance", {"p": pid})
+        self._schedule_gathering(self.t)
+
+    def _schedule_gathering(self, after: int):
+        day = after // 1440
+        while (day % SC.GATHERING_EVERY_DAYS) != 0 or day * 1440 + SC.GATHERING_HOUR * 60 <= after:
+            day += 1
+        self.sched.schedule(day * 1440 + SC.GATHERING_HOUR * 60, PRIO_SOCIAL, "gathering_start", {})
+
+    # ------------------------------------------------------------------ clock
+    def run_until(self, t_target: int, max_events: int | None = None) -> int:
+        """Process every event with time <= t_target, in (time, priority, seq) order."""
+        n = 0
+        while self.sched.queue and self.sched.peek_time() <= t_target:
+            t, prio, seq, kind, payload = self.sched.pop()
+            self.t = t
+            getattr(self, "h_" + kind)(payload)
+            n += 1
+            if max_events and n >= max_events:
+                return n
+        self.t = max(self.t, t_target)
+        return n
+
+    # ------------------------------------------------------------------ helpers
+    def lux(self, place: str) -> float:
+        return S.place_lux(self.places, place, self.star, self.env, self.t, self.lamps)
+
+    def at(self, place: str) -> list[int]:
+        return [pid for pid in sorted(self.people) if self.people[pid]["place"] == place and self.people[pid]["alive"]]
+
+    def noise(self, place: str) -> float:
+        n_awake = sum(1 for q in self.at(place) if not self.people[q]["body"].asleep)
+        extra = 0.0
+        if place == "workshop" and any(self.people[q]["act"] and self.people[q]["act"]["kind"] == "work" for q in self.at(place)):
+            extra = 55.0
+        return S.place_noise_db(self.places, place, n_awake, extra)
+
+    def lenses(self, p: dict):
+        g = p["glasses"]
+        if g and p["glasses_worn"] and self.objects[g]["condition"] == "intact" and self.objects[g].get("holder", p["id"]) == p["id"]:
+            o = self.objects[g]
+            return [Lens(power_d=o["powers"][i], scratch=o["scratch"], fit_error_d=o["fit_error"]) for i in range(2)]
+        return None
+
+    def dist(self, a: dict, b: dict) -> float:
+        return max(0.5, math.hypot(a["pos"][0] - b["pos"][0], a["pos"][1] - b["pos"][1]))
+
+    def glare_cd(self, p: dict, q: dict) -> float:
+        if self.places[p["place"]]["indoor"]:
+            return 0.0
+        e, n, u = sky.sun_vector_enu(self.star, self.t)
+        if u < -0.03 or u > 0.35 or self.env["cloud"] > 0.6:
+            return 0.0
+        dx, dy = q["pos"][0] - p["pos"][0], q["pos"][1] - p["pos"][1]
+        d = math.hypot(dx, dy) or 1.0
+        hz = math.hypot(e, n) or 1.0
+        facing = (dx * e + dy * n) / (d * hz)
+        return max(0.0, facing) * self.lux(p["place"]) * 0.05 / math.pi
+
+    def add_event(self, kind, actors=(), data=None, causes=(), place=None) -> int:
+        return self.log.add(self.t, kind, actors, place, data, causes)
+
+    def record_decision(self, p: dict, situation: str, options: list, chosen: int, inputs=None) -> dict:
+        self.counters["dec"] += 1
+        rec = {"id": self.counters["dec"], "t": self.t, "situation": situation,
+               "options": [{"action": o[0], "utility": round(o[1], 4), "terms": o[2]} for o in options],
+               "chosen": options[chosen][0], "inputs": inputs or {}}
+        p["decisions"].append(rec)
+        if len(p["decisions"]) > 300:
+            p["decisions"].pop(0)
+        return rec
+
+    def choose(self, p: dict, situation: str, options: list, inputs=None, temp=0.15):
+        """Softmax choice over (action, utility, terms) with this person's stream."""
+        weights = _logit_softmax([o[1] for o in options], temp)
+        st = self.rng(f"dec{p['id']}")
+        i = st.weighted_index(weights)
+        self.save_rng(f"dec{p['id']}", st)
+        return i, self.record_decision(p, situation, options, i, inputs)
+
+    # ------------------------------------------------------------------ environment
+    def h_env_day(self, _):
+        st = self.rng("env")
+        before_low = self.env["well_l"] < S.WELL_LOW_L
+        rec = S.env_daily(self.env, self.star, self.t, st)
+        self.save_rng("env", st)
+        self.add_event("weather_day", data={"visibility": "engine", **rec})
+        if (self.env["well_l"] < S.WELL_LOW_L) != before_low:
+            self.add_event("well_level_crossed", data={"visibility": "engine", "now_low": not before_low,
+                                                       "well_l": round(self.env["well_l"])})
+        for pid in sorted(self.people):
+            p = self.people[pid]
+            c = p["body"].condition("knee_osteoarthritis")
+            if c:
+                c["fluct"] = round(0.7 * c["fluct"] + self._draw(f"body{pid}", lambda s: s.gauss(0, 0.8)), 4)
+            p["body"].age_years += 1 / 365.0
+        imp = self.cfg["infection_import_per_day"]
+        if imp > 0 and self._draw("import", lambda s: s.chance(imp)):
+            cands = [q for q in sorted(self.people) if not self._immune_or_ill(q)]
+            if cands:
+                q = cands[self._draw("import", lambda s: s.randint(0, len(cands) - 1))]
+                self.infect(q, source="outside the modeled region (import rate)")
+        self.sched.schedule(self.t + 1440, PRIO_ENV, "env_day", {})
+
+    def _immune_or_ill(self, pid):
+        b = self.people[pid]["body"]
+        return b.immune.get("respiratory_infection", 0) > self.t or b.condition("respiratory_infection") is not None
+
+    def infect(self, pid: int, source: str, cause_eid=None) -> int:
+        st = self.rng(f"body{pid}")
+        c = new_infection(st, self.t, source)
+        self.save_rng(f"body{pid}", st)
+        self.people[pid]["body"].conditions.append(c)
+        return self.add_event("infection", [pid], {"visibility": "engine", "source": source,
+                                                    "onset_at": c["onset_at"], "end_at": c["end_at"], "peak": c["peak"]},
+                              [cause(cause_eid, "inferred", "probable exposure")] if cause_eid is not None else [])
+
+    # ------------------------------------------------------------------ body
+    def h_body(self, pl):
+        pid = pl["p"]
+        p = self.people[pid]
+        b = p["body"]
+        act = p["act"]["kind"] if p["act"] else "idle"
+        exert = {"travel": 3.0, "fetch_water": 4.0, "work": 2.0, "sleep": 0.0, "rest": 0.2}.get(act, 1.0)
+        b.energy_kcal += BODY_TICK_MIN * (1.1 + exert * b.fatigue_multiplier() * 0.5)
+        b.water_l += BODY_TICK_MIN * (2.4 / 1440.0) * (1.0 + 0.3 * max(0.0, S.temperature_c(self.env, self.t) - 22) / 10)
+        b.update_sleep(BODY_TICK_MIN)
+        b.exertion_kj = max(0.0, b.exertion_kj + BODY_TICK_MIN * (exert * 8.0 * b.fatigue_multiplier()
+                                                                  - (25.0 if act in ("sleep", "rest") else 6.0)))
+        p["steps_24h"] *= math.exp(-BODY_TICK_MIN / 1440.0)
+        # Conditions
+        for c in b.conditions:
+            if c["kind"] == "respiratory_infection" and c["active"]:
+                stage, sev = resp_severity(c, self.t)
+                if stage != c["stage"]:
+                    c["course"].append({"t": self.t, "stage": stage})
+                    self.add_event("condition_stage", [pid], {"visibility": "engine", "condition": c["kind"],
+                                                              "stage": stage, "severity": round(sev, 3)})
+                    c["stage"] = stage
+                c["severity"] = round(sev, 4)
+                if stage == "recovered":
+                    c["active"] = False
+                    b.immune["respiratory_infection"] = self.t + 120 * 1440
+            if c["kind"] == "knee_osteoarthritis":
+                damp_cold = self.env["wet"] and S.temperature_c(self.env, self.t) < 10
+                b.pain = round(knee_pain(c, p["steps_24h"], damp_cold, self.cfg["weather_pain_hypothesis"]), 4)
+        # What the person feels (separate record, noisy interoception)
+        sev = b.illness_severity()
+        felt_prev = p["felt"]["unwell"]
+        noise = self._draw(f"body{pid}", lambda s: s.gauss(0, b.interoception_noise))
+        p["felt"]["unwell"] = round(max(0.0, min(1.0, sev + noise * max(sev, 0.05))), 4)
+        p["felt"]["pain"] = round(b.pain, 3)
+        p["felt"]["fatigue"] = round(min(1.0, b.exertion_kj / b.endurance_kj + 0.5 * max(0, b.sleep_s - 0.5)), 4)
+        if p["felt"]["unwell"] >= 0.2 > felt_prev and not b.asleep:
+            eid = self.add_event("felt_unwell", [pid], {"felt": p["felt"]["unwell"],
+                                                       "description": "feels hot, achy and tired"})
+            p["mind"].remember(self.t, "body", {"felt": "hot, achy, tired", "level": p["felt"]["unwell"]},
+                               "felt", 0.9, salience=0.5, event_id=eid)
+            p["mind"].believe(self.t, "self:unwell", True, 0.8, "felt", [eid], note="cause unknown to them")
+        if p["felt"]["unwell"] < 0.08 and (p["mind"].belief("self:unwell") or {}).get("value"):
+            eid = self.add_event("felt_better", [pid], {"felt": p["felt"]["unwell"]})
+            p["mind"].believe(self.t, "self:unwell", False, 0.8, "felt", [eid])
+        if sev > 0.35 and not b.asleep:
+            self.emit_sound(p, "cough", "loud")
+        if sev > 0.1:
+            self._transmit(p, sev)
+        self.sched.schedule(self.t + BODY_TICK_MIN, PRIO_BODY, "body", {"p": pid})
+
+    def _transmit(self, p, sev):
+        place = p["place"]
+        indoor = self.places[place]["indoor"]
+        for qid in self.at(place):
+            if qid == p["id"] or self._immune_or_ill(qid):
+                continue
+            q = self.people[qid]
+            close = indoor or self.dist(p, q) < 5.0
+            if not close:
+                continue
+            rate = RESP_TRANSMISSION_PER_HOUR_CLOSE * sev * (BODY_TICK_MIN / 60.0)
+            if self._draw(f"body{qid}", lambda s: s.chance(1.0 - math.exp(-rate))):
+                self.infect(qid, source=f"close contact (engine record: person {p['id']})")
+
+    # ------------------------------------------------------------------ sounds and hearing
+    def emit_sound(self, src: dict, kind: str, effort: str, content=None, to=None) -> list:
+        """A sound at src's place. Every awake listener there gets a hearing percept."""
+        out = []
+        place = src["place"]
+        noise = self.noise(place)
+        for qid in self.at(place):
+            if qid == src["id"]:
+                continue
+            q = self.people[qid]
+            if q["body"].asleep and effort not in ("shout",):
+                continue
+            d = 1.2 if (to == qid) else self.dist(src, q)
+            fam = q["mind"].r(src["id"])["familiarity"]
+            h = speech_task(q["body"].ears, effort=effort, dist_m=d, noise_db=noise, familiarity=fam)
+            st = self.rng(f"perc{qid}")
+            heard = st.random() < h["p_audible"]
+            voice_id = heard and st.random() < h["p_voice_id"]
+            understood = heard and st.random() < h["p_intelligible"]
+            self.save_rng(f"perc{qid}", st)
+            r = {"listener": qid, "heard": heard, "voice_identified": voice_id, "understood": understood,
+                 "terms": {k: round(v, 3) for k, v in h.items() if isinstance(v, float)}, "dist_m": round(d, 2)}
+            out.append(r)
+            if voice_id and kind in ("speech", "laugh", "greeting", "call", "reply") and q["place"] in PUBLIC | {q["home"]}:
+                self._voice_recognition(q, src, kind)
+            if kind == "cough" and heard:
+                knows = voice_id or self._sees_identity(q, src)
+                if knows and not (q["mind"].belief(f"health:{src['id']}") or {}).get("value") == "coughing":
+                    eid = self.add_event("noticed_cough", [qid], {"who": src["id"] if knows else None,
+                                                                  "how": "voice" if voice_id else "sight+sound"})
+                    q["mind"].remember(self.t, "observed_health", {"who": src["id"], "sign": "coughing"},
+                                       "heard", 0.7, event_id=eid, about=[src["id"]])
+                    q["mind"].believe(self.t, f"health:{src['id']}", "coughing", 0.7, "heard", [eid])
+        return out
+
+    def _voice_recognition(self, q, src, kind):
+        handle = self._handle_for(q, src)
+        prev = next((w for w in reversed(q["mind"].working) if w["handle"] == handle and self.t - w["t"] <= 30), None)
+        if prev and prev["level"] == "identified":
+            return
+        w = {"t": self.t, "handle": handle, "truth_key": True, "level": "identified", "id_guess": src["id"],
+             "id_conf": 0.8, "coat": None, "dist_est_m": None, "cue": f"voice ({kind})"}
+        q["mind"].working.append(w)
+        q["mind"].working = q["mind"].working[-30:]
+        eid = self.add_event("recognised_voice", [q["id"]], {"who": src["id"], "cue": kind,
+                                                            "engine_truth": {"target": src["id"], "visibility": "observer only"}},
+                             place=q["place"])
+        w["event"] = eid
+        q["mind"].remember(self.t, "recognised", {"who": src["id"], "via": f"voice ({kind})", "place": q["place"]},
+                           "heard", 0.8, salience=0.2, event_id=eid, about=[src["id"]])
+        q["last_seen"][str(src["id"])] = self.t
+        if q["place"] in PUBLIC and not q["body"].asleep:
+            self._social_after_percept(q, src, w, {"lux": self.lux(q["place"]), "dist_m": self.dist(q, src)}, eid)
+
+    def _sees_identity(self, q, src) -> bool:
+        for w in reversed(q["mind"].working):
+            if w.get("truth_key") and self.figures.get(w["handle"]) == src["id"] and w["id_conf"] >= ID_CONFIDENCE and self.t - w["t"] <= 4:
+                return True
+        return False
+
+    # ------------------------------------------------------------------ perception
+    def perception_terms(self, p: dict, q: dict, view_s: float = 2.0) -> dict:
+        """Pure (no random draws, no state change): probabilities for each visual task.
+        Used by the observatory's perspective view."""
+        b = p["body"]
+        d = self.dist(p, q)
+        lux = self.lux(p["place"])
+        lum_face = S.sky.surface_luminance_cd_m2(lux, SKIN_REFLECTANCE)
+        lum_bg = S.sky.surface_luminance_cd_m2(lux, BACKGROUND_REFLECTANCE)
+        coat_c = abs(COAT_REFLECTANCE[q["coat"]] - BACKGROUND_REFLECTANCE) / BACKGROUND_REFLECTANCE
+        glare = self.glare_cd(p, q)
+        lenses = self.lenses(p)
+        common = dict(age_years=b.age_years, dist_m=d, glare_cd_m2=glare, view_s=view_s, pupil_scale=b.pupil_scale)
+        rel = p["mind"].rel.get(str(q["id"]), {})
+        fam = rel.get("familiarity", 0.0)
+        out = {"dist_m": d, "lux": lux, "glare_cd_m2": glare, "lenses": bool(lenses), "familiarity": fam,
+               "pattern_vision": any(e.functional for e in b.eyes)}
+        for name, det, con, lum in (("detect", BODY_DETAIL_M, coat_c, lum_bg), ("appearance", APPEARANCE_DETAIL_M, coat_c, lum_bg),
+                                    ("face", FACE_DETAIL_M, FACE_CONTRAST, lum_face)):
+            r = binocular_task(b.eyes, lenses, detail_m=det, contrast=con, lum_cd_m2=lum, **common)
+            out[name] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}
+        out["p_identify"] = round(out["face"]["p"] * min(1.0, fam / 0.5), 4)
+        noise = self.noise(p["place"])
+        out["voice"] = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in
+                        speech_task(b.ears, effort="normal", dist_m=d, noise_db=noise, familiarity=fam).items()}
+        out["noise_db"] = round(noise, 1)
+        return out
+
+    def perceive(self, p: dict, q: dict, view_s: float = 2.0) -> dict:
+        """What reaches p's awareness about q right now. Returns the percept and model terms."""
+        b = p["body"]
+        d = self.dist(p, q)
+        lux = self.lux(p["place"])
+        lum_face = S.sky.surface_luminance_cd_m2(lux, SKIN_REFLECTANCE)
+        lum_bg = S.sky.surface_luminance_cd_m2(lux, BACKGROUND_REFLECTANCE)
+        coat_c = abs(COAT_REFLECTANCE[q["coat"]] - BACKGROUND_REFLECTANCE) / BACKGROUND_REFLECTANCE
+        glare = self.glare_cd(p, q)
+        lenses = self.lenses(p)
+        common = dict(age_years=b.age_years, dist_m=d, glare_cd_m2=glare, view_s=view_s, pupil_scale=b.pupil_scale)
+        det = binocular_task(b.eyes, lenses, detail_m=BODY_DETAIL_M, contrast=coat_c, lum_cd_m2=lum_bg, **common)
+        app = binocular_task(b.eyes, lenses, detail_m=APPEARANCE_DETAIL_M, contrast=coat_c, lum_cd_m2=lum_bg, **common)
+        face = binocular_task(b.eyes, lenses, detail_m=FACE_DETAIL_M, contrast=FACE_CONTRAST, lum_cd_m2=lum_face, **common)
+        attending = 0.92
+        if p["act"] and p["act"]["kind"] in ("conversation",):
+            attending = 0.55
+        elif p["act"] and p["act"]["kind"] in ("travel", "fetch_water"):
+            attending = 0.75
+        fam = p["mind"].r(q["id"])["familiarity"]
+        st = self.rng(f"perc{p['id']}")
+        u = [st.random() for _ in range(4)]
+        self.save_rng(f"perc{p['id']}", st)
+        detected = u[0] < attending and u[1] < det["p"]
+        appearance = detected and u[2] < app["p"]
+        identified = detected and u[3] < face["p"] * min(1.0, fam / 0.5)
+        hyp = {}
+        if identified:
+            hyp = {q["id"]: round(min(0.97, 0.6 + 0.4 * face["p"]), 3)}
+        elif appearance:
+            cands = [k for k, v in p["mind"].beliefs.items() if k.startswith("coat:") and v[-1]["value"] == q["coat"]]
+            ids = sorted(int(k.split(":")[1]) for k in cands)
+            if ids:
+                base = 0.5 / len(ids)
+                for i in ids:
+                    hyp[i] = round(base * (1 + p["mind"].r(i)["affection"]), 3)
+        return {"dist_m": d, "lux": lux, "glare_cd_m2": glare, "lenses": bool(lenses),
+                "detected": detected, "appearance": appearance, "identified": identified, "hypotheses": hyp,
+                "p_detect": det["p"], "p_appearance": app["p"], "p_face": face["p"], "familiarity": fam,
+                "attention": attending,
+                "face_terms": {k: round(v, 4) for k, v in face.items() if isinstance(v, float)},
+                "detect_terms": {k: round(v, 4) for k, v in det.items() if isinstance(v, float)}}
+
+    def _handle_for(self, p: dict, q: dict) -> str:
+        key = f"h{p['id']}-{q['id']}-{p['visit_place_since']}"
+        if key not in self.figures:
+            self.figures[key] = q["id"]
+        return key
+
+    def h_glance(self, pl):
+        pid = pl["p"]
+        p = self.people[pid]
+        nxt = self.t + GLANCE_MIN
+        if not p["body"].asleep and p["alive"]:
+            self._glance(p)
+        self.sched.schedule(nxt, PRIO_PERCEPT, "glance", {"p": pid})
+
+    def _glance(self, p: dict):
+        place = p["place"]
+        # wander a little in large outdoor places (people are not statues)
+        if not self.places[place]["indoor"] and (not p["act"] or p["act"]["kind"] in ("market", "idle", "work")):
+            st = self.rng(f"move{p['id']}")
+            if st.chance(0.3):
+                h = self.places[place]["half"]
+                p["pos"] = [max(-h, min(h, p["pos"][0] + st.gauss(0, 3))), max(-h, min(h, p["pos"][1] + st.gauss(0, 3)))]
+            self.save_rng(f"move{p['id']}", st)
+        if place == self.sign["place"]:
+            self._maybe_read_sign(p)
+        for qid in self.at(place):
+            if qid == p["id"]:
+                continue
+            q = self.people[qid]
+            if not any(e.functional for e in p["body"].eyes):
+                continue  # blind inhabitants learn who is present by sound (emit_sound)
+            per = self.perceive(p, q)
+            handle = self._handle_for(p, q)
+            prev = next((w for w in reversed(p["mind"].working) if w["handle"] == handle), None)
+            id_conf = max(per["hypotheses"].values()) if per["hypotheses"] else 0.0
+            best = max(per["hypotheses"], key=lambda k: (per["hypotheses"][k], -k)) if per["hypotheses"] else None
+            if not per["detected"]:
+                continue
+            w = {"t": self.t, "handle": handle, "truth_key": True, "level": "identified" if per["identified"]
+                 else ("appearance" if per["appearance"] else "someone"), "id_guess": best, "id_conf": id_conf,
+                 "coat": q["coat"] if per["appearance"] else None, "dist_est_m": round(per["dist_m"], 1)}
+            p["mind"].working.append(w)
+            p["mind"].working = p["mind"].working[-30:]
+            rank = {"someone": 0, "appearance": 1, "identified": 2}
+            changed = prev is None or rank[w["level"]] > rank[prev["level"]] or \
+                (w["id_guess"] != prev["id_guess"] and w["id_guess"] is not None)
+            if not changed:
+                w["level"], w["id_guess"], w["id_conf"] = prev["level"], prev["id_guess"], max(prev["id_conf"], w["id_conf"])
+                w["event"] = prev.get("event")
+            if changed and place not in PUBLIC and w["level"] == "identified":
+                p["last_seen"][str(best)] = self.t
+                changed = False
+            if changed and w["level"] != "identified" and not (best is not None and p["mind"].r(best)["affection"] >= 0.25):
+                changed = False   # unremarkable figure: stays in working memory only
+            if changed:
+                desc = {"identified": f"recognised {self.people[best]['name']}" if best else "",
+                        "appearance": f"someone in a {q['coat']} coat", "someone": "someone, too far or dim to make out"}[w["level"]]
+                eid = self.add_event("percept", [p["id"]], {
+                    "handle": handle, "level": w["level"], "description": desc, "id_guess": best, "id_conf": id_conf,
+                    "hypotheses": per["hypotheses"],
+                    "terms": {"dist_m": round(per["dist_m"], 2), "lux": round(per["lux"], 3), "glare_cd_m2": round(per["glare_cd_m2"], 3),
+                              "lenses": per["lenses"], "p_detect": round(per["p_detect"], 4), "p_appearance": round(per["p_appearance"], 4),
+                              "p_face": round(per["p_face"], 4), "familiarity": per["familiarity"], "attention": per["attention"],
+                              "face": {k: per["face_terms"].get(k) for k in ("mar_arcmin", "logmar", "defocus_d", "pupil_mm",
+                                                                             "detail_arcmin", "p_resolution", "p_contrast")}},
+                    "engine_truth": {"target": qid, "visibility": "observer only"}}, place=place)
+                w["event"] = eid
+                mid = p["mind"].remember(self.t, "saw", {"handle": handle, "what": desc, "place": place,
+                                                         "id_guess": best, "id_conf": id_conf,
+                                                         "light_lux": round(per["lux"], 3)},
+                                         "observed", id_conf if best else 0.5, salience=0.2, event_id=eid,
+                                         about=[best] if best else [])
+                if best and w["level"] == "identified":
+                    p["last_seen"][str(best)] = self.t
+                    p["mind"].believe(self.t, f"seen:{best}", {"place": place, "t": self.t}, id_conf, "observed", [eid])
+                    if self.people[best]["glasses_worn"] and self.people[best]["glasses"]:
+                        if not p["mind"].belief(f"eyesight:{best}"):
+                            p["mind"].believe(self.t, f"eyesight:{best}", "wears glasses (short-sighted?)", 0.6,
+                                              "inferred", [eid])
+                if place in PUBLIC:
+                    self._social_after_percept(p, q, w, per, eid)
+            elif w["level"] == "identified" and place in PUBLIC:
+                self._social_after_percept(p, q, w, per, w.get("event"))
+        if place in PUBLIC:
+            self._resolve_expectations(p)
+
+    def _maybe_read_sign(self, p):
+        if p["mind"].knowledge.get("sign_gathering"):
+            return
+        if not any(e.functional for e in p["body"].eyes):
+            return
+        d = max(0.5, math.hypot(p["pos"][0] - self.sign["x"], p["pos"][1] - self.sign["y"]))
+        lux = self.lux(p["place"])
+        r = binocular_task(p["body"].eyes, self.lenses(p), age_years=p["body"].age_years,
+                           detail_m=self.sign["letter_height_m"] / 5, dist_m=d, contrast=self.sign["contrast"],
+                           lum_cd_m2=S.sky.surface_luminance_cd_m2(lux, 0.7), pupil_scale=p["body"].pupil_scale)
+        if self._draw(f"perc{p['id']}", lambda s: s.chance(r["p"] * 0.3)):
+            eid = self.add_event("read_sign", [p["id"]], {"dist_m": round(d, 1), "p_read": round(r["p"], 3),
+                                                          "text": self.sign["text"]}, place=p["place"])
+            p["mind"].knowledge["sign_gathering"] = {"how": "record", "since": self.t}
+            p["mind"].remember(self.t, "read", {"text": self.sign["text"]}, "record", 0.9, event_id=eid)
+
+    # ------------------------------------------------------------------ greetings and expectations
+    def _busy(self, p) -> float:
+        a = p["act"]
+        if not a:
+            return 0.0
+        return {"fetch_water": 0.35, "travel": 0.25, "conversation": 0.6, "help_water": 0.4}.get(a["kind"], 0.1) \
+            + 0.4 * p["felt"]["unwell"]
+
+    def _greeted_recently(self, a, b) -> bool:
+        t = self.greeted.get(_pair(a, b))
+        return t is not None and self.t - t < 120
+
+    def _social_after_percept(self, p, q, w, per, percept_eid):
+        if p["act"] and p["act"]["kind"] in ("conversation", "sleep"):
+            return
+        if w["level"] == "identified" and w["id_guess"] == q["id"]:
+            if self._greeted_recently(p["id"], q["id"]):
+                return
+            if any(e["observer"] == p["id"] and e["target"] == q["id"] for e in self.expectations):
+                return
+            ck = str(q["id"])
+            if p.setdefault("considered", {}).get(ck) == p["visit_place_since"]:
+                return
+            p["considered"][ck] = p["visit_place_since"]
+            r = p["mind"].r(q["id"])
+            tr = p["traits"]
+            u_greet = 0.25 + r["affection"] + 0.3 * tr["extraversion"] - 0.8 * r["resentment"] - self._busy(p)
+            u_wait = 0.35 + 0.25 * (1 - tr["extraversion"]) + 0.5 * r["resentment"]
+            opts = [("greet", u_greet, {"affection": r["affection"], "resentment": r["resentment"], "busy": self._busy(p)}),
+                    ("wait_to_be_greeted", u_wait, {"shyness": 1 - tr["extraversion"]})]
+            i, rec = self.choose(p, f"recognised {q['name']} nearby", opts, {"percept_event": percept_eid}, temp=0.12)
+            if opts[i][0] == "greet":
+                self.greet(p, q, percept_eid, rec)
+            elif r["affection"] >= 0.4 and per["dist_m"] <= 25:
+                self._expect(p, q, per, percept_eid, rec)
+        elif w["level"] in ("someone", "appearance") and w["id_guess"] is not None and w["id_conf"] < ID_CONFIDENCE:
+            cand = self.people[w["id_guess"]]
+            r = p["mind"].r(cand["id"])
+            if r["affection"] < 0.25 or self._greeted_recently(p["id"], cand["id"]):
+                return
+            if any(x.get("handle") == w["handle"] for x in p.get("pending_checks", [])):
+                return
+            tr = p["traits"]
+            companion = next((c for c in self.at(p["place"]) if c != p["id"] and c != q["id"] and
+                              self.dist(p, self.people[c]) < 4 and p["mind"].r(c)["affection"] > 0.2), None)
+            opts = [("approach", 0.2 + 0.6 * r["affection"] - self._busy(p), {"candidate_affection": r["affection"]}),
+                    ("call_out", 0.05 + 0.4 * r["affection"] + 0.3 * tr["extraversion"] - 0.2, {"extraversion": tr["extraversion"]}),
+                    ("walk_past", 0.35 + self._busy(p) + 0.2 * (1 - tr["extraversion"]), {"busy": self._busy(p)})]
+            if companion is not None:
+                opts.append(("ask_companion", 0.45, {"companion": companion}))
+            i, rec = self.choose(p, f"uncertain figure ({w['level']}), maybe {cand['name']}", opts,
+                                 {"percept_event": percept_eid, "id_conf": w["id_conf"], "candidate": cand["id"]})
+            act = opts[i][0]
+            eid = self.add_event("uncertain_figure_choice", [p["id"]], {
+                "choice": act, "candidate": cand["id"], "id_conf": w["id_conf"], "decision": rec,
+                "engine_truth": {"figure_was": q["id"], "visibility": "observer only"}},
+                [cause(percept_eid, "recorded", "the percept that produced the uncertainty")], place=p["place"])
+            p.setdefault("pending_checks", []).append({"handle": w["handle"], "t": self.t})
+            p["pending_checks"] = [x for x in p["pending_checks"] if self.t - x["t"] < 30]
+            if act == "approach":
+                f = 0.35
+                p["pos"] = [q["pos"][0] + (p["pos"][0] - q["pos"][0]) * f, q["pos"][1] + (p["pos"][1] - q["pos"][1]) * f]
+                p["pending_checks"] = [x for x in p["pending_checks"] if x["handle"] != w["handle"]]
+                self.add_event("approached", [p["id"]], {"new_dist_m": round(self.dist(p, q), 1)}, [cause(eid)], place=p["place"])
+            elif act == "call_out":
+                self.call_out(p, q, eid)
+            elif act == "ask_companion":
+                self.ask_companion(p, self.people[companion], q, w, eid)
+            else:
+                p["mind"].remember(self.t, "walked_past", {"handle": w["handle"], "thought_maybe": cand["id"],
+                                                           "conf": w["id_conf"], "place": p["place"]},
+                                   "inferred", 0.6, salience=0.15, event_id=eid, about=[cand["id"]])
+
+    def greet(self, p, q, percept_eid, rec=None) -> int:
+        eff = "normal" if self.dist(p, q) < 8 else "raised"
+        self.greeted[_pair(p["id"], q["id"])] = self.t
+        heard = self.emit_sound(p, "greeting", eff, to=None)
+        hq = next((h for h in heard if h["listener"] == q["id"]), None)
+        q_knows = bool(hq and (hq["voice_identified"] or self._sees_identity(q, p))) or \
+            (any(e.functional for e in q["body"].eyes) and self.perceive(q, p)["identified"])
+        self.greeted[_pair(p["id"], q["id"])] = self.t
+        eid = self.add_event("greeted", [p["id"], q["id"]], {"by": p["id"], "to": q["id"], "effort": eff,
+                                                            "recipient_noticed": q_knows,
+                                                            "hearing": hq["terms"] if hq else None},
+                             [cause(percept_eid, "recorded", "greeter recognised the other")] if percept_eid is not None else [],
+                             place=p["place"])
+        p["mind"].adjust(self.t, q["id"], "familiarity", 0.01, eid, "greeted")
+        if q_knows:
+            q["mind"].adjust(self.t, p["id"], "affection", 0.01, eid, "was greeted")
+            q["mind"].remember(self.t, "greeted_by", {"who": p["id"]}, "observed", 0.9, event_id=eid, about=[p["id"]])
+            self.expectations = [e for e in self.expectations if not (e["observer"] == q["id"] and e["target"] == p["id"])]
+            self._maybe_converse(p, q, eid)
+        return eid
+
+    def call_out(self, p, q, cause_eid):
+        heard = self.emit_sound(p, "call", "raised")
+        hq = next((h for h in heard if h["listener"] == q["id"]), None)
+        eid = self.add_event("called_out", [p["id"]], {"hearing_by_figure": hq}, [cause(cause_eid)], place=p["place"])
+        if hq and hq["heard"] and (hq["voice_identified"] or self.perceive(q, p)["identified"]):
+            # q answers; p hears q's voice: identity can come through sound even if the face stays unclear
+            back = self.emit_sound(q, "reply", "raised")
+            hp = next((h for h in back if h["listener"] == p["id"]), None)
+            reid = self.add_event("answered_call", [q["id"]], {"hearing_by_caller": hp}, [cause(eid)], place=q["place"])
+            if hp and hp["voice_identified"]:
+                self.revise_identity(p, q, "voice", reid)
+                self.greeted[_pair(p["id"], q["id"])] = self.t
+                self._maybe_converse(p, q, reid)
+
+    def ask_companion(self, p, c, q, w, cause_eid):
+        if not any(e.functional for e in c["body"].eyes):
+            return
+        per = self.perceive(c, q)
+        eid = self.add_event("asked_companion", [p["id"], c["id"]], {"companion_level": "identified" if per["identified"] else
+                                                                   ("appearance" if per["appearance"] else "unclear")},
+                             [cause(cause_eid)], place=p["place"])
+        if per["identified"]:
+            self.revise_identity(p, q, "told", eid, teller=c["id"])
+
+    def revise_identity(self, p, q, how, eid, teller=None):
+        handle = self._handle_for(p, q)
+        old = next((w for w in reversed(p["mind"].working) if w["handle"] == handle), None)
+        new = {"t": self.t, "handle": handle, "truth_key": True, "level": "identified", "id_guess": q["id"],
+               "id_conf": 0.85 if how == "voice" else 0.8, "coat": q["coat"], "dist_est_m": old["dist_est_m"] if old else None,
+               "revised_by": how}
+        p["mind"].working.append(new)
+        rev = self.add_event("identity_revised", [p["id"]], {"handle": handle, "before": {"guess": old["id_guess"], "conf": old["id_conf"],
+                                                                                        "level": old["level"]} if old else None,
+                                                            "after": {"guess": q["id"], "conf": new["id_conf"]}, "cue": how,
+                                                            "teller": teller}, [cause(eid)], place=p["place"])
+        p["mind"].remember(self.t, "recognised", {"who": q["id"], "via": how, "earlier": old["level"] if old else None},
+                           "heard" if how == "voice" else "told", new["id_conf"], salience=0.3, event_id=rev, about=[q["id"]])
+        p["mind"].believe(self.t, f"seen:{q['id']}", {"place": p["place"], "t": self.t}, new["id_conf"],
+                          "heard" if how == "voice" else "told", [rev])
+        p["last_seen"][str(q["id"])] = self.t
+
+    def _expect(self, p, q, per, percept_eid, rec):
+        """p recognised q and waits to be greeted. p estimates whether q could see p."""
+        m = p["mind"]
+        eyes_belief = m.belief(f"eyesight:{q['id']}")
+        # Theory of mind by simulation: p imagines q's eyes as typical, unless p believes otherwise.
+        refr = -2.5 if eyes_belief and "short" in str(eyes_belief["value"]) and not q["glasses_worn"] else 0.0
+        imagined = [Eye(refraction_d=refr)]
+        lux = per["lux"]
+        est = binocular_task(imagined, None, age_years=35, detail_m=FACE_DETAIL_M, dist_m=per["dist_m"],
+                             contrast=FACE_CONTRAST, lum_cd_m2=S.sky.surface_luminance_cd_m2(lux, SKIN_REFLECTANCE))
+        self.expectations.append({"observer": p["id"], "target": q["id"], "since": self.t, "place": p["place"],
+                                  "p_saw_est": round(est["p"], 4), "percept_event": percept_eid,
+                                  "assumed_refraction": refr, "decision": rec["id"]})
+
+    def _resolve_expectations(self, p):
+        keep = []
+        for e in self.expectations:
+            if e["observer"] != p["id"]:
+                keep.append(e)
+                continue
+            q = self.people[e["target"]]
+            if self._greeted_recently(p["id"], q["id"]):
+                continue
+            gone = q["place"] != e["place"] or p["place"] != e["place"]
+            if not gone and self.t - e["since"] < 8:
+                keep.append(e)
+                continue
+            self._interpret_missed_greeting(p, q, e)
+        self.expectations = keep
+
+    def _interpret_missed_greeting(self, p, q, e):
+        r = p["mind"].r(q["id"])
+        p_saw = e["p_saw_est"]
+        p_ign = max(0.05, min(0.9, 0.25 + 0.6 * r["resentment"] - 0.2 * r["affection"] + 0.15 * p["traits"]["neuroticism"]))
+        p_snub = p_saw * p_ign / (p_saw * p_ign + (1 - p_saw) + 1e-9)
+        # Observer-only cross reference: what q actually perceived of p in that window.
+        q_events = [ev["id"] for ev in self.log.for_actor(q["id"], limit=40, kinds=("percept", "uncertain_figure_choice"))
+                    if ev["t"] >= e["since"] - 10 and ev["data"].get("engine_truth", {}).get("target", ev["data"].get("engine_truth", {}).get("figure_was")) == p["id"]]
+        eid = self.add_event("missed_greeting_interpreted", [p["id"]], {
+            "about": q["id"], "p_they_saw_me_est": p_saw, "assumed_their_refraction_d": e["assumed_refraction"],
+            "p_ignore_prior": round(p_ign, 4), "p_snub": round(p_snub, 4),
+            "interpretation": "probably ignored me" if p_snub > 0.5 else ("not sure" if p_snub > 0.25 else "probably did not see me"),
+            "engine_truth": {"other_person_percepts": q_events, "visibility": "observer only",
+                             "note": "the other person does not receive this record"}},
+            [cause(e["percept_event"], "recorded", "the sighting that created the expectation")] if e["percept_event"] is not None else [],
+            place=e["place"])
+        m = p["mind"]
+        m.remember(self.t, "missed_greeting", {"who": q["id"], "place": e["place"], "p_snub": round(p_snub, 3)},
+                   "inferred", 0.6, salience=0.25 + 0.5 * p_snub, event_id=eid, about=[q["id"]])
+        m.believe(self.t, f"snub:{eid}", {"who": q["id"], "p_snub": round(p_snub, 3)}, 0.6, "inferred", [eid])
+        if p_snub > 0.1:
+            m.adjust(self.t, q["id"], "resentment", 0.25 * p_snub, eid, "felt ignored")
+            m.adjust(self.t, q["id"], "affection", -0.05 * p_snub, eid, "felt ignored")
+        if p_snub > 0.35:
+            m.goals.append({"kind": "raise_grievance", "with": q["id"], "about_event": eid, "since": self.t})
+
+    # ------------------------------------------------------------------ conversation
+    def _maybe_converse(self, p, q, cause_eid):
+        if p["act"] and p["act"]["kind"] == "conversation" or q["act"] and q["act"]["kind"] == "conversation":
+            return
+        if q["body"].asleep or p["body"].asleep:
+            return
+        rp, rq = p["mind"].r(q["id"]), q["mind"].r(p["id"])
+        has_agenda = any(g["kind"] == "raise_grievance" and g["with"] == q["id"] for g in p["mind"].goals) or \
+            any(g["kind"] == "raise_grievance" and g["with"] == p["id"] for g in q["mind"].goals)
+        opts = [("propose_talk", 0.1 + rp["affection"] + 0.3 * p["traits"]["extraversion"] - self._busy(p) + (0.4 if has_agenda else 0), {}),
+                ("move_on", 0.45 + self._busy(p), {})]
+        i, rec = self.choose(p, f"after greeting {q['name']}", opts)
+        if opts[i][0] != "propose_talk":
+            return
+        opts_q = [("accept", 0.15 + rq["affection"] + 0.2 * q["traits"]["extraversion"] - self._busy(q) - 0.6 * rq["resentment"], {}),
+                  ("decline", 0.4 + self._busy(q) + 0.3 * q["felt"]["unwell"], {"unwell": q["felt"]["unwell"]})]
+        j, recq = self.choose(q, f"{p['name']} wants to talk", opts_q)
+        if opts_q[j][0] == "decline":
+            eid = self.add_event("declined_talk", [q["id"], p["id"]], {"decision": recq}, [cause(cause_eid)], place=p["place"])
+            p["mind"].remember(self.t, "declined", {"who": q["id"]}, "observed", 0.8, event_id=eid, about=[q["id"]])
+            return
+        self.start_conversation([p["id"], q["id"]], cause_eid)
+
+    def start_conversation(self, ids, cause_eid=None, minutes=None) -> str:
+        self.counters["conv"] += 1
+        cid = f"c{self.counters['conv']}"
+        if minutes is None:
+            minutes = self._draw("conv", lambda s: s.randint(4, 14))
+        for pid in ids:
+            self._pause_activity(self.people[pid])
+            self.people[pid]["act"] = {"kind": "conversation", "conv": cid, "start": self.t, "end": self.t + minutes,
+                                       "place": self.people[pid]["place"], "data": {}, "id": self._act_id()}
+        a, b = self.people[ids[0]], self.people[ids[1]]
+        b["pos"] = [a["pos"][0] + 1.2, a["pos"][1]]
+        self.convs[cid] = {"id": cid, "members": list(ids), "start": self.t, "planned_end": self.t + minutes,
+                           "turn": 0, "topics": [], "place": a["place"]}
+        eid = self.add_event("conversation_started", list(ids), {"conv": cid, "planned_min": minutes},
+                             [cause(cause_eid)] if cause_eid is not None else [], place=a["place"])
+        self.convs[cid]["start_event"] = eid
+        self.sched.schedule(self.t + 1, PRIO_SOCIAL, "conv_turn", {"c": cid})
+        return cid
+
+    def h_conv_turn(self, pl):
+        cid = pl["c"]
+        c = self.convs.get(cid)
+        if not c:
+            return
+        members = [self.people[m] for m in c["members"]]
+        if any(m["place"] != c["place"] or m["body"].asleep for m in members) or self.t >= c["planned_end"]:
+            return self.end_conversation(cid, "time" if self.t >= c["planned_end"] else "apart")
+        speaker = members[c["turn"] % 2]
+        listener = members[(c["turn"] + 1) % 2]
+        c["turn"] += 1
+        # either may choose to leave at any turn: urgency or discomfort
+        for m in members:
+            urgent = m["felt"]["unwell"] * 0.8 + max(0.0, m["body"].water_l - 1.5) * 0.3
+            if urgent > 0.6 and self._draw(f"dec{m['id']}", lambda s: s.chance(0.3)):
+                return self.end_conversation(cid, f"{m['name']} left early")
+        topic, content = self._choose_topic(speaker, listener, c)
+        heard = self.emit_sound(speaker, "speech", "normal", content, to=listener["id"])
+        h = next((x for x in heard if x["listener"] == listener["id"]), None)
+        understood = bool(h and h["understood"])
+        eid = self.add_event("utterance", [speaker["id"], listener["id"]], {
+            "conv": cid, "topic": topic, "content": content, "understood": understood,
+            "hearing": h["terms"] if h else None}, [cause(c["start_event"])], place=c["place"])
+        speaker["mind"].adjust(self.t, listener["id"], "familiarity", 0.003, eid, "talked")
+        if understood:
+            self._receive(listener, speaker, topic, content, eid, c)
+        else:
+            listener["mind"].remember(self.t, "missed_words", {"who": speaker["id"], "noise_db": round(self.noise(c["place"]), 1)},
+                                      "heard", 0.6, event_id=eid, about=[speaker["id"]])
+        for oid in self.at(c["place"]):
+            if oid in c["members"]:
+                continue
+        self.sched.schedule(self.t + 1, PRIO_SOCIAL, "conv_turn", {"c": cid})
+
+    def _choose_topic(self, sp, li, c):
+        m = sp["mind"]
+        cands = []
+        for g in m.goals:
+            if g["kind"] == "raise_grievance" and g["with"] == li["id"] and not g.get("done"):
+                cands.append(("grievance", 0.5 + 0.5 * sp["traits"]["assertiveness"], {"about_event": g["about_event"]}))
+        if (m.belief(f"health:{li['id']}") or {}).get("value") == "coughing":
+            cands.append(("ask_health", 0.6, {}))
+        if sp["felt"]["unwell"] > 0.3:
+            cands.append(("mention_unwell", 0.5, {}))
+        hh = self.households[sp["household"]]
+        if sp["felt"]["unwell"] > 0.3 and hh["water_l"] < 8 and li["household"] != sp["household"]:
+            cands.append(("ask_help_water", 0.3 + sp["felt"]["unwell"] - 0.3 * sp["traits"]["independence"], {}))
+        news = [mm for mm in m.memories[-60:] if mm["kind"] in ("observed_edge", "observed_well", "recognised", "missed_greeting", "read")
+                and self.t - mm["t"] < 3 * 1440 and li["id"] not in mm["about"]]
+        if news:
+            cands.append(("news", 0.35, {"memory": news[-1]["id"], "kind": news[-1]["kind"], "content": news[-1]["content"]}))
+        if sp["near_struggles"] >= 3 and self.people[li["id"]]["mind"].skills.get("lens_grinding") and \
+                not any(o["for"] == sp["id"] for o in self.orders.values()):
+            cands.append(("request_lenses", 0.9, {}))
+        cands.append(("small_talk", 0.3, {}))
+        cands.append(("joke", 0.15 + 0.2 * sp["traits"]["extraversion"], {}))
+        i, _ = self.choose(sp, f"talking with {li['name']}", [(t, u, {}) for t, u, _ in cands], temp=0.2)
+        topic = cands[i][0]
+        content = {"topic": topic, **cands[i][2]}
+        if topic == "grievance":
+            for g in m.goals:
+                if g["kind"] == "raise_grievance" and g["with"] == li["id"]:
+                    g["done"] = True
+        return topic, content
+
+    def _receive(self, li, sp, topic, content, eid, c):
+        lm, sm = li["mind"], sp["mind"]
+        if topic == "joke":
+            laugh_p = 0.3 + 0.5 * lm.r(sp["id"])["affection"]
+            if self._draw(f"dec{li['id']}", lambda s: s.chance(laugh_p)):
+                self.emit_sound(li, "laugh", "raised")
+                self.add_event("laughed", [li["id"]], {"at_joke_by": sp["id"]}, [cause(eid)], place=c["place"])
+                lm.adjust(self.t, sp["id"], "affection", 0.02, eid, "shared a laugh")
+                sm.adjust(self.t, li["id"], "affection", 0.015, eid, "shared a laugh")
+        elif topic == "small_talk":
+            lm.adjust(self.t, sp["id"], "familiarity", 0.005, eid, "talked")
+        elif topic == "news":
+            lm.remember(self.t, "told", {"by": sp["id"], "about": content["kind"], "content": content["content"]},
+                        "told", 0.6 * lm.r(sp["id"])["familiarity"] + 0.2, event_id=eid, about=[sp["id"]])
+            if content["kind"] == "observed_edge":
+                ed = content["content"]
+                lm.believe(self.t, f"edge:{ed['edge']}", ed["state"], 0.6, "told", [eid], note=f"told by {sp['name']}")
+            if content["kind"] == "observed_well":
+                lm.believe(self.t, "well_low", content["content"]["low"], 0.6, "told", [eid])
+        elif topic == "ask_health":
+            if sp["id"] != li["id"]:
+                honest_share = li["felt"]["unwell"] > 0.2
+                reply = "not feeling well" if honest_share else "fine"
+                self.add_event("health_reply", [li["id"], sp["id"]], {"reply": reply}, [cause(eid)], place=c["place"])
+                if honest_share:
+                    sm.believe(self.t, f"health:{li['id']}", "unwell (told)", 0.8, "told", [eid])
+                    self._offer_help(sp, li, eid)
+        elif topic == "mention_unwell":
+            lm.believe(self.t, f"health:{sp['id']}", "unwell (told)", 0.8, "told", [eid])
+            self._offer_help(li, sp, eid)
+        elif topic == "ask_help_water":
+            self._consider_help_request(li, sp, eid)
+        elif topic == "grievance":
+            self._resolve_grievance(sp, li, content, eid, c)
+        elif topic == "request_lenses":
+            self._lens_request(sp, li, eid)
+
+    def _offer_help(self, helper, person, cause_eid):
+        hh = self.households[person["household"]]
+        if hh["water_l"] >= 10:
+            return
+        ru = helper["mind"].r(person["id"])
+        opts = [("offer_water_help", 0.1 + ru["affection"] + 0.2 * helper["traits"]["agreeableness"] - self._busy(helper), {}),
+                ("no_offer", 0.45, {})]
+        i, rec = self.choose(helper, f"{person['name']} is unwell", opts)
+        if opts[i][0] != "offer_water_help":
+            return
+        eid = self.add_event("help_offered", [helper["id"], person["id"]], {"task": "fetch water", "decision": rec},
+                             [cause(cause_eid)], place=helper["place"])
+        rp = person["mind"].r(helper["id"])
+        optsp = [("accept_help", 0.2 + person["felt"]["unwell"] + 0.3 * rp["affection"] - 0.3 * person["traits"]["independence"], {}),
+                 ("decline_help", 0.35 + 0.3 * person["traits"]["independence"], {})]
+        j, recp = self.choose(person, f"{helper['name']} offers to fetch water", optsp)
+        if optsp[j][0] == "accept_help":
+            self._commit_help(helper, person, eid)
+        else:
+            self.add_event("help_declined", [person["id"], helper["id"]], {"decision": recp}, [cause(eid)], place=helper["place"])
+
+    def _consider_help_request(self, helper, person, cause_eid):
+        ru = helper["mind"].r(person["id"])
+        opts = [("agree", 0.15 + ru["affection"] + 0.2 * helper["traits"]["agreeableness"] + 0.3 * ru["gratitude"] - self._busy(helper), {}),
+                ("decline", 0.4 + self._busy(helper) + 0.3 * helper["felt"]["unwell"], {})]
+        i, rec = self.choose(helper, f"{person['name']} asks for water", opts)
+        eid = self.add_event("help_request_answer", [helper["id"], person["id"]], {"answer": opts[i][0], "decision": rec},
+                             [cause(cause_eid)], place=helper["place"])
+        if opts[i][0] == "agree":
+            self._commit_help(helper, person, eid)
+        else:
+            person["mind"].remember(self.t, "help_declined", {"by": helper["id"]}, "observed", 0.8, event_id=eid, about=[helper["id"]])
+
+    def _commit_help(self, helper, person, cause_eid):
+        helper["mind"].goals.append({"kind": "help_water", "for": person["id"], "since": self.t, "cause": cause_eid,
+                                     "due": self.t + 6 * 60})
+        helper["mind"].adjust(self.t, person["id"], "commitment", 0.05, cause_eid, "promised help")
+        person["mind"].believe(self.t, f"promise:{helper['id']}:water", True, 0.8, "told", [cause_eid])
+
+    def _resolve_grievance(self, sp, li, content, eid, c):
+        """sp says li walked past them. li answers from li's own memory, not from world truth."""
+        ev = self.log.get(content["about_event"])
+        t0 = ev["t"]
+        mems = li["mind"].recall(self.t, lambda m: m["kind"] in ("saw", "walked_past", "recognised") and abs(m["t"] - t0) <= 20
+                                 and m["content"].get("place", ev["place"]) == ev["place"], min_strength=0.2)
+        saw_unclear = [m for m in mems if m["kind"] in ("saw", "walked_past") and m["content"].get("id_guess") != sp["id"]
+                       or (m["kind"] == "walked_past")]
+        saw_clear = [m for m in mems if m["kind"] == "saw" and m["content"].get("id_guess") == sp["id"] and m["confidence"] >= ID_CONFIDENCE]
+        if saw_clear:
+            explanation = "saw you but I was in a hurry"
+            factor = 0.6
+        elif saw_unclear:
+            explanation = "saw someone but could not make out who it was"
+            factor = 0.15
+        else:
+            explanation = "did not see you at all"
+            factor = 0.3
+        trust = sm_trust = sp["mind"].r(li["id"])["affection"] * 0.5 + 0.4
+        old = sp["mind"].belief(f"snub:{content['about_event']}")
+        new_p = round(old["value"]["p_snub"] * (factor + (1 - factor) * (1 - sm_trust)), 4) if old else None
+        reid = self.add_event("grievance_answered", [li["id"], sp["id"]], {
+            "explanation": explanation, "based_on_memories": [m["id"] for m in mems],
+            "p_snub_before": old["value"]["p_snub"] if old else None, "p_snub_after": new_p},
+            [cause(eid), cause(content["about_event"], "recorded", "the interpretation being discussed")], place=c["place"])
+        if old:
+            sp["mind"].believe(self.t, f"snub:{content['about_event']}", {"who": li["id"], "p_snub": new_p}, 0.7, "told", [reid],
+                               note=f"{li['name']} said: {explanation}")
+            delta = (old["value"]["p_snub"] - new_p) * 0.25
+            if delta > 0:
+                sp["mind"].adjust(self.t, li["id"], "resentment", -delta, reid, "heard an explanation")
+                sp["mind"].adjust(self.t, li["id"], "affection", 0.02, reid, "talked it through")
+        li["mind"].remember(self.t, "learned", {"that": f"{sp['name']} felt ignored", "explained": explanation},
+                            "told", 0.8, salience=0.35, event_id=reid, about=[sp["id"]])
+        li["mind"].believe(self.t, f"was_thought_ignoring:{sp['id']}", True, 0.8, "told", [reid])
+        if explanation.startswith("saw someone") and li["glasses"]:
+            li["glasses_habit"] = round(min(0.95, li["glasses_habit"] + 0.15), 3)
+            self.add_event("habit_changed", [li["id"]], {"habit": "wear glasses outdoors", "now": li["glasses_habit"],
+                                                        "because": "learned a friend felt ignored"}, [cause(reid)])
+
+    def end_conversation(self, cid, reason):
+        c = self.convs.pop(cid)
+        eid = self.add_event("conversation_ended", c["members"], {"conv": cid, "reason": reason, "turns": c["turn"]},
+                             [cause(c["start_event"])], place=c["place"])
+        for m in c["members"]:
+            p = self.people[m]
+            other = [x for x in c["members"] if x != m][0]
+            p["mind"].adjust(self.t, other, "familiarity", 0.01, eid, "spent time together")
+            p["mind"].remember(self.t, "talked", {"with": other, "turns": c["turn"]}, "observed", 0.9, event_id=eid, about=[other])
+            p["last_seen"][str(other)] = self.t
+            if p["act"] and p["act"]["kind"] == "conversation":
+                p["act"] = None
+                self._resume_or_decide(p)
+
+    # ------------------------------------------------------------------ activities
+    def _act_id(self):
+        self.counters["act"] += 1
+        return self.counters["act"]
+
+    def _pause_activity(self, p):
+        a = p["act"]
+        if a and a["kind"] != "conversation":
+            a["remaining"] = max(0, a["end"] - self.t)
+            a["paused_at"] = self.t
+            self.sched.cancel(lambda e: e[3] in ("act_end", "arrive", "decide") and e[4].get("p") == p["id"])
+            p["paused"] = a
+            self.add_event("activity_paused", [p["id"]], {"activity": a["kind"], "remaining_min": a["remaining"]})
+        elif a is None:
+            self.sched.cancel(lambda e: e[3] == "decide" and e[4].get("p") == p["id"])
+
+    def _resume_or_decide(self, p):
+        a = p.pop("paused", None)
+        if a:
+            a["end"] = self.t + a["remaining"]
+            a.pop("paused_at", None)
+            p["act"] = a
+            kind = "arrive" if a["kind"] == "travel" else "act_end"
+            self.sched.schedule(a["end"], PRIO_AGENT, kind, {"p": p["id"], "act": a["id"]})
+            self.add_event("activity_resumed", [p["id"]], {"activity": a["kind"], "remaining_min": a["remaining"]})
+        else:
+            self.sched.schedule(self.t, PRIO_AGENT, "decide", {"p": p["id"]})
+
+    def start_activity(self, p, kind, place, minutes, data=None, decision=None):
+        """Typed action entry point. Validated by actions.validate before anything changes."""
+        A.validate({"type": kind, "place": place, "minutes": minutes, "data": data or {}}, self, p)
+        if place != p["place"]:
+            route = self.plan(p, place)
+            if route is None:
+                self.add_event("route_unavailable", [p["id"]], {"to": place, "for": kind})
+                self.sched.schedule(self.t + 10, PRIO_AGENT, "decide", {"p": p["id"]})
+                return
+            then = {"kind": kind, "place": place, "minutes": minutes, "data": data or {}}
+            self._travel(p, route, then, decision)
+            return
+        aid = self._act_id()
+        p["act"] = {"kind": kind, "start": self.t, "end": self.t + minutes, "place": place, "data": data or {}, "id": aid,
+                    "decision": decision["id"] if decision else None}
+        if kind == "sleep":
+            p["body"].asleep = True
+        aev = self.add_event("activity", [p["id"]], {"activity": kind, "minutes": minutes, "decision": decision["id"] if decision else None,
+                                              **({"data": data} if data else {})}, place=place)
+        self.sched.schedule(self.t + minutes, PRIO_AGENT, "act_end", {"p": p["id"], "act": aid})
+        if kind == "visit":
+            f = self.people[data["friend"]]
+            if f["place"] == place and not f["body"].asleep and f["alive"]:
+                p["pos"] = [f["pos"][0] + 1.0, f["pos"][1]]
+                self.greeted[_pair(p["id"], f["id"])] = self.t
+                eid = self.add_event("visited", [p["id"], f["id"]], {"friend_home": True}, [cause(aev)], place=place)
+                f["mind"].remember(self.t, "visited_by", {"who": p["id"]}, "observed", 0.9, salience=0.3, event_id=eid, about=[p["id"]])
+                f["mind"].adjust(self.t, p["id"], "affection", 0.02, eid, "came to visit")
+                if f["act"] is None or f["act"]["kind"] != "conversation":
+                    self.start_conversation([p["id"], f["id"]], eid, minutes=self._draw("conv", lambda s: s.randint(10, 30)))
+            else:
+                eid = self.add_event("visited", [p["id"]], {"friend_home": False, "friend": f["id"]}, [cause(aev)], place=place)
+                p["mind"].remember(self.t, "not_home", {"who": f["id"]}, "observed", 0.9, event_id=eid, about=[f["id"]])
+        if kind == "attend_gathering" and self.gathering is not None:
+            self._take_seat(p)
+
+    def believed_edges(self, p) -> dict:
+        out = {}
+        for eid, e in self.edges.items():
+            b = p["mind"].belief(f"edge:{eid}")
+            ev = dict(e)
+            if b:
+                ev["open"], ev["steps"] = b["value"]["open"], b["value"]["steps"]
+            out[eid] = ev
+        return out
+
+    def plan(self, p, dest, edges=None):
+        b = p["body"]
+        return S.plan_route(p["place"], dest, edges or self.believed_edges(p), b.mobility.to_dict(),
+                            self.env["rain_24h"] > 3.0, p["felt"]["pain"], b.fatigue_multiplier())
+
+    def _travel(self, p, route, then, decision):
+        aid = self._act_id()
+        legs = route["legs"]
+        p["act"] = {"kind": "travel", "start": self.t, "place": p["place"], "id": aid, "legs": legs, "leg": 0,
+                    "then": then, "end": self.t + max(1, math.ceil(legs[0]["time_s"] / 60)),
+                    "decision": decision["id"] if decision else None, "planned_total_s": round(route["time_s"], 1)}
+        self.add_event("travel_started", [p["id"]], {"to": then["place"], "route": [l["edge"] for l in legs],
+                                                    "planned_s": round(route["time_s"], 1), "steps": route["steps"],
+                                                    "for": then["kind"], "decision": decision["id"] if decision else None},
+                       place=p["place"])
+        self._begin_leg(p)
+
+    def _begin_leg(self, p):
+        a = p["act"]
+        leg = a["legs"][a["leg"]]
+        true_edge = self.edges[leg["edge"]]
+        tr = S.edge_traverse(p["body"].mobility.to_dict(), true_edge, self.env["rain_24h"] > 3.0, p["felt"]["pain"],
+                             p["body"].fatigue_multiplier())
+        if tr is None:
+            # The path is not as believed: the person finds out here.
+            eid = self.add_event("path_not_as_expected", [p["id"]], {"edge": leg["edge"], "true_state": {"open": true_edge["open"], "steps": true_edge["steps"]}},
+                                 place=p["place"])
+            self._observe_edge(p, leg["edge"], eid)
+            then = a["then"]
+            p["act"] = None
+            route = self.plan(p, then["place"])
+            if route is None:
+                self.add_event("route_unavailable", [p["id"]], {"to": then["place"], "for": then["kind"]}, [cause(eid)])
+                self.sched.schedule(self.t + 5, PRIO_AGENT, "decide", {"p": p["id"]})
+            else:
+                self._travel(p, route, then, None)
+            return
+        a["end"] = self.t + max(1, math.ceil(tr["time_s"] / 60))
+        p["steps_24h"] += tr["steps"]
+        self.sched.schedule(a["end"], PRIO_AGENT, "arrive", {"p": p["id"], "act": a["id"]})
+
+    def _observe_edge(self, p, eid_edge, cause_eid):
+        e = self.edges[eid_edge]
+        state = {"open": e["open"], "steps": e["steps"]}
+        old = p["mind"].belief(f"edge:{eid_edge}")
+        if old and old["value"] == state:
+            return
+        p["mind"].believe(self.t, f"edge:{eid_edge}", state, 0.95, "observed", [cause_eid] if cause_eid is not None else [])
+        p["mind"].remember(self.t, "observed_edge", {"edge": eid_edge, "state": state}, "observed", 0.95,
+                           salience=0.4, event_id=cause_eid)
+
+    def h_arrive(self, pl):
+        p = self.people[pl["p"]]
+        a = p["act"]
+        if not a or a["id"] != pl["act"]:
+            return
+        leg = a["legs"][a["leg"]]
+        p["place"] = leg["to"]
+        p["visit_place_since"] = self.t
+        h = self.places[p["place"]]["half"]
+        p["pos"] = list(self._draw(f"move{p['id']}", lambda s: (s.uniform(-h, h), s.uniform(-h, h))))
+        for eid_edge, e in self.edges.items():
+            if p["place"] in (e["a"], e["b"]):
+                self._observe_edge(p, eid_edge, None)
+        if p["place"] == "well":
+            low = self.env["well_l"] < S.WELL_LOW_L
+            if (p["mind"].belief("well_low") or {}).get("value") != low:
+                eid = self.add_event("observed_well", [p["id"]], {"low": low, "well_l_true": round(self.env["well_l"])}, place="well")
+                p["mind"].believe(self.t, "well_low", low, 0.9, "observed", [eid])
+                p["mind"].remember(self.t, "observed_well", {"low": low}, "observed", 0.9, salience=0.3, event_id=eid)
+        a["leg"] += 1
+        if a["leg"] < len(a["legs"]):
+            self._begin_leg(p)
+            return
+        then = a["then"]
+        self.add_event("arrived", [p["id"]], {"place": p["place"], "elapsed_min": self.t - a["start"],
+                                              "planned_s": a.get("planned_total_s")}, place=p["place"])
+        p["act"] = None
+        self.start_activity(p, then["kind"], then["place"], then["minutes"], then["data"],
+                            {"id": a.get("decision")} if a.get("decision") else None)
+
+    def h_act_end(self, pl):
+        p = self.people[pl["p"]]
+        a = p["act"]
+        if not a or a["id"] != pl["act"]:
+            return
+        self._complete(p, a)
+        if p["act"] is a:
+            p["act"] = None
+            self.sched.schedule(self.t, PRIO_AGENT, "decide", {"p": p["id"]})
+
+    def _complete(self, p, a):
+        b = p["body"]
+        hh = self.households[p["household"]]
+        k = a["kind"]
+        if k == "sleep":
+            b.asleep = False
+        elif k == "eat":
+            take = min(hh["food_kcal"], 700.0)
+            hh["food_kcal"] -= take
+            b.energy_kcal = max(-300.0, b.energy_kcal - take)
+        elif k == "drink":
+            take = min(hh["water_l"], max(0.3, b.water_l))
+            hh["water_l"] -= take
+            b.water_l = max(0.0, b.water_l - take)
+        elif k == "draw_water":
+            src = a["data"]["source"]
+            amount = b.mobility.carry_l * (0.6 if p["felt"]["unwell"] > 0.4 else 1.0)
+            if src == "well":
+                amount = min(amount, self.env["well_l"])
+                self.env["well_l"] -= amount
+            a["data"]["amount"] = amount
+            for_hh = a["data"].get("for_household", p["household"])
+            self.start_activity(p, "deliver_water", self.households[for_hh]["home"], 3,
+                                {"amount": amount, "for_household": for_hh, "for_person": a["data"].get("for_person")})
+            return
+        elif k == "deliver_water":
+            tgt = self.households[a["data"]["for_household"]]
+            tgt["water_l"] += a["data"]["amount"]
+            fp = a["data"].get("for_person")
+            if fp:
+                q = self.people[fp]
+                eid = self.add_event("help_given", [p["id"], fp], {"task": "fetched water", "litres": round(a["data"]["amount"], 1)},
+                                     place=p["place"])
+                q["mind"].adjust(self.t, p["id"], "gratitude", 0.15, eid, "brought water")
+                q["mind"].adjust(self.t, p["id"], "dependence", 0.05, eid, "relied on them")
+                q["mind"].adjust(self.t, p["id"], "trust_promises", 0.0, eid, "kept promise")
+                q["mind"].r(p["id"])["trust_promises"][0] += 1
+                q["mind"].remember(self.t, "helped_by", {"who": p["id"], "task": "water"}, "observed", 0.9, salience=0.4,
+                                   event_id=eid, about=[p["id"]])
+                p["mind"].goals = [g for g in p["mind"].goals if not (g["kind"] == "help_water" and g["for"] == fp)]
+        elif k == "work":
+            self._work_effects(p, a)
+        elif k == "harvest":
+            take = min(self.env["garden_kcal"], 5000.0 * b.hand_dexterity)
+            self.env["garden_kcal"] -= take
+            self.market_food_kcal += take
+        elif k == "collect_food":
+            take = min(self.market_food_kcal, 5000.0)
+            self.market_food_kcal -= take
+            hh["food_kcal"] += take
+        elif k == "attend_gathering":
+            pass
+
+    def _work_effects(self, p, a):
+        m = p["mind"]
+        for sk in list(m.skills):
+            m.skills[sk] = round(m.skills[sk] + 0.002 * (1 - m.skills[sk]), 5)
+        near_roles = {"carpenter": 0.0008, "potter": 0.001, "lens maker": 0.0004}
+        if p["role"] in near_roles:
+            r = binocular_task(p["body"].eyes, self.lenses(p) if p["role"] != "potter" else None,
+                               age_years=p["body"].age_years, detail_m=near_roles[p["role"]], dist_m=0.35,
+                               contrast=0.5, lum_cd_m2=S.sky.surface_luminance_cd_m2(self.lux(p["place"]), 0.5),
+                               pupil_scale=p["body"].pupil_scale)
+            quality = round(r["p"], 3)
+            a["data"]["near_task_quality"] = quality
+            if quality < 0.6:
+                p["near_struggles"] += 1
+                eid = self.add_event("near_work_difficult", [p["id"]], {"quality": quality, "defocus_d": round(r.get("defocus_d", 0), 2),
+                                                                       "lux": round(self.lux(p["place"]), 1)}, place=p["place"])
+                p["mind"].remember(self.t, "struggled", {"task": "close work", "quality": quality}, "felt", 0.8, event_id=eid)
+            if p["role"] == "lens maker":
+                self._advance_orders(p, quality)
+
+    def _lens_request(self, sp, maker, eid):
+        rm = maker["mind"].r(sp["id"])
+        opts = [("accept_order", 0.4 + rm["affection"] + 0.2 * maker["traits"]["agreeableness"], {"blanks": self.workshop_blanks}),
+                ("decline_order", 0.3 + (1.0 if self.workshop_blanks <= 0 else 0.0), {})]
+        i, rec = self.choose(maker, f"{sp['name']} asks for lenses", opts)
+        reid = self.add_event("lens_order_answer", [maker["id"], sp["id"]], {"answer": opts[i][0], "decision": rec,
+                                                                              "blanks_available": self.workshop_blanks}, [cause(eid)])
+        if opts[i][0] == "accept_order":
+            self.counters["order"] += 1
+            oid = f"order-{self.counters['order']}"
+            # The maker estimates the power by trial lenses; error shrinks with skill (DESIGN).
+            skill = maker["mind"].skills.get("lens_grinding", 0.5)
+            true_need = [-(e.refraction_d) + (2.5 - 0.06 * max(0, 45 - min(45, sp["body"].age_years)) if sp["body"].age_years > 40 else 0) for e in sp["body"].eyes]
+            err = self._draw(f"dec{maker['id']}", lambda s: s.gauss(0, 0.5 * (1 - skill)))
+            self.orders[oid] = {"id": oid, "for": sp["id"], "maker": maker["id"], "progress": 0.0, "since": self.t,
+                                "powers": [round(x / 0.25) * 0.25 for x in true_need], "fit_error": round(err, 3), "cause": reid}
+            sp["mind"].believe(self.t, f"promise:{maker['id']}:lenses", True, 0.8, "told", [reid])
+
+    def _advance_orders(self, maker, quality):
+        for oid in sorted(self.orders):
+            o = self.orders[oid]
+            if o["maker"] != maker["id"] or o.get("done"):
+                continue
+            if self.workshop_blanks <= 0:
+                continue
+            o["progress"] = round(o["progress"] + 0.2 * quality * maker["body"].hand_dexterity, 4)
+            if o["progress"] >= 1.0:
+                self.workshop_blanks -= 1
+                o["done"] = True
+                gid = self._new_object("glasses", owner=o["for"], maker=maker["id"], made_at=self.t, powers=o["powers"],
+                                       scratch=0.0, fit_error=o["fit_error"], material="ground glass in a wooden frame")
+                q = self.people[o["for"]]
+                q["glasses"] = gid
+                q["glasses_worn"] = True
+                q["near_struggles"] = 0
+                eid = self.add_event("glasses_made", [maker["id"], o["for"]], {"object": gid, "powers": o["powers"],
+                                                                                "fit_error_d": o["fit_error"]}, [cause(o["cause"])])
+                q["mind"].adjust(self.t, maker["id"], "gratitude", 0.2, eid, "made glasses for me")
+                q["mind"].r(maker["id"])["trust_skill"]["lens_grinding"] = 0.8
+            break
+
+    # ------------------------------------------------------------------ gatherings
+    def h_gathering_start(self, _):
+        self.gathering = {"start": self.t, "end": self.t + 45, "speaker": 3, "seats": {}, "front_capacity": 4,
+                          "attendees": []}
+        self.lamps["hall"] = S.HALL_LAMP_LUX
+        self.add_event("gathering_started", [], {"place": "hall"}, place="hall")
+        for k in range(1, 9):
+            self.sched.schedule(self.t + 5 * k, PRIO_SOCIAL, "gathering_turn", {})
+        self.sched.schedule(self.t + 46, PRIO_SOCIAL, "gathering_end", {})
+        self._schedule_gathering(self.t + 1)
+
+    def _take_seat(self, p):
+        g = self.gathering
+        if not g or p["id"] in g["seats"]:
+            return
+        front_taken = sum(1 for v in g["seats"].values() if v == "front")
+        want_front = p["mind"].prefs.get("seat_front", 0.5) > 0.55
+        seat = "front" if want_front and front_taken < g["front_capacity"] else "back"
+        g["seats"][str(p["id"])] = seat
+        p["pos"] = [0.0, -2.0 if seat == "front" else 4.0]
+        g["attendees"].append(p["id"])
+        self.add_event("took_seat", [p["id"]], {"seat": seat, "pref_front": p["mind"].prefs.get("seat_front")}, place="hall")
+
+    def h_gathering_turn(self, _):
+        g = self.gathering
+        if not g:
+            return
+        spk = self.people[g["speaker"]]
+        if spk["place"] != "hall":
+            return
+        for pid in self.at("hall"):
+            if pid == spk["id"]:
+                continue
+            p = self.people[pid]
+            if p["body"].asleep:
+                continue
+            self._take_seat(p)
+            seat = g["seats"].get(str(pid), "back")
+            d = 2.5 if seat == "front" else 7.5
+            h = speech_task(p["body"].ears, effort="raised", dist_m=d, noise_db=self.noise("hall"), familiarity=0.8)
+            follow = self._draw(f"perc{pid}", lambda s: s.chance(h["p_intelligible"]))
+            st = p.setdefault("story_follow", [])
+            st.append(1 if follow else 0)
+
+    def h_gathering_end(self, _):
+        g = self.gathering
+        if not g:
+            return
+        for pid in sorted(g["attendees"]):
+            p = self.people[pid]
+            f = p.pop("story_follow", [])
+            frac = sum(f) / len(f) if f else None
+            seat = g["seats"].get(str(pid))
+            eid = self.add_event("followed_story", [pid], {"fraction": frac, "seat": seat}, place="hall")
+            if frac is not None:
+                p["mind"].remember(self.t, "gathering", {"followed": round(frac, 2), "seat": seat}, "heard", 0.8, event_id=eid)
+                if frac < 0.6 and seat == "back":
+                    p["mind"].prefs["seat_front"] = round(min(1.0, p["mind"].prefs.get("seat_front", 0.5) + 0.2), 3)
+                    self.add_event("preference_changed", [pid], {"pref": "sit near the front", "now": p["mind"].prefs["seat_front"],
+                                                                 "because": "could not follow from the back"}, [cause(eid)])
+        self.lamps.pop("hall", None)
+        self.gathering = None
+        self.add_event("gathering_ended", [], {"attendees": sorted(g["attendees"])}, place="hall")
+
+    # ------------------------------------------------------------------ decisions
+    def h_decide(self, pl):
+        p = self.people[pl["p"]]
+        if p["act"] is not None or not p["alive"]:
+            return
+        self.decide(p)
+
+    def decide(self, p):
+        b = p["body"]
+        hh = self.households[p["household"]]
+        hour = (self.t % 1440) / 60.0
+        unwell = p["felt"]["unwell"]
+        pain = p["felt"]["pain"]
+        fat = p["felt"]["fatigue"]
+        tr = p["traits"]
+        opts = []
+        infeasible = {}
+        night = hour >= 21.5 or hour < 6.0
+        s_minus_c = b.sleep_s - circadian_c(self.t)
+        opts.append(("sleep", 3.0 * (s_minus_c - 0.45) + (1.2 if night else -0.8) + unwell, {"sleep_pressure": round(b.sleep_s, 3), "night": night}))
+        if b.energy_kcal > 450 and hh["food_kcal"] > 0:
+            opts.append(("eat", b.energy_kcal / 700.0, {"hunger_kcal": round(b.energy_kcal)}))
+        if b.water_l > 0.5 and hh["water_l"] > 0.3:
+            opts.append(("drink", b.water_l * 1.2, {"thirst_l": round(b.water_l, 2)}))
+        if hh["water_l"] < 10 and not night:
+            src = "river" if (p["mind"].belief("well_low") or {}).get("value") else "well"
+            route = self.plan(p, src)
+            if route is None and src == "river":
+                route, src = self.plan(p, "well"), "well"
+            if route is None:
+                infeasible["fetch_water"] = "no route the person can use"
+            else:
+                effort = (route["effort"] * 2 + route["steps"] * 0.05) / 40.0
+                u = (10 - hh["water_l"]) / 10 * 1.3 + (0.3 if p["role"] == "water carrier" else 0) - effort * (1 + 2 * unwell) - 0.6 * unwell
+                opts.append(("fetch_water", u, {"jar_l": round(hh["water_l"], 1), "felt_effort": round(effort, 3), "source": src,
+                                                "unwell": unwell}))
+        for g in list(p["mind"].goals):
+            if g["kind"] == "help_water" and not night:
+                opts.append(("help_water", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"]}))
+                break
+        if hh["food_kcal"] < 4000 and 8 <= hour < 18:
+            opts.append(("collect_food", (4000 - hh["food_kcal"]) / 4000 + 0.2 - unwell, {"store_kcal": round(hh["food_kcal"])}))
+        workday = (self.t // 1440) % 7 != 0
+        if workday and 8 <= hour < 16 and p["role"] not in ("child",):
+            opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain, {"role": p["role"]}))
+        if 9 <= hour < 19:
+            opts.append(("market", 0.15 + 0.45 * tr["extraversion"] - unwell - 0.04 * pain, {}))
+            best_f, best_u = None, -9
+            for k in sorted(p["mind"].rel, key=int):
+                r = p["mind"].rel[k]
+                f = int(k)
+                if r["affection"] < 0.45 or self.people[f]["household"] == p["household"]:
+                    continue
+                last = p["last_seen"].get(k, self.t - 3 * 1440)
+                missing = min(3.0, (self.t - last) / 1440.0)
+                ill = 0.5 if "unwell" in str((p["mind"].belief(f"health:{f}") or {}).get("value", "")) or \
+                    (p["mind"].belief(f"health:{f}") or {}).get("value") == "coughing" else 0.0
+                u = 0.2 * missing + r["affection"] * 0.4 + ill - unwell - 0.25
+                if u > best_u:
+                    best_f, best_u = f, u
+            if best_f is not None:
+                opts.append(("visit_friend", best_u, {"friend": best_f}))
+        day = self.t // 1440
+        if day % SC.GATHERING_EVERY_DAYS == 0 and 17.2 <= hour < 18.3 and not self.gathering_attended(p):
+            route = self.plan(p, "hall")
+            if route is None:
+                infeasible["attend_gathering"] = "no usable route to the hall (as the person believes)"
+            else:
+                u = 0.5 + 0.4 * p["mind"].r(3)["affection"] + 0.2 * tr["extraversion"] - route["effort"] / 60 - unwell - 0.08 * pain
+                opts.append(("attend_gathering", u, {"route_effort": round(route["effort"], 2), "steps": route["steps"]}))
+        opts.append(("rest", 0.1 + 1.2 * fat + 1.5 * unwell + 0.06 * pain, {"fatigue": fat, "unwell": unwell, "pain": pain}))
+        opts.append(("idle", 0.15, {}))
+        if infeasible:
+            opts_note = {"infeasible": infeasible}
+        else:
+            opts_note = {}
+        i, rec = self.choose(p, "next activity", opts, opts_note)
+        choice = opts[i][0]
+        self._enact(p, choice, opts[i][2], rec)
+
+    def gathering_attended(self, p):
+        return self.gathering is not None and p["id"] in self.gathering["attendees"]
+
+    def _enact(self, p, choice, terms, rec):
+        home = p["home"]
+        if choice == "sleep":
+            self.start_activity(p, "sleep", home, 30 if (self.t % 1440) / 60 < 21 else 60, decision=rec)
+        elif choice == "eat":
+            self.start_activity(p, "eat", home, 20, decision=rec)
+        elif choice == "drink":
+            self.start_activity(p, "drink", home, 3, decision=rec)
+        elif choice == "fetch_water":
+            self.start_activity(p, "draw_water", terms["source"], 10, {"source": terms["source"]}, decision=rec)
+        elif choice == "help_water":
+            g = next(g for g in p["mind"].goals if g["kind"] == "help_water")
+            q = self.people[g["for"]]
+            src = "well"
+            self.start_activity(p, "draw_water", src, 10, {"source": src, "for_household": q["household"], "for_person": q["id"]},
+                                decision=rec)
+        elif choice == "collect_food":
+            self.start_activity(p, "collect_food", "square", 15, decision=rec)
+        elif choice == "work":
+            place = p["work_place"]
+            if p["role"] == "gardener":
+                self.start_activity(p, "harvest", "garden", 120, decision=rec)
+            else:
+                self.start_activity(p, "work", place, 90, {"role": p["role"]}, decision=rec)
+        elif choice == "market":
+            self.start_activity(p, "market", "square", self._draw(f"dec{p['id']}", lambda s: s.randint(20, 60)), decision=rec)
+        elif choice == "visit_friend":
+            f = self.people[terms["friend"]]
+            self.start_activity(p, "visit", f["home"], 40, {"friend": f["id"]}, decision=rec)
+        elif choice == "attend_gathering":
+            self.start_activity(p, "attend_gathering", "hall", 50, decision=rec)
+        elif choice == "rest":
+            self.start_activity(p, "rest", home if p["felt"]["unwell"] > 0.3 else p["place"], 45, decision=rec)
+        else:
+            self.start_activity(p, "idle", p["place"], 20, decision=rec)
+
+    # ------------------------------------------------------------------ interventions (branch only)
+    def apply_intervention(self, iv: dict) -> int:
+        """Change a world condition. Only allowed through a named branch (engine.py)."""
+        kind = iv["kind"]
+        if kind == "set_edge":
+            e = self.edges[iv["edge"]]
+            for k in ("open", "steps"):
+                if k in iv:
+                    e[k] = iv[k]
+        elif kind == "infect":
+            return self.infect(iv["person"], source="CONTROLLED intervention")
+        elif kind == "give_glasses_off":
+            self.people[iv["person"]]["glasses_worn"] = False
+        else:
+            raise ValueError(f"unknown intervention {kind}")
+        return self.add_event("intervention", [], {"visibility": "engine", **iv})
+
+    # ------------------------------------------------------------------ persistence
+    def to_dict(self) -> dict:
+        people = {}
+        for pid, p in self.people.items():
+            d = dict(p)
+            d["body"] = p["body"].to_dict()
+            d["mind"] = p["mind"].to_dict()
+            people[str(pid)] = d
+        return {"schema_version": SCHEMA_VERSION, "seed": self.seed, "cfg": self.cfg, "t": self.t,
+                "star": self.star.to_dict(), "places": self.places, "edges": self.edges, "env": self.env,
+                "log": self.log.to_dict(), "sched": self.sched.to_dict(), "streams": self.streams,
+                "people": people, "objects": self.objects, "figures": self.figures, "expectations": self.expectations,
+                "convs": self.convs, "greeted": self.greeted, "lamps": self.lamps, "households": self.households,
+                "market_food_kcal": self.market_food_kcal, "counters": self.counters, "orders": self.orders,
+                "gathering": self.gathering, "sign": self.sign, "manifest": self.manifest,
+                "workshop_blanks": self.workshop_blanks}
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "World":
+        w = cls.__new__(cls)
+        w.cfg, w.seed, w.t = d["cfg"], d["seed"], d["t"]
+        w.star = sky.StarSystem(**d["star"])
+        w.places, w.edges, w.env = d["places"], d["edges"], d["env"]
+        w.log = EventLog.from_dict(d["log"])
+        w.sched = Scheduler.from_dict(d["sched"])
+        w.streams = d["streams"]
+        w.people = {}
+        for k, p in d["people"].items():
+            p = dict(p)
+            p["body"] = Body.from_dict(p["body"])
+            p["mind"] = Mind.from_dict(p["mind"])
+            w.people[int(k)] = p
+        for k in ("objects", "figures", "expectations", "convs", "greeted", "lamps", "households", "market_food_kcal",
+                  "counters", "orders", "gathering", "sign", "manifest", "workshop_blanks"):
+            setattr(w, k, d[k])
+        return w
+

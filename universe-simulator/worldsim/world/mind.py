@@ -1,0 +1,106 @@
+"""Minds: memory, beliefs and relationships from one person's point of view
+(rules MIND-MEM-01, MIND-BELIEF-01, MIND-REL-01).
+
+* Memories are records of what *this* person perceived, inferred, was told or
+  read. Each has a source type, a confidence and a strength that decays as a
+  power function of age (Wixted & Ebbesen 1991 form; exponent is a DESIGN
+  value) and slower for emotionally salient items (McGaugh 2004, qualitative).
+* Beliefs are keyed propositions with a version history. Revision appends a
+  version; earlier versions are never overwritten, so "what she thought
+  before she was told" stays inspectable.
+* Relationships are directed and multi-dimensional. Each change is logged with
+  the event that caused it.
+
+Nothing in here can read world truth. The engine passes in percepts and
+utterances; this module only stores what the person got.
+"""
+from __future__ import annotations
+
+import math
+
+SOURCES = ("observed", "heard", "inferred", "told", "record", "felt")
+REL_FIELDS = ("familiarity", "affection", "trust_promises", "trust_skill", "resentment",
+              "gratitude", "attraction", "dependence", "commitment")
+
+
+class Mind:
+    def __init__(self, capacity: int = 400):
+        self.capacity = capacity
+        self.memories: list[dict] = []
+        self.next_mem = 0
+        self.beliefs: dict[str, list[dict]] = {}
+        self.rel: dict[str, dict] = {}            # str(other id) -> fields
+        self.rel_history: dict[str, list] = {}
+        self.prefs: dict[str, float] = {}         # learned preferences, e.g. seat_front
+        self.skills: dict[str, float] = {}
+        self.knowledge: dict[str, dict] = {}      # topic -> {how: source, since: t}
+        self.goals: list[dict] = []
+        self.working: list[dict] = []             # last few percepts (minutes)
+
+    # --- memory -------------------------------------------------------------------
+    def remember(self, t: int, kind: str, content: dict, source: str, confidence: float,
+                 salience: float = 0.3, event_id=None, about=()) -> int:
+        if source not in SOURCES:
+            raise ValueError(source)
+        mid = self.next_mem
+        self.next_mem += 1
+        self.memories.append({"id": mid, "t": t, "kind": kind, "content": content, "source": source,
+                              "confidence": round(confidence, 4), "salience": salience,
+                              "event": event_id, "about": list(about), "rehearsed": 0})
+        if len(self.memories) > self.capacity:
+            self.memories.sort(key=lambda m: (self.strength(m, t), m["id"]))
+            self.memories.pop(0)
+            self.memories.sort(key=lambda m: m["id"])
+        return mid
+
+    def strength(self, m: dict, now: int) -> float:
+        age_d = max(0.0, (now - m["t"]) / 1440.0)
+        d = 0.35 * (1.0 - 0.6 * m["salience"])
+        return (1.0 + age_d) ** (-d) * (1.0 + 0.1 * m["rehearsed"])
+
+    def recall(self, now: int, pred, min_strength: float = 0.25) -> list[dict]:
+        return [m for m in self.memories if pred(m) and self.strength(m, now) >= min_strength]
+
+    # --- beliefs ------------------------------------------------------------------
+    def believe(self, t: int, key: str, value, confidence: float, source: str, evidence=(), note="") -> dict:
+        v = {"t": t, "value": value, "confidence": round(confidence, 4), "source": source,
+             "evidence": list(evidence)}
+        if note:
+            v["note"] = note
+        self.beliefs.setdefault(key, []).append(v)
+        return v
+
+    def belief(self, key: str):
+        h = self.beliefs.get(key)
+        return h[-1] if h else None
+
+    # --- relationships ------------------------------------------------------------
+    def r(self, other: int) -> dict:
+        k = str(other)
+        if k not in self.rel:
+            self.rel[k] = {"familiarity": 0.0, "affection": 0.0, "trust_promises": [1.0, 1.0],
+                           "trust_skill": {}, "resentment": 0.0, "gratitude": 0.0, "attraction": 0.0,
+                           "dependence": 0.0, "commitment": 0.0, "last_contact": None}
+        return self.rel[k]
+
+    def adjust(self, t: int, other: int, fld: str, delta: float, event_id=None, why: str = ""):
+        r = self.r(other)
+        old = r[fld]
+        lo, hi = (-1.0, 1.0) if fld == "affection" else (0.0, 1.0)
+        r[fld] = round(max(lo, min(hi, old + delta)), 6)
+        self.rel_history.setdefault(str(other), []).append(
+            {"t": t, "field": fld, "from": old, "to": r[fld], "event": event_id, "why": why})
+
+    def to_dict(self):
+        return {"capacity": self.capacity, "memories": self.memories, "next_mem": self.next_mem,
+                "beliefs": self.beliefs, "rel": self.rel, "rel_history": self.rel_history,
+                "prefs": self.prefs, "skills": self.skills, "knowledge": self.knowledge,
+                "goals": self.goals, "working": self.working}
+
+    @classmethod
+    def from_dict(cls, d):
+        m = cls(d["capacity"])
+        for k in ("memories", "next_mem", "beliefs", "rel", "rel_history", "prefs", "skills",
+                  "knowledge", "goals", "working"):
+            setattr(m, k, d[k])
+        return m
