@@ -1,0 +1,290 @@
+{
+ "label": "CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted)",
+ "capabilities": {
+  "Dara": {
+   "mode": "wheelchair",
+   "speed_m_s": 1.1,
+   "max_slope_pct": 8.33,
+   "steps_ok": false,
+   "step_effort": 99.0,
+   "mud_factor": 0.45,
+   "uses_cane_tactile": false,
+   "carry_l": 10.0
+  },
+  "Bo": {
+   "mode": "walk",
+   "speed_m_s": 1.3,
+   "max_slope_pct": 25.0,
+   "steps_ok": true,
+   "step_effort": 1.0,
+   "mud_factor": 0.75,
+   "uses_cane_tactile": false,
+   "carry_l": 12.0
+  }
+ },
+ "aid": "manual wheelchair (Mobility.mode='wheelchair')",
+ "routes": {
+  "before": {
+   "Dara (wheelchair)": {
+    "legs": null,
+    "time_s": null
+   },
+   "Bo (walks)": {
+    "legs": [
+     [
+      "lane_1",
+      107,
+      0
+     ],
+     [
+      "hill_road",
+      199,
+      0
+     ],
+     [
+      "hall_side_door",
+      125,
+      2
+     ]
+    ],
+    "time_s": 430
+   }
+  },
+  "bo_alternative": {
+   "legs": [
+    [
+     "lane_1",
+     107,
+     0
+    ],
+    [
+     "hall_stairs",
+     153,
+     24
+    ],
+    [
+     "hall_front_door",
+     59,
+     3
+    ]
+   ],
+   "time_s": 319
+  },
+  "after_true": {
+   "legs": [
+    [
+     "lane_4",
+     112,
+     0
+    ],
+    [
+     "hill_road",
+     235,
+     0
+    ],
+    [
+     "hall_side_door",
+     145,
+     0
+    ]
+   ],
+   "time_s": 493
+  },
+  "after_believed_before_told": null,
+  "after_told": {
+   "legs": [
+    [
+     "lane_4",
+     112,
+     0
+    ],
+    [
+     "hill_road",
+     235,
+     0
+    ],
+    [
+     "hall_side_door",
+     145,
+     0
+    ]
+   ],
+   "time_s": 493
+  },
+  "after_true_wet": {
+   "legs": [
+    [
+     "lane_4",
+     112,
+     0
+    ],
+    [
+     "hill_road",
+     523,
+     0
+    ],
+    [
+     "hall_side_door",
+     323,
+     0
+    ]
+   ],
+   "time_s": 958
+  }
+ },
+ "evening_runs": [
+  {
+   "told": false,
+   "gathering_day": 126,
+   "first_evening_decision": {
+    "options": [
+     [
+      "sleep",
+      -0.8629
+     ],
+     [
+      "drink",
+      0.63
+     ],
+     [
+      "collect_food",
+      1.2
+     ],
+     [
+      "market",
+      0.375
+     ],
+     [
+      "visit_friend",
+      0.1713
+     ],
+     [
+      "rest",
+      0.6654
+     ],
+     [
+      "idle",
+      0.15
+     ]
+    ],
+    "chosen": "collect_food",
+    "inputs": {
+     "infeasible": {
+      "attend_gathering": "no usable route to the hall (as the person believes)"
+     }
+    }
+   },
+   "attend_option_offered": false,
+   "attended": false,
+   "hall_travel_events": []
+  },
+  {
+   "told": true,
+   "gathering_day": 126,
+   "first_evening_decision": {
+    "options": [
+     [
+      "sleep",
+      -0.8629
+     ],
+     [
+      "drink",
+      0.63
+     ],
+     [
+      "collect_food",
+      1.2
+     ],
+     [
+      "market",
+      0.375
+     ],
+     [
+      "visit_friend",
+      0.1713
+     ],
+     [
+      "attend_gathering",
+      0.6063
+     ],
+     [
+      "rest",
+      0.6654
+     ],
+     [
+      "idle",
+      0.15
+     ]
+    ],
+    "chosen": "collect_food",
+    "inputs": {}
+   },
+   "attend_option_offered": true,
+   "attended": false,
+   "hall_travel_events": []
+  }
+ ],
+ "checks": [
+  {
+   "check": "before: no step-free route to the hall exists for Dara",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "before: Bo has two physically different routes (front stairs, hill road + side door)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "after levelling: a feasible route exists in the true world",
+   "pass": true,
+   "detail": {
+    "legs": [
+     [
+      "lane_4",
+      112,
+      0
+     ],
+     [
+      "hill_road",
+      235,
+      0
+     ],
+     [
+      "hall_side_door",
+      145,
+      0
+     ]
+    ],
+    "time_s": 493
+   }
+  },
+  {
+   "check": "Dara's own plan does not change until she learns of it (limited information)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "after being told, her plan uses the side door",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "wet ground slows the same route (mud on the dirt road)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "condition, skills and identity unchanged by the environmental change",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "integration: the gathering option is offered only when she believes a route exists",
+   "pass": true,
+   "detail": null
+  }
+ ],
+ "wall_s": 13.1,
+ "mode": "quick"
+}

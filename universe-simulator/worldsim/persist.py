@@ -164,6 +164,8 @@ def load_payload(path: str) -> dict:
         env = json.loads(_bounded_gunzip(raw))
     except json.JSONDecodeError as e:
         raise SaveError(f"save is not valid JSON: {e.msg}") from None
+    except (RecursionError, UnicodeDecodeError, ValueError) as e:
+        raise SaveError(f"save could not be parsed safely: {type(e).__name__}") from None
     if not isinstance(env, dict) or env.get("format") != FORMAT:
         raise SaveError("not a worldsim save")
     ver = env.get("schema_version")

@@ -1,0 +1,66 @@
+{
+ "A": {
+  "title": "Vision and knowledge",
+  "label": "CONTROLLED",
+  "passed": 15,
+  "checks": 15,
+  "wall_s": 0.2,
+  "failed": []
+ },
+ "B": {
+  "title": "Accessibility",
+  "label": "CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted)",
+  "passed": 8,
+  "checks": 8,
+  "wall_s": 13.1,
+  "failed": []
+ },
+ "D": {
+  "title": "Private memory",
+  "label": "CONTROLLED",
+  "passed": 7,
+  "checks": 7,
+  "wall_s": 0.0,
+  "failed": []
+ },
+ "F": {
+  "title": "Scientific calibration",
+  "label": "REFERENCE CASE",
+  "passed": 4,
+  "checks": 4,
+  "wall_s": 0.1,
+  "failed": []
+ },
+ "C": {
+  "title": "Illness and ordinary life",
+  "label": "ORDINARY runs; the infection itself is a CONTROLLED intervention in branch 'ill'",
+  "passed": 7,
+  "checks": 7,
+  "wall_s": 23.3,
+  "failed": []
+ },
+ "E": {
+  "title": "Time integrity",
+  "label": "CONTROLLED (save point chosen when a conversation is under way)",
+  "passed": 6,
+  "checks": 6,
+  "wall_s": 2.1,
+  "failed": []
+ },
+ "G": {
+  "title": "Emergence",
+  "label": "ORDINARY (seeds fixed in G_preregistered_seeds.json before any of these runs were viewed)",
+  "passed": 2,
+  "checks": 2,
+  "wall_s": 8.0,
+  "failed": []
+ },
+ "H": {
+  "title": "Offline and isolation",
+  "label": "CONTROLLED",
+  "passed": 12,
+  "checks": 12,
+  "wall_s": 0.4,
+  "failed": []
+ }
+}

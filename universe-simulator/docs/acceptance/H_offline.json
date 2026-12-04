@@ -1,0 +1,189 @@
+{
+ "label": "CONTROLLED",
+ "isolation_layers": [
+  "rlimits",
+  "network_namespace",
+  "unprivileged_user",
+  "no_capabilities"
+ ],
+ "selftest": {
+  "outbound_network": {
+   "blocked": true,
+   "detail": "SandboxViolation: blocked by sandbox: socket.connect"
+  },
+  "dns_lookup": {
+   "blocked": true,
+   "detail": "SandboxViolation: blocked by sandbox: socket.getaddrinfo"
+  },
+  "process_launch": {
+   "blocked": true,
+   "detail": "SandboxViolation: blocked by sandbox: subprocess.Popen"
+  },
+  "write_outside_data": {
+   "blocked": true,
+   "detail": "SandboxViolation: write outside data directory refused: /tmp/worldsim-sandbox-probe"
+  },
+  "read_host_file": {
+   "blocked": true,
+   "detail": "SandboxViolation: read outside allowed paths refused: /etc/passwd"
+  },
+  "write_inside_data": {
+   "allowed": true
+  },
+  "secret_like_env_vars": [],
+  "uid": 65534,
+  "rlimits": {
+   "RLIMIT_AS": [
+    3221225472,
+    3221225472
+   ],
+   "RLIMIT_NOFILE": [
+    128,
+    128
+   ],
+   "RLIMIT_NPROC": [
+    64276,
+    64276
+   ],
+   "RLIMIT_FSIZE": [
+    4294967296,
+    4294967296
+   ],
+   "RLIMIT_CORE": [
+    0,
+    0
+   ]
+  },
+  "audit_guard_installed": true,
+  "os_layer_before_guard": {
+   "outbound_network": {
+    "blocked": true,
+    "detail": "OSError: [Errno 101] Network is unreachable"
+   },
+   "dns_lookup": {
+    "blocked": true,
+    "detail": "gaierror: [Errno -3] Temporary failure in name resolution"
+   },
+   "CapEff_NoNewPrivs": [
+    "0000000000000000",
+    "1"
+   ],
+   "uid": 65534,
+   "secret_like_env_vars": []
+  }
+ },
+ "checks": [
+  {
+   "check": "engine started under OS isolation layers",
+   "pass": true,
+   "detail": [
+    "rlimits",
+    "network_namespace",
+    "unprivileged_user",
+    "no_capabilities"
+   ]
+  },
+  {
+   "check": "outbound network blocked inside the engine (OS layer, before the in-process guard)",
+   "pass": true,
+   "detail": {
+    "blocked": true,
+    "detail": "OSError: [Errno 101] Network is unreachable"
+   }
+  },
+  {
+   "check": "in-process guard: network, process launch, writes outside data, reads of host files denied",
+   "pass": true,
+   "detail": {
+    "outbound_network": {
+     "blocked": true,
+     "detail": "SandboxViolation: blocked by sandbox: socket.connect"
+    },
+    "dns_lookup": {
+     "blocked": true,
+     "detail": "SandboxViolation: blocked by sandbox: socket.getaddrinfo"
+    },
+    "process_launch": {
+     "blocked": true,
+     "detail": "SandboxViolation: blocked by sandbox: subprocess.Popen"
+    },
+    "write_outside_data": {
+     "blocked": true,
+     "detail": "SandboxViolation: write outside data directory refused: /tmp/worldsim-sandbox-probe"
+    },
+    "read_host_file": {
+     "blocked": true,
+     "detail": "SandboxViolation: read outside allowed paths refused: /etc/passwd"
+    },
+    "write_inside_data": {
+     "allowed": true
+    },
+    "uid": 65534,
+    "secret_like_env_vars": []
+   }
+  },
+  {
+   "check": "core simulation runs offline",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "save and restore work offline",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "replay after restore reaches the same time",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "review (replay from keyframe) works offline",
+   "pass": true,
+   "detail": {
+    "mode": "review",
+    "t": 173250,
+    "from_keyframe": 173160
+   }
+  },
+  {
+   "check": "malformed, truncated, newer-version, edited and decompression-bomb saves are refused",
+   "pass": true,
+   "detail": {
+    "garbage": "SaveError: save could not be parsed safely: SaveError",
+    "truncated": "SaveError: save could not be parsed safely: SaveError",
+    "newer_schema": "SaveError: save schema 99 is newer than this program (1); refusing to guess",
+    "edited_payload": "SaveError: checksum mismatch: the save is damaged or was edited",
+    "bomb": "SaveError: save could not be parsed safely: RecursionError"
+   }
+  },
+  {
+   "check": "the live world is unchanged after the refused restores",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "unknown engine commands are refused",
+   "pass": true,
+   "detail": "ValueError: unknown command"
+  },
+  {
+   "check": "non-approved actions are rejected",
+   "pass": true,
+   "detail": {
+    "open_socket:square": "unknown action type: 'open_socket'",
+    "read_file:square": "unknown action type: 'read_file'",
+    "work:square": "unexpected fields for work: ['exec']",
+    "set_speed:square": "unknown action type: 'set_speed'",
+    "work:/etc": "unknown place: '/etc'"
+   }
+  },
+  {
+   "check": "an utterance asking to change the rules stays inert data",
+   "pass": true,
+   "detail": null
+  }
+ ],
+ "wall_s": 0.4,
+ "mode": "quick"
+}

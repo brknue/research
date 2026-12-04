@@ -1,0 +1,94 @@
+{
+ "label": "REFERENCE CASE",
+ "result": {
+  "method": "kick-drift-kick leapfrog",
+  "dt_s": 600.0,
+  "steps": 52597,
+  "results": [
+   {
+    "case": "sidereal year (integrated orbit vs measurement)",
+    "expected": 365.256363004,
+    "computed": 365.25634485523085,
+    "units": "days",
+    "relative_error": -4.96877562379732e-08,
+    "tolerance": 1e-06,
+    "pass": true
+   },
+   {
+    "case": "integrator vs analytic Kepler period",
+    "expected": 365.2563430910297,
+    "computed": 365.25634485523085,
+    "units": "days",
+    "relative_error": 4.830035649933352e-09,
+    "tolerance": 1e-07,
+    "pass": true
+   },
+   {
+    "case": "max relative energy error over the orbit",
+    "expected": 0.0,
+    "computed": 2.387562492440901e-10,
+    "units": "dimensionless",
+    "relative_error": 2.387562492440901e-10,
+    "tolerance": 1e-08,
+    "pass": true
+   },
+   {
+    "case": "Earth radiative equilibrium temperature",
+    "expected": 255.0,
+    "computed": 254.56878698761358,
+    "units": "K",
+    "absolute_error": -0.4312130123864222,
+    "tolerance": 1.0,
+    "pass": true
+   }
+  ]
+ },
+ "checks": [
+  {
+   "check": "sidereal year (integrated orbit vs measurement)",
+   "pass": true,
+   "detail": {
+    "expected": 365.256363004,
+    "computed": 365.25634485523085,
+    "units": "days",
+    "relative_error": -4.96877562379732e-08,
+    "tolerance": 1e-06
+   }
+  },
+  {
+   "check": "integrator vs analytic Kepler period",
+   "pass": true,
+   "detail": {
+    "expected": 365.2563430910297,
+    "computed": 365.25634485523085,
+    "units": "days",
+    "relative_error": 4.830035649933352e-09,
+    "tolerance": 1e-07
+   }
+  },
+  {
+   "check": "max relative energy error over the orbit",
+   "pass": true,
+   "detail": {
+    "expected": 0.0,
+    "computed": 2.387562492440901e-10,
+    "units": "dimensionless",
+    "relative_error": 2.387562492440901e-10,
+    "tolerance": 1e-08
+   }
+  },
+  {
+   "check": "Earth radiative equilibrium temperature",
+   "pass": true,
+   "detail": {
+    "expected": 255.0,
+    "computed": 254.56878698761358,
+    "units": "K",
+    "absolute_error": -0.4312130123864222,
+    "tolerance": 1.0
+   }
+  }
+ ],
+ "wall_s": 0.1,
+ "mode": "quick"
+}

@@ -19,6 +19,16 @@ def canonical(obj) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
+def json_native(obj):
+    """Return obj as it will look after a JSON round trip (string keys, lists for tuples).
+
+    Everything stored in the log goes through this, so a world that was saved
+    and reloaded holds exactly the same values as one that was never saved
+    (dict keys such as person ids would otherwise be ints in memory and
+    strings after reloading, and would hash in a different order)."""
+    return json.loads(json.dumps(obj, separators=(",", ":"), ensure_ascii=True))
+
+
 def cause(eid: int, link: str = "recorded", note: str = "") -> dict:
     if link not in ("recorded", "inferred"):
         raise ValueError(link)
@@ -38,7 +48,7 @@ class EventLog:
     def add(self, t, kind: str, actors=(), place=None, data=None, causes=()) -> int:
         eid = len(self.events)
         ev = {"id": eid, "t": t, "kind": kind, "actors": list(actors), "place": place,
-              "data": data or {}, "causes": [dict(c) for c in causes]}
+              "data": json_native(data or {}), "causes": json_native([dict(c) for c in causes])}
         self.events.append(ev)
         self._index(ev)
         self.chain = hashlib.sha256((self.chain + canonical(ev)).encode()).hexdigest()

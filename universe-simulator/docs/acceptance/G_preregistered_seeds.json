@@ -1,0 +1,7 @@
+{
+ "registered": "2026-12-04, before any ordinary run with these seeds was inspected",
+ "seeds": [11, 12, 13, 14, 15],
+ "days": 14,
+ "scenario": "riverbend-v1, default config (ordinary control, weather-pain hypothesis off, imported infections 1/90 per day)",
+ "note": "Seeds 1 and 2 were used during development and are deliberately excluded. Outcomes are reported whatever they are."
+}

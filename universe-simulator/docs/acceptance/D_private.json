@@ -1,0 +1,560 @@
+{
+ "label": "CONTROLLED",
+ "positions_m": {
+  "Cai": [
+   0,
+   0
+  ],
+  "Hana": [
+   2.5,
+   0
+  ],
+  "Eli": [
+   0,
+   38
+  ]
+ },
+ "lux": 7.193537167529127,
+ "terms": {
+  "Hana->Cai": {
+   "p_identify": 0.9932,
+   "p_detect": 0.9933
+  },
+  "Eli->Cai": {
+   "p_identify": 0.0002,
+   "p_detect": 0.9933,
+   "voice_p_audible": 0.995
+  }
+ },
+ "events": [
+  [
+   "percept",
+   [
+    8
+   ],
+   {
+    "handle": "h8-3-175414",
+    "level": "identified",
+    "description": "recognised Cai",
+    "id_guess": 3,
+    "id_conf": 0.97,
+    "hypotheses": {
+     "3": 0.97
+    },
+    "engine_truth": {
+     "target": 3,
+     "visibility": "observer only"
+    }
+   }
+  ],
+  [
+   "greeted",
+   [
+    8,
+    3
+   ],
+   {
+    "by": 8,
+    "to": 3,
+    "effort": "normal",
+    "recipient_noticed": true,
+    "hearing": {
+     "signal_db": 54.391,
+     "noise_db": 53.648,
+     "effective_noise_db": 59.358,
+     "snr_db": -4.967,
+     "srt_db": 0.7,
+     "p_audible": 0.141,
+     "p_intelligible": 0.022,
+     "p_voice_id": 0.087
+    }
+   }
+  ],
+  [
+   "conversation_started",
+   [
+    8,
+    3
+   ],
+   {
+    "conv": "c1",
+    "planned_min": 11
+   }
+  ],
+  [
+   "percept",
+   [
+    8
+   ],
+   {
+    "handle": "h8-5-175414",
+    "level": "appearance",
+    "description": "someone in a light coat",
+    "id_guess": 7,
+    "id_conf": 0.185,
+    "hypotheses": {
+     "1": 0.14,
+     "2": 0.175,
+     "5": 0.11,
+     "7": 0.185,
+     "10": 0.11
+    },
+    "engine_truth": {
+     "target": 5,
+     "visibility": "observer only"
+    }
+   }
+  ],
+  [
+   "percept",
+   [
+    5
+   ],
+   {
+    "handle": "h5-3-175414",
+    "level": "appearance",
+    "description": "someone in a dark coat",
+    "id_guess": 3,
+    "id_conf": 0.17,
+    "hypotheses": {
+     "3": 0.17,
+     "4": 0.135,
+     "6": 0.11,
+     "8": 0.11,
+     "9": 0.11
+    },
+    "engine_truth": {
+     "target": 3,
+     "visibility": "observer only"
+    }
+   }
+  ],
+  [
+   "uncertain_figure_choice",
+   [
+    5
+   ],
+   {
+    "choice": "walk_past",
+    "candidate": 3,
+    "id_conf": 0.17,
+    "decision": {
+     "id": 4,
+     "t": 175414,
+     "situation": "uncertain figure (appearance), maybe Cai",
+     "options": [
+      {
+       "action": "approach",
+       "utility": 0.62,
+       "terms": {
+        "candidate_affection": 0.7
+       }
+      },
+      {
+       "action": "call_out",
+       "utility": 0.325,
+       "terms": {
+        "extraversion": 0.65
+       }
+      },
+      {
+       "action": "walk_past",
+       "utility": 0.42,
+       "terms": {
+        "busy": 0.0
+       }
+      }
+     ],
+     "chosen": "walk_past",
+     "inputs": {
+      "percept_event": 5,
+      "id_conf": 0.17,
+      "candidate": 3
+     }
+    },
+    "engine_truth": {
+     "figure_was": 3,
+     "visibility": "observer only"
+    }
+   }
+  ],
+  [
+   "percept",
+   [
+    5
+   ],
+   {
+    "handle": "h5-8-175414",
+    "level": "appearance",
+    "description": "someone in a dark coat",
+    "id_guess": 3,
+    "id_conf": 0.17,
+    "hypotheses": {
+     "3": 0.17,
+     "4": 0.135,
+     "6": 0.11,
+     "8": 0.11,
+     "9": 0.11
+    },
+    "engine_truth": {
+     "target": 8,
+     "visibility": "observer only"
+    }
+   }
+  ],
+  [
+   "uncertain_figure_choice",
+   [
+    5
+   ],
+   {
+    "choice": "walk_past",
+    "candidate": 3,
+    "id_conf": 0.17,
+    "decision": {
+     "id": 5,
+     "t": 175414,
+     "situation": "uncertain figure (appearance), maybe Cai",
+     "options": [
+      {
+       "action": "approach",
+       "utility": 0.62,
+       "terms": {
+        "candidate_affection": 0.7
+       }
+      },
+      {
+       "action": "call_out",
+       "utility": 0.325,
+       "terms": {
+        "extraversion": 0.65
+       }
+      },
+      {
+       "action": "walk_past",
+       "utility": 0.42,
+       "terms": {
+        "busy": 0.0
+       }
+      }
+     ],
+     "chosen": "walk_past",
+     "inputs": {
+      "percept_event": 7,
+      "id_conf": 0.17,
+      "candidate": 3
+     }
+    },
+    "engine_truth": {
+     "figure_was": 8,
+     "visibility": "observer only"
+    }
+   }
+  ],
+  [
+   "noticed_cough",
+   [
+    8
+   ],
+   {
+    "who": 3,
+    "how": "voice"
+   }
+  ]
+ ],
+ "hana_memories": [
+  {
+   "id": 0,
+   "t": 175414,
+   "kind": "saw",
+   "content": {
+    "handle": "h8-3-175414",
+    "what": "recognised Cai",
+    "place": "square",
+    "id_guess": 3,
+    "id_conf": 0.97,
+    "light_lux": 7.194
+   },
+   "source": "observed",
+   "confidence": 0.97,
+   "salience": 0.2,
+   "event": 1,
+   "about": [
+    3
+   ],
+   "rehearsed": 0
+  },
+  {
+   "id": 1,
+   "t": 175414,
+   "kind": "saw",
+   "content": {
+    "handle": "h8-5-175414",
+    "what": "someone in a light coat",
+    "place": "square",
+    "id_guess": 7,
+    "id_conf": 0.185,
+    "light_lux": 7.194
+   },
+   "source": "observed",
+   "confidence": 0.185,
+   "salience": 0.2,
+   "event": 4,
+   "about": [
+    7
+   ],
+   "rehearsed": 0
+  },
+  {
+   "id": 2,
+   "t": 175414,
+   "kind": "observed_health",
+   "content": {
+    "who": 3,
+    "sign": "coughing"
+   },
+   "source": "heard",
+   "confidence": 0.7,
+   "salience": 0.3,
+   "event": 9,
+   "about": [
+    3
+   ],
+   "rehearsed": 0
+  }
+ ],
+ "eli_memories_at_event": [
+  {
+   "id": 0,
+   "t": 175414,
+   "kind": "saw",
+   "content": {
+    "handle": "h5-3-175414",
+    "what": "someone in a dark coat",
+    "place": "square",
+    "id_guess": 3,
+    "id_conf": 0.17,
+    "light_lux": 7.194
+   },
+   "source": "observed",
+   "confidence": 0.17,
+   "salience": 0.2,
+   "event": 5,
+   "about": [
+    3
+   ],
+   "rehearsed": 0
+  },
+  {
+   "id": 1,
+   "t": 175414,
+   "kind": "walked_past",
+   "content": {
+    "handle": "h5-3-175414",
+    "thought_maybe": 3,
+    "conf": 0.17,
+    "place": "square"
+   },
+   "source": "inferred",
+   "confidence": 0.6,
+   "salience": 0.15,
+   "event": 6,
+   "about": [
+    3
+   ],
+   "rehearsed": 0
+  },
+  {
+   "id": 2,
+   "t": 175414,
+   "kind": "saw",
+   "content": {
+    "handle": "h5-8-175414",
+    "what": "someone in a dark coat",
+    "place": "square",
+    "id_guess": 3,
+    "id_conf": 0.17,
+    "light_lux": 7.194
+   },
+   "source": "observed",
+   "confidence": 0.17,
+   "salience": 0.2,
+   "event": 7,
+   "about": [
+    3
+   ],
+   "rehearsed": 0
+  },
+  {
+   "id": 3,
+   "t": 175414,
+   "kind": "walked_past",
+   "content": {
+    "handle": "h5-8-175414",
+    "thought_maybe": 3,
+    "conf": 0.17,
+    "place": "square"
+   },
+   "source": "inferred",
+   "confidence": 0.6,
+   "salience": 0.15,
+   "event": 8,
+   "about": [
+    3
+   ],
+   "rehearsed": 0
+  }
+ ],
+ "eli_working_percept_before": {
+  "t": 175414,
+  "handle": "h5-8-175414",
+  "truth_key": true,
+  "level": "appearance",
+  "id_guess": 3,
+  "id_conf": 0.17,
+  "coat": "dark",
+  "dist_est_m": 38.1,
+  "event": 7
+ },
+ "revision": {
+  "handle": "h5-3-175414",
+  "before": {
+   "guess": 3,
+   "conf": 0.17,
+   "level": "appearance"
+  },
+  "after": {
+   "guess": 3,
+   "conf": 0.8
+  },
+  "cue": "told",
+  "teller": 8
+ },
+ "eli_belief_history_health": [
+  {
+   "t": 175444,
+   "value": "coughing",
+   "confidence": 0.7,
+   "source": "told",
+   "evidence": [
+    10
+   ],
+   "note": "told by Hana"
+  }
+ ],
+ "checks": [
+  {
+   "check": "near witness identified Cai and noticed the cough",
+   "pass": true,
+   "detail": {
+    "p_identify": 0.9932,
+    "memories": [
+     "saw",
+     "saw",
+     "observed_health"
+    ]
+   }
+  },
+  {
+   "check": "far witness could not identify the face at 38 m in dusk",
+   "pass": true,
+   "detail": 0.0002
+  },
+  {
+   "check": "far witness holds no belief that Cai was coughing before being told",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "each witness's memories cite only their own percept events",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "revision recorded with the earlier state",
+   "pass": true,
+   "detail": {
+    "handle": "h5-3-175414",
+    "before": {
+     "guess": 3,
+     "conf": 0.17,
+     "level": "appearance"
+    },
+    "after": {
+     "guess": 3,
+     "conf": 0.8
+    },
+    "cue": "told",
+    "teller": 8
+   }
+  },
+  {
+   "check": "earlier memory is preserved after revision",
+   "pass": true,
+   "detail": {
+    "earlier_working_percept": {
+     "t": 175414,
+     "handle": "h5-8-175414",
+     "truth_key": true,
+     "level": "appearance",
+     "id_guess": 3,
+     "id_conf": 0.17,
+     "coat": "dark",
+     "dist_est_m": 38.1,
+     "event": 7
+    },
+    "earlier_memories": [
+     {
+      "id": 0,
+      "t": 175414,
+      "kind": "saw",
+      "content": {
+       "handle": "h5-3-175414",
+       "what": "someone in a dark coat",
+       "place": "square",
+       "id_guess": 3,
+       "id_conf": 0.17,
+       "light_lux": 7.194
+      },
+      "source": "observed",
+      "confidence": 0.17,
+      "salience": 0.2,
+      "event": 5,
+      "about": [
+       3
+      ],
+      "rehearsed": 0
+     },
+     {
+      "id": 2,
+      "t": 175414,
+      "kind": "saw",
+      "content": {
+       "handle": "h5-8-175414",
+       "what": "someone in a dark coat",
+       "place": "square",
+       "id_guess": 3,
+       "id_conf": 0.17,
+       "light_lux": 7.194
+      },
+      "source": "observed",
+      "confidence": 0.17,
+      "salience": 0.2,
+      "event": 7,
+      "about": [
+       3
+      ],
+      "rehearsed": 0
+     }
+    ]
+   }
+  },
+  {
+   "check": "belief history keeps every version",
+   "pass": true,
+   "detail": null
+  }
+ ],
+ "wall_s": 0.0,
+ "mode": "quick"
+}

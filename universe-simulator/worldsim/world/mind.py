@@ -86,10 +86,20 @@ class Mind:
     def adjust(self, t: int, other: int, fld: str, delta: float, event_id=None, why: str = ""):
         r = self.r(other)
         old = r[fld]
+        if not isinstance(old, (int, float)) or isinstance(old, bool):
+            raise TypeError(f"relationship field {fld} is not a scalar; use its own update method")
         lo, hi = (-1.0, 1.0) if fld == "affection" else (0.0, 1.0)
         r[fld] = round(max(lo, min(hi, old + delta)), 6)
         self.rel_history.setdefault(str(other), []).append(
             {"t": t, "field": fld, "from": old, "to": r[fld], "event": event_id, "why": why})
+
+    def record_promise(self, t: int, other: int, kept: bool, event_id=None, why: str = ""):
+        """trust_promises is a Beta(kept + 1, broken + 1) count pair (MIND-REL-01)."""
+        r = self.r(other)
+        old = list(r["trust_promises"])
+        r["trust_promises"][0 if kept else 1] += 1.0
+        self.rel_history.setdefault(str(other), []).append(
+            {"t": t, "field": "trust_promises", "from": old, "to": list(r["trust_promises"]), "event": event_id, "why": why})
 
     def to_dict(self):
         return {"capacity": self.capacity, "memories": self.memories, "next_mem": self.next_mem,

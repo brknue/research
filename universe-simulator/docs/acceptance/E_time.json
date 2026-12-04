@@ -1,0 +1,133 @@
+{
+ "label": "CONTROLLED (save point chosen when a conversation is under way)",
+ "checkpoint": {
+  "checkpoint": "half",
+  "t": 173303,
+  "sha256": "ba6a0645edb27426fa4f681abd8e9c3ce9fd661880685ca12149c4b2179720d6",
+  "state_hash": "ba6a0645edb27426fa4f681abd8e9c3ce9fd661880685ca12149c4b2179720d6"
+ },
+ "target_t": 173306,
+ "one_x_mode": "simulated wall clock (0.5 s ticks at 1x)",
+ "view_calls_during_runs": 519,
+ "results": {
+  "1x": {
+   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "t": 173306,
+   "events": 77,
+   "pending_events": 31,
+   "remaining_activity_min": {
+    "1": 5,
+    "2": 6,
+    "3": 7,
+    "4": 8,
+    "5": 76,
+    "6": 85,
+    "7": 6,
+    "8": 12,
+    "9": 8,
+    "10": 9
+   }
+  },
+  "600x_with_pause": {
+   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "t": 173306,
+   "events": 77,
+   "pending_events": 31,
+   "remaining_activity_min": {
+    "1": 5,
+    "2": 6,
+    "3": 7,
+    "4": 8,
+    "5": 76,
+    "6": 85,
+    "7": 6,
+    "8": 12,
+    "9": 8,
+    "10": 9
+   }
+  },
+  "headless": {
+   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "t": 173306,
+   "events": 77,
+   "pending_events": 31,
+   "remaining_activity_min": {
+    "1": 5,
+    "2": 6,
+    "3": 7,
+    "4": 8,
+    "5": 76,
+    "6": 85,
+    "7": 6,
+    "8": 12,
+    "9": 8,
+    "10": 9
+   }
+  },
+  "restore_and_replay": {
+   "state_hash": "4f19bdc58d4fa495385a3e91c3373e419d4ff8b995da590d7ba61be169793241",
+   "t": 173306,
+   "events": 77,
+   "pending_events": 31,
+   "remaining_activity_min": {
+    "1": 5,
+    "2": 6,
+    "3": 7,
+    "4": 8,
+    "5": 76,
+    "6": 85,
+    "7": 6,
+    "8": 12,
+    "9": 8,
+    "10": 9
+   }
+  }
+ },
+ "checks": [
+  {
+   "check": "600x_with_pause matches 1x: state hash, health, memories, relationships, activities, pending events",
+   "pass": true,
+   "detail": "4f19bdc58d4fa495"
+  },
+  {
+   "check": "headless matches 1x: state hash, health, memories, relationships, activities, pending events",
+   "pass": true,
+   "detail": "4f19bdc58d4fa495"
+  },
+  {
+   "check": "restore_and_replay matches 1x: state hash, health, memories, relationships, activities, pending events",
+   "pass": true,
+   "detail": "4f19bdc58d4fa495"
+  },
+  {
+   "check": "pause froze every process",
+   "pass": true,
+   "detail": {
+    "t_unchanged": true,
+    "hash_unchanged": true,
+    "real_seconds_paused": 1.0
+   }
+  },
+  {
+   "check": "restoring after a wall-clock gap adds no simulated time",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "an activity was in progress at the save",
+   "pass": true,
+   "detail": {
+    "4": {
+     "kind": "conversation",
+     "end": 173314
+    },
+    "9": {
+     "kind": "conversation",
+     "end": 173314
+    }
+   }
+  }
+ ],
+ "wall_s": 2.1,
+ "mode": "quick"
+}

@@ -17,7 +17,7 @@ import math
 
 from ..astro import sky
 from ..clock import Scheduler, PRIO_ENV, PRIO_BODY, PRIO_PERCEPT, PRIO_SOCIAL, PRIO_AGENT, fmt_time
-from ..events import EventLog, cause
+from ..events import EventLog, cause, json_native
 from ..rng import Stream, key_hash
 from . import settlement as S
 from . import scenarios as SC
@@ -76,7 +76,7 @@ class World:
         self.gathering: dict | None = None
         self.sign = dict(SC.SIGN)
         self._seed_people()
-        self.manifest = self._manifest()
+        self.manifest = json_native(self._manifest())   # a copy: later changes to the world do not edit the record
         self.log.add(self.t, "world_seeded", data={"manifest_digest": key_hash(str(sorted(self.cfg.items())))})
         self._schedule_initial()
 
@@ -949,6 +949,13 @@ class World:
         hh = self.households[person["household"]]
         if hh["water_l"] >= 10:
             return
+        # One open offer at a time: no repeat while help is promised or was offered in the last 3 h.
+        if any(g["kind"] == "help_water" and g["for"] == person["id"] for g in helper["mind"].goals):
+            return
+        last = helper.setdefault("offered_help", {}).get(str(person["id"]))
+        if last is not None and self.t - last < 180:
+            return
+        helper["offered_help"][str(person["id"])] = self.t
         ru = helper["mind"].r(person["id"])
         opts = [("offer_water_help", 0.1 + ru["affection"] + 0.2 * helper["traits"]["agreeableness"] - self._busy(helper), {}),
                 ("no_offer", 0.45, {})]
@@ -1083,7 +1090,11 @@ class World:
                     "decision": decision["id"] if decision else None}
         if kind == "sleep":
             p["body"].asleep = True
+        # The full decision record (options, utilities, terms) is kept in the durable log once, at the
+        # event the decision produced, so "why did they do this?" survives saves and the per-person cap.
+        full = decision if (decision and not decision.get("_logged")) else None
         aev = self.add_event("activity", [p["id"]], {"activity": kind, "minutes": minutes, "decision": decision["id"] if decision else None,
+                                              **({"decision_record": full} if full else {}),
                                               **({"data": data} if data else {})}, place=place)
         self.sched.schedule(self.t + minutes, PRIO_AGENT, "act_end", {"p": p["id"], "act": aid})
         if kind == "visit":
@@ -1125,7 +1136,8 @@ class World:
                     "decision": decision["id"] if decision else None, "planned_total_s": round(route["time_s"], 1)}
         self.add_event("travel_started", [p["id"]], {"to": then["place"], "route": [l["edge"] for l in legs],
                                                     "planned_s": round(route["time_s"], 1), "steps": route["steps"],
-                                                    "for": then["kind"], "decision": decision["id"] if decision else None},
+                                                    "for": then["kind"], "decision": decision["id"] if decision else None,
+                                                    **({"decision_record": decision} if decision else {})},
                        place=p["place"])
         self._begin_leg(p)
 
@@ -1191,7 +1203,7 @@ class World:
                                               "planned_s": a.get("planned_total_s")}, place=p["place"])
         p["act"] = None
         self.start_activity(p, then["kind"], then["place"], then["minutes"], then["data"],
-                            {"id": a.get("decision")} if a.get("decision") else None)
+                            {"id": a.get("decision"), "_logged": True} if a.get("decision") else None)
 
     def h_act_end(self, pl):
         p = self.people[pl["p"]]
@@ -1238,8 +1250,7 @@ class World:
                                      place=p["place"])
                 q["mind"].adjust(self.t, p["id"], "gratitude", 0.15, eid, "brought water")
                 q["mind"].adjust(self.t, p["id"], "dependence", 0.05, eid, "relied on them")
-                q["mind"].adjust(self.t, p["id"], "trust_promises", 0.0, eid, "kept promise")
-                q["mind"].r(p["id"])["trust_promises"][0] += 1
+                q["mind"].record_promise(self.t, p["id"], True, eid, "kept promise")
                 q["mind"].remember(self.t, "helped_by", {"who": p["id"], "task": "water"}, "observed", 0.9, salience=0.4,
                                    event_id=eid, about=[p["id"]])
                 p["mind"].goals = [g for g in p["mind"].goals if not (g["kind"] == "help_water" and g["for"] == fp)]

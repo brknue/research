@@ -1,0 +1,337 @@
+{
+ "label": "CONTROLLED",
+ "setup": {
+  "observer": "Ana (myopia -2.5/-2.75 D, glasses available)",
+  "familiar person": "Bo (familiarity 0.9)",
+  "place": "market square",
+  "cloud_fraction": 0.2,
+  "dusk_time": 175408,
+  "noon_time": 174960,
+  "geometry": "Bo due south of Ana; distances are straight-line metres"
+ },
+ "conditions": {
+  "baseline: dusk, 15 m, no glasses": {
+   "model_terms": {
+    "lux": 14.858,
+    "dist_m": 15.0,
+    "lenses": false,
+    "glare_cd_m2": 0.0,
+    "p_detect": 0.9933,
+    "p_appearance": 0.9933,
+    "p_face": 0.0,
+    "p_identify": 0.0,
+    "face_mar_arcmin": 7.9105,
+    "face_detail_arcmin": 2.1486,
+    "defocus_d": 2.4333,
+    "pupil_mm": 4.6047,
+    "p_voice_id_normal_speech": 0.046,
+    "noise_db": 51.2
+   },
+   "sampled_outcomes": {
+    "detected": 0.93,
+    "appearance": 0.925,
+    "identified": 0.0,
+    "n": 400
+   }
+  },
+  "illumination (corrected): deep dusk ~0.5 lux, 15 m, glasses": {
+   "model_terms": {
+    "lux": 0.478,
+    "dist_m": 15.0,
+    "lenses": true,
+    "glare_cd_m2": 0.0,
+    "p_detect": 0.9933,
+    "p_appearance": 0.9933,
+    "p_face": 0.0006,
+    "p_identify": 0.0006,
+    "face_mar_arcmin": 5.036,
+    "face_detail_arcmin": 2.1486,
+    "defocus_d": 0.0,
+    "pupil_mm": 6.2172,
+    "p_voice_id_normal_speech": 0.046,
+    "noise_db": 51.2
+   },
+   "sampled_outcomes": {
+    "detected": 0.9,
+    "appearance": 0.895,
+    "identified": 0.0,
+    "n": 400
+   }
+  },
+  "illumination (corrected): midday, 15 m, glasses": {
+   "model_terms": {
+    "lux": 80163.564,
+    "dist_m": 15.0,
+    "lenses": true,
+    "glare_cd_m2": 0.0,
+    "p_detect": 0.9933,
+    "p_appearance": 0.9933,
+    "p_face": 0.992,
+    "p_identify": 0.992,
+    "face_mar_arcmin": 1.0,
+    "face_detail_arcmin": 2.1486,
+    "defocus_d": 0.0,
+    "pupil_mm": 2.1051,
+    "p_voice_id_normal_speech": 0.046,
+    "noise_db": 51.2
+   },
+   "sampled_outcomes": {
+    "detected": 0.93,
+    "appearance": 0.915,
+    "identified": 0.925,
+    "n": 400
+   }
+  },
+  "illumination: midday, 15 m, no glasses": {
+   "model_terms": {
+    "lux": 80163.564,
+    "dist_m": 15.0,
+    "lenses": false,
+    "glare_cd_m2": 0.0,
+    "p_detect": 0.9933,
+    "p_appearance": 0.9933,
+    "p_face": 0.0096,
+    "p_identify": 0.0096,
+    "face_mar_arcmin": 3.6611,
+    "face_detail_arcmin": 2.1486,
+    "defocus_d": 2.4333,
+    "pupil_mm": 2.1051,
+    "p_voice_id_normal_speech": 0.046,
+    "noise_db": 51.2
+   },
+   "sampled_outcomes": {
+    "detected": 0.912,
+    "appearance": 0.907,
+    "identified": 0.007,
+    "n": 400
+   }
+  },
+  "distance: dusk, 4 m, no glasses": {
+   "model_terms": {
+    "lux": 14.858,
+    "dist_m": 4.0,
+    "lenses": false,
+    "glare_cd_m2": 0.0,
+    "p_detect": 0.9933,
+    "p_appearance": 0.9933,
+    "p_face": 0.6858,
+    "p_identify": 0.6858,
+    "face_mar_arcmin": 7.3464,
+    "face_detail_arcmin": 8.0572,
+    "defocus_d": 2.25,
+    "pupil_mm": 4.6047,
+    "p_voice_id_normal_speech": 0.892,
+    "noise_db": 51.2
+   },
+   "sampled_outcomes": {
+    "detected": 0.877,
+    "appearance": 0.87,
+    "identified": 0.59,
+    "n": 400
+   }
+  },
+  "correction: dusk, 15 m, glasses": {
+   "model_terms": {
+    "lux": 14.858,
+    "dist_m": 15.0,
+    "lenses": true,
+    "glare_cd_m2": 0.0,
+    "p_detect": 0.9933,
+    "p_appearance": 0.9933,
+    "p_face": 0.82,
+    "p_identify": 0.82,
+    "face_mar_arcmin": 1.7965,
+    "face_detail_arcmin": 2.1486,
+    "defocus_d": 0.0,
+    "pupil_mm": 4.6047,
+    "p_voice_id_normal_speech": 0.046,
+    "noise_db": 51.2
+   },
+   "sampled_outcomes": {
+    "detected": 0.925,
+    "appearance": 0.92,
+    "identified": 0.782,
+    "n": 400
+   }
+  },
+  "greeting: dusk, 15 m, no glasses, Bo says hello (normal voice)": {
+   "vision_terms_unchanged": {
+    "p_detect": true,
+    "p_face": true,
+    "p_identify": true
+   },
+   "hearing_terms": {
+    "signal_db": 38.828,
+    "noise_db": 51.193,
+    "effective_noise_db": 51.197,
+    "snr_db": -12.368,
+    "srt_db": -5.0,
+    "p_audible": 1.0,
+    "p_intelligible": 0.007,
+    "p_voice_id": 0.046
+   },
+   "sampled_identified_by_voice": 0.045,
+   "n": 200
+  },
+  "greeting: dusk, 15 m, no glasses, Bo says hello (loud voice)": {
+   "vision_terms_unchanged": {
+    "p_detect": true,
+    "p_face": true,
+    "p_identify": true
+   },
+   "hearing_terms": {
+    "signal_db": 51.328,
+    "noise_db": 51.193,
+    "effective_noise_db": 51.197,
+    "snr_db": 0.132,
+    "srt_db": -5.0,
+    "p_audible": 1.0,
+    "p_intelligible": 0.968,
+    "p_voice_id": 0.906
+   },
+   "sampled_identified_by_voice": 0.94,
+   "n": 200
+  }
+ },
+ "missed_greeting": {
+  "bo_knows_her_eyesight": {
+   "ana_actual_p_identify_bo": 0.0,
+   "bo_p_identify_ana": 0.82,
+   "bo_estimate_that_ana_saw_him": 0.0,
+   "bo_assumed_her_refraction_d": -2.5,
+   "interpretation": "probably did not see me",
+   "p_snub": 0.0,
+   "bo_new_memories": [
+    {
+     "who": 1,
+     "place": "square",
+     "p_snub": 0.0
+    }
+   ],
+   "bo_new_belief_keys": [
+    "snub:201"
+   ],
+   "ana_new_memories": [],
+   "observer_only_cross_reference": {
+    "other_person_percepts": [],
+    "visibility": "observer only",
+    "note": "the other person does not receive this record"
+   }
+  },
+  "bo_unaware": {
+   "ana_actual_p_identify_bo": 0.0,
+   "bo_p_identify_ana": 0.82,
+   "bo_estimate_that_ana_saw_him": 0.82,
+   "bo_assumed_her_refraction_d": 0.0,
+   "interpretation": "not sure",
+   "p_snub": 0.4573,
+   "bo_new_memories": [
+    {
+     "who": 1,
+     "place": "square",
+     "p_snub": 0.457
+    }
+   ],
+   "bo_new_belief_keys": [
+    "snub:1"
+   ],
+   "ana_new_memories": [],
+   "observer_only_cross_reference": {
+    "other_person_percepts": [],
+    "visibility": "observer only",
+    "note": "the other person does not receive this record"
+   }
+  }
+ },
+ "checks": [
+  {
+   "check": "baseline: detection likely but identification unlikely (someone is there, face unclear)",
+   "pass": true,
+   "detail": {
+    "p_detect": 0.9933,
+    "p_identify": 0.0
+   }
+  },
+  {
+   "check": "with blur removed, more light raises face identification (deep dusk -> midday, glasses on)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "observation: uncorrected at 15 m, light alone does not rescue identification (blur-limited)",
+   "pass": true,
+   "detail": 0.0096
+  },
+  {
+   "check": "shorter distance raises face identification",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "appropriate correction raises face identification",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "a greeting, at any loudness, does not change any vision term",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "a loud greeting gives identity through the voice; a normal one is lost in the square's noise at 15 m",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "sampled identification rate tracks the model probability (baseline, within 0.08)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "[Bo believes Ana is short-sighted (seeded belief)] Bo's estimate comes from his imagined view, not Ana's actual perception",
+   "pass": true,
+   "detail": {
+    "bo_estimate": 0.0,
+    "ana_actual": 0.0
+   }
+  },
+  {
+   "check": "[Bo believes Ana is short-sighted (seeded belief)] Bo's new memories carry no term of Ana's perception",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "[Bo believes Ana is short-sighted (seeded belief)] Ana gains no memory of the missed greeting",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "[controlled variant: Bo holds no belief about Ana's eyesight] Bo's estimate comes from his imagined view, not Ana's actual perception",
+   "pass": true,
+   "detail": {
+    "bo_estimate": 0.82,
+    "ana_actual": 0.0
+   }
+  },
+  {
+   "check": "[controlled variant: Bo holds no belief about Ana's eyesight] Bo's new memories carry no term of Ana's perception",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "[controlled variant: Bo holds no belief about Ana's eyesight] Ana gains no memory of the missed greeting",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "believing she is short-sighted makes Bo less likely to read it as a snub",
+   "pass": true,
+   "detail": {
+    "knows": 0.0,
+    "unaware": 0.4573
+   }
+  }
+ ],
+ "wall_s": 0.2,
+ "mode": "quick"
+}
