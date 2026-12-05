@@ -156,6 +156,21 @@
       },
       "code": "worldsim/world/vision.py ACCOM_MAX_D, ACCOM_K, ACCOM_AGE0, ACCOM_C",
       "result": "REPLACED: Hofstetter's push-up formula (18.5 - 0.30 x age) measures where blur is first noticed, and Anderson & Stuebing 2014 (PMC4300538) show it overstates the objective amplitude (objective below 9 D at all ages). The model needs optical amplitude, so it now uses this sigmoid."
+    },
+    {
+      "rule": "SKY-TWILIGHT-01",
+      "source": "SRC-PATAT-2006",
+      "obtained": "arXiv:astro-ph/0604128 PDF, read as text",
+      "location": "Table 1 (V band, fit range 95-105 deg Sun zenith distance)",
+      "quote": "V 11.84 1.518 −0.057 0.18 1.14±0.02",
+      "values": {
+        "a0": 11.84,
+        "a1": 1.518,
+        "a2": -0.057,
+        "gamma_mag_per_deg": 1.14
+      },
+      "code": "worldsim/astro/sky.py TWILIGHT_TABLE",
+      "result": "PARTIAL: zenith brightness gives only a lower bound on horizontal illuminance (pi * L). The table is above that bound everywhere in 5-15 deg depression (ratio 1.0-5.6) and its decline rate is within 20 percent of the measured one. Not calibrated: no horizontal illuminance data was reachable."
     }
   ],
   "not_reachable": [

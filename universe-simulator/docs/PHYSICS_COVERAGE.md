@@ -21,7 +21,7 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 | Atmosphere composition, greenhouse, carbon cycle | deferred | — | — | — |
 | Solar elevation, day length | implemented | SKY-ELEV-01 | No equation of time; no refraction | Daylight hours, glare direction |
 | Daylight illuminance | approximated | SKY-ILLUM-01 | Clear-sky factor ~1.5; no aerosols | Light on every outdoor place → vision |
-| Twilight illuminance | approximated | SKY-TWILIGHT-01 | Order-of-magnitude table (gap) | Dusk recognition |
+| Twilight illuminance | approximated, partly checked | SKY-TWILIGHT-01 | Above the zenith-sky lower bound from Patat et al. 2006 at 5–15° depression (ratio 1.0–5.6); decline rate within 20% of measured; no upper bound from data | Dusk recognition |
 | Cloud attenuation | approximated | SKY-CLOUD-01 | One station's statistics | Light under cloud |
 | Moonlight, starlight | deferred | — | Night floor 0.001 lux | — |
 | Weather (rain occurrence, temperature) | approximated (design parameters) | ENV-WEATHER-01, ENV-TEMP-01 | Not fitted to a station | Mud, water, crops, pain hypothesis |

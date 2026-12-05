@@ -398,6 +398,14 @@ kind = "primary (236 subjects aged 3-64, three techniques)"
 supports = "Objective amplitudes are lower than subjective push-up amplitudes at all ages and below 9 D in every age bin, about 56 percent of Hofstetter's prediction at age 8."
 support_check = "read 2026-12-04 (PMC4300538): abstract and discussion"
 
+[[source]]
+id = "SRC-PATAT-2006"
+citation = "Patat, F. et al. (2006). UBVRI twilight sky brightness at ESO-Paranal. Astronomy and Astrophysics. arXiv:astro-ph/0604128."
+doi = "10.1051/0004-6361:20064992"
+kind = "primary (photometric measurements, Sun zenith distance 94-112 deg)"
+supports = "Zenith twilight sky surface brightness by band versus Sun zenith distance; V band mu = 11.84 + 1.518 (z - 95) - 0.057 (z - 95)^2 mag/arcsec^2 for 95-105 deg."
+support_check = "read 2026-12-04 (arXiv PDF): Table 1 coefficients. Measures zenith sky brightness at a dry, high site, not horizontal illuminance"
+
 [[entry]]
 id = "PHYS-CONST-01"
 domain = "physics"
@@ -948,14 +956,14 @@ claim = "Twilight illuminance by solar depression angle from an order-of-magnitu
 mechanism = "Log interpolation of a table; blended to the daylight model between 0 and 2 degrees."
 scale = "site"
 parameters = ["table in sky.py", "night floor 0.001 lux"]
-sources = []
+sources = ["SRC-PATAT-2006"]
 evidence_quality = "low (values from prior knowledge, order of magnitude)"
 population_context = "moonless clear sky"
 uncertainty = "Factor of several; no moonlight."
 validation = "monotone and floored test"
 code = ["worldsim/astro/sky.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestSky::test_twilight_is_monotone_and_floored"]
-value_check = "not yet"
+tests = ["tests/test_sky_vision_hearing.py::TestSky::test_twilight_is_monotone_and_floored", "tests/test_sky_vision_hearing.py::TestSky::test_twilight_consistent_with_patat_2006"]
+value_check = "partly checked 2026-12-04 against Patat et al. 2006: at 5-15 deg depression the table lies 1.0-5.6 times above the zenith-sky lower bound, and its decline over 5-10 deg (0.37 dex/deg) is within 20 percent of the measured V-band rate (0.46). An upper bound needs horizontal illuminance data; the peak ratio near 9 deg hints the table may be up to about 2x high there"
 gaps = "GAP: no measured twilight illuminance source has been located and checked; this matters for every dusk scene."
 
 [[entry]]

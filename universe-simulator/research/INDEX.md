@@ -1,6 +1,6 @@
 # Research index
 
-Generated from `research/evidence.toml` (register 2026-12-04) by `tools/research_index.py`. DOIs checked against Crossref on 2026-12-04 (`research/verification.json`).
+Generated from `research/evidence.toml` (register 2026-12-04) by `tools/research_index.py`. DOIs checked against Crossref on 2026-12-05 (`research/verification.json`).
 
 Read this first: **claim_type** separates an established observation, a simplified use of one, an uncertain hypothesis (selectable, off by default where it matters) and a design choice. **value_check** says whether the numbers in the code have been compared with the source text. Most have not yet; that is the main research gap.
 
@@ -160,7 +160,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `SKY-ELEV-01` | established | implemented | Solar elevation from latitude, declination and hour angle. | - | checked by computation | `test_noon_elevation_follows_declination` |
 | `SKY-ILLUM-01` | simplified | implemented | Clear-sky illuminance from the star's flux, air mass (Kasten-Young), an empirical direct transmittance (Meinel), a diffuse fraction and a luminous efficacy. | SRC-KASTEN-YOUNG-1989, SRC-MEINEL-1976, SRC-LITTLEFAIR-1985 | partly (air mass computed against the formula) | `test_air_mass_and_daylight` |
-| `SKY-TWILIGHT-01` | design | implemented | Twilight illuminance by solar depression angle from an order-of-magnitude table, with a night floor. | - | not yet | `test_twilight_is_monotone_and_floored` |
+| `SKY-TWILIGHT-01` | design | implemented | Twilight illuminance by solar depression angle from an order-of-magnitude table, with a night floor. | SRC-PATAT-2006 | partly checked 2026-12-04 against Patat et al. 2006: at 5-15 deg depression the table lies 1.0-5.6 times above the zenith-sky lower bound, and its decline over 5-10 deg (0.37 dex/deg) is within 20 percent of the measured V-band rate (0.46). An upper bound needs horizontal illuminance data; the peak ratio near 9 deg hints the table may be up to about 2x high there | `test_twilight_is_monotone_and_floored`<br>`test_twilight_consistent_with_patat_2006` |
 | `SKY-CLOUD-01` | simplified | implemented | Cloud cover reduces global irradiance by 1 - 0.75 N^3.4. | SRC-KASTEN-CZEPLAK-1980 | not yet | `test_cloud_factor` |
 
 ### star formation
@@ -248,6 +248,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 | `SRC-GUILLON-2016` | Guillon, M. et al. (2016). The Effects of Age, Refractive Status, and Luminance on Pupil Size. Optometry and Vision Science 93(9). Open access: PMC5006796. | [10.1097/OPX.0000000000000893](https://doi.org/10.1097/OPX.0000000000000893) | ok | Mean pupil diameter 2.73 mm at 250 cd/m^2, 3.51 mm at 50 cd/m^2, 5.76 mm at 2.5 cd/m^2; smaller with age, most at low luminance. | read 2026-12-04 (PMC5006796): values from the results text (Table 2 is an image and was not read) |
 | `SRC-ANDERSON-2008` | Anderson, H. A. et al. (2008). Minus-Lens-Stimulated Accommodative Amplitude Decreases Sigmoidally with Age: A Study of Objectively Measured Accommodative Amplitudes from Age 3. Investigative Ophthalmology and Visual Science 49(7). Open access: PMC2730890. | [10.1167/iovs.07-1492](https://doi.org/10.1167/iovs.07-1492) | ok | Objective amplitude y = 7.083/(1 + e^(0.2031(age - 36.2) - 0.6109)); subjective push-up norms overestimate the response. | read 2026-12-04 (PMC2730890): sigmoid quoted from the abstract |
 | `SRC-ANDERSON-2014` | Anderson, H. A., Stuebing, K. K. (2014). Subjective versus Objective Accommodative Amplitude: Preschool to Presbyopia. Optometry and Vision Science 91(11). Open access: PMC4300538. | [10.1097/OPX.0000000000000402](https://doi.org/10.1097/OPX.0000000000000402) | ok | Objective amplitudes are lower than subjective push-up amplitudes at all ages and below 9 D in every age bin, about 56 percent of Hofstetter's prediction at age 8. | read 2026-12-04 (PMC4300538): abstract and discussion |
+| `SRC-PATAT-2006` | Patat, F. et al. (2006). UBVRI twilight sky brightness at ESO-Paranal. Astronomy and Astrophysics. arXiv:astro-ph/0604128. | [10.1051/0004-6361:20064992](https://doi.org/10.1051/0004-6361:20064992) | ok | Zenith twilight sky surface brightness by band versus Sun zenith distance; V band mu = 11.84 + 1.518 (z - 95) - 0.057 (z - 95)^2 mag/arcsec^2 for 95-105 deg. | read 2026-12-04 (arXiv PDF): Table 1 coefficients. Measures zenith sky brightness at a dry, high site, not horizontal illuminance |
 
 ## Recorded gaps
 

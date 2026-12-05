@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-04",
+ "checked_at": "2026-12-05",
  "method": "Crossref /works/{doi}; title word overlap >= 0.6 and year +/- 1",
  "sources": {
   "SRC-KROUPA-2001": {
@@ -463,6 +463,16 @@
    "crossref_container": "Optometry and Vision Science",
    "first_author": "Anderson",
    "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-PATAT-2006": {
+   "doi": "10.1051/0004-6361:20064992",
+   "crossref_title": "<i><b>UBVRI</b></i>twilight sky brightness at ESO-Paranal",
+   "crossref_year": 2006,
+   "crossref_container": "Astronomy &amp; Astrophysics",
+   "first_author": "Patat",
+   "title_overlap": 0.78,
    "year_match": true,
    "status": "ok"
   }

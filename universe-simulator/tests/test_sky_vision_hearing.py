@@ -36,6 +36,23 @@ class TestSky(unittest.TestCase):
         self.assertTrue(all(a >= b for a, b in zip(vals, vals[1:])))
         self.assertGreaterEqual(min(vals), sky.NIGHT_FLOOR_LUX)
 
+    def test_twilight_consistent_with_patat_2006(self):
+        """Rules: SKY-TWILIGHT-01. Partial validation against Patat et al. (2006) Table 1, V band:
+        zenith sky mu_V = 11.84 + 1.518 (z - 95) - 0.057 (z - 95)^2 mag/arcsec^2, Sun zenith
+        distance z = 95-105 deg. With L = 10.8e4 * 10^(-0.4 mu) cd/m^2, pi * L is a LOWER bound on
+        horizontal illuminance (the twilight sky is brighter towards the Sun than at the zenith).
+        The table must lie between that bound and 10 times it, and its mean decline over 5-10 deg
+        depression must be within 30 percent of Patat's 1.14 mag/deg (0.456 dex/deg)."""
+        def bound(dep):
+            mu = 11.84 + 1.518 * (dep - 5) - 0.057 * (dep - 5) ** 2
+            return math.pi * 10.8e4 * 10 ** (-0.4 * mu)
+        for dep in range(5, 16):
+            e = sky._twilight(-dep)
+            self.assertGreaterEqual(e, bound(dep), dep)
+            self.assertLessEqual(e, 10 * bound(dep), dep)
+        rate = math.log10(sky._twilight(-5.0) / sky._twilight(-10.0)) / 5.0
+        self.assertLess(abs(rate - 0.456) / 0.456, 0.30)
+
     def test_cloud_factor(self):
         """Rules: SKY-CLOUD-01. Kasten-Czeplak: 1 - 0.75 N^3.4; overcast leaves 25 percent."""
         self.assertAlmostEqual(sky.cloud_factor(0.0), 1.0)

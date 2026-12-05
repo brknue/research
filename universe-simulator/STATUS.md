@@ -75,7 +75,7 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
 **Ground the remaining vision values: low-light acuity and twilight light** (in progress). Blur, pupil and accommodation are now calibrated against open data. Still unchecked:
 * the low-luminance acuity rule (+0.3 logMAR per decade below 10 cd/m²);
-* the twilight illuminance table;
+* the twilight illuminance table, now only *partly* checked: it lies above the zenith-sky lower bound from Patat et al. 2006 (arXiv), and its decline rate is within 20% of the measured one. Horizontal illuminance data is still needed for an upper bound;
 * the contrast threshold;
 * the hearing levels.
 
