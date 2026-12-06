@@ -52,7 +52,7 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * **Planets offered:** only rocky planets with liquid water, inside the climate model's calibration range, around a living star. Seed 1 at 300 Myr offers 7, with years of 64–419 days around 0.60–1.14 M☉ stars. One is picked deterministically by `--seed`.
   * **What carries across:** star mass and age, semi-major axis and eccentricity. Luminosity then follows the stellar model, and the year is Kepler's period with GM = IAU nominal (GM)☉ × M. The GM value was read from Prša et al. 2016 and is pinned in `value_checks.json`.
 * **Rain season:** it now follows the planet's own orbital year instead of a 365-day calendar. A mutation back to 365 days was caught by `test_bridge.py`.
-  * This also changes the default Earth-like run slightly, because the year is 365.26 days rather than 365. The seed-1 hash changed; see the acceptance report.
+  * For the default Earth-like system the year is 365.26 days instead of 365, which shifts the daily rain probability by under 0.001 in the first years. No rain draw flipped in any run tested: the seed-1 7-day hash (`d42cf728…`) and all five G hashes are unchanged, and acceptance A–H passes 60/60 (2026-12-06).
 * **Run safety:**
   * A saved run keeps its star, and a request for a different star under the same run name is refused.
   * An existing run with no saved state is now refused instead of silently replaced. This was found while testing the bridge: a run stopped without a clean shutdown used to be rebuilt from scratch over its own files.

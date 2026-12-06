@@ -8,7 +8,7 @@
  },
  "target_t": 173306,
  "one_x_mode": "real time: 3 simulated minutes over about 180 real seconds",
- "view_calls_during_runs": 100459,
+ "view_calls_during_runs": 96457,
  "results": {
   "1x": {
    "state_hash": "f670b0331a23652ac835d9e45634b4e9e5088f772a8dfaabcce2a2c284a77b7c",
