@@ -119,3 +119,56 @@ class TestRegion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestKinematics(unittest.TestCase):
+    def test_plummer_sample_matches_analytic_profile(self):
+        """Rules: ASTRO-KIN-01. Statistical, 20,000 draws (a = 5 pc, M = 1e4 Msun): the enclosed-mass fraction at
+        the sample's 10/25/50/75/90 % radii matches M(<r)/M = r^3/(r^2+a^2)^1.5 within 0.015; the median radius
+        is within 2 % of the half-mass radius 1.305 a; <v^2> is within 3 % of 3 pi G M / (32 a); every star is
+        bound (speed below the local escape speed)."""
+        import math as m
+        from worldsim.rng import Stream
+        from worldsim.astro import kinematics as K
+        a, M, n = 5.0, 1e4, 20000
+        st = Stream.derive(11, "kin-test")
+        rs, v2 = [], 0.0
+        for _ in range(n):
+            s = K.sample(st, a, M)
+            r = m.hypot(*s["pos_pc"])
+            v = m.hypot(*s["vel_kms"])
+            self.assertLess(v, K.escape_speed_kms(r, a, M))
+            rs.append(r)
+            v2 += v * v
+        rs.sort()
+        for f in (0.1, 0.25, 0.5, 0.75, 0.9):
+            self.assertAlmostEqual(K.enclosed_fraction(rs[int(f * n)], a), f, delta=0.015)
+        self.assertAlmostEqual(rs[n // 2] / (a * K.HALF_MASS_FACTOR), 1.0, delta=0.02)
+        self.assertAlmostEqual(v2 / n / K.mean_square_speed_kms2(a, M), 1.0, delta=0.03)
+
+    def test_acceleration_is_minus_gradient_and_orbits_conserve_energy(self):
+        """Rules: ASTRO-KIN-01. The acceleration equals the numerical gradient of -Phi, and a leapfrog orbit in
+        the Plummer potential keeps its energy to 1e-4 over 20 orbital times."""
+        import math as m
+        from worldsim.astro import kinematics as K
+        a, M = 4.0, 5e3
+        phi = lambda x, y, z: -K.G_PC_KMS * M / m.sqrt(x * x + y * y + z * z + a * a)
+        p = (1.3, -2.2, 0.7)
+        acc = K.acceleration(*p, a, M)
+        h = 1e-5
+        for i in range(3):
+            q1, q2 = list(p), list(p)
+            q1[i] += h
+            q2[i] -= h
+            self.assertAlmostEqual(acc[i], -(phi(*q1) - phi(*q2)) / (2 * h), places=5)
+        x, v = [3.0, 0.0, 0.0], [0.0, 1.2, 0.4]
+        e0 = 0.5 * sum(c * c for c in v) + phi(*x)
+        dt = 0.002                                            # pc / (km/s)
+        for _ in range(20000):
+            ac = K.acceleration(*x, a, M)
+            v = [v[i] + 0.5 * dt * ac[i] for i in range(3)]
+            x = [x[i] + dt * v[i] for i in range(3)]
+            ac = K.acceleration(*x, a, M)
+            v = [v[i] + 0.5 * dt * ac[i] for i in range(3)]
+        e1 = 0.5 * sum(c * c for c in v) + phi(*x)
+        self.assertLess(abs(e1 - e0) / abs(e0), 1e-4)

@@ -9,6 +9,7 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 | Star and orbit of the inhabited planet from origins | implemented (optional) | ORIG-BRIDGE-01 | Star mass and age, a and e from origins; GM = IAU nominal (GM)☉ × M (Prša 2016); obliquity, rotation and latitude are design values; no tidal locking | Year length, sunlight, seasons and rain cycle of the settlement |
 | Many-body dynamics, tides | deferred | — | — | — |
 | Cosmology (expansion, structure formation) | outside | — | The region is a static box | — |
+| Positions and motions of stars in the region | implemented (illustrative) | ASTRO-KIN-01 | Equilibrium draws in a static Plummer sphere; total mass and half-mass radius are design choices; no gas expulsion, relaxation, binaries or galactic tide | 3D view only; nothing in the world depends on it |
 | Gas cooling and collapse physics | approximated | ASTRO-SF-01 | eps_ff = 0.01 per free-fall time (checked against Krumholz & Tan 2007); no cooling or turbulence model | Star formation rate in origins mode |
 | Initial mass function | implemented, values checked against Kroupa 2001 eq. 2 | ASTRO-IMF-01 | 0.08 Msun to the upper limit; brown dwarfs excluded | Which stars exist |
 | Mass-luminosity relation | implemented, values checked against Eker 2015 Table 4 | ASTRO-MLR-01 | Quadratic fit within 0.38–32 Msun (scatter 0.13 dex ignored); power-law extrapolation outside | Star luminosity and lifetimes |

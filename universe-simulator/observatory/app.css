@@ -98,3 +98,14 @@ main.wide { max-width: 1500px; }
 .lm-rain { stroke: rgba(170,200,255,.55); display: none; pointer-events: none; }
 .lm-rain.on { display: inline; }
 @media (max-width: 900px) { .lmap-wrap { grid-template-columns: 1fr; } .lmap { height: 60vh; } }
+/* Universe in 3D (OBS-COSMOS-01) */
+.cosmos-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.cosmos-levels { display: inline-flex; gap: 4px; }
+.cosmos-levels button[aria-pressed="true"] { background: #1d3b8f; color: #fff; border-color: #1d3b8f; }
+.cosmos-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.cosmos-stage { position: relative; }
+.cosmos { width: 100%; height: 62vh; min-height: 420px; display: block; border-radius: 8px; background: #02030a; cursor: grab; touch-action: none; }
+.cosmos:focus-visible { outline: 3px solid #ffd400; outline-offset: 2px; }
+.cosmos-hint { position: absolute; left: 10px; top: 8px; margin: 0; color: #cfd8ee; font-size: 12px; background: rgba(0,0,0,.5); padding: 2px 8px; border-radius: 6px; }
+.cosmos-info h2 { margin-top: 0; }
+@media (max-width: 900px) { .cosmos-wrap { grid-template-columns: 1fr; } }

@@ -111,6 +111,11 @@ Measured on 2026-12-04:
   * To move around: drag to pan, use the mouse wheel or the + and − buttons to zoom, and **Fit** to see everything. With the map focused, arrow keys pan and + and − zoom.
   * The list beside the map works from the keyboard. Selecting a person shows what they are doing and where they are going, what they feel (unwell, pain, tired, hungry, thirsty), and their last decision with the options they weighed. From there, links lead to their full record and to what they can perceive.
   * The map is an observer view of model state. Positions on a path are drawn on a straight line between the two places.
+* **Universe in 3D.** The run's universe at three scales, drawn from model state on a canvas (no outside code). Drag or use the arrow keys to turn, the wheel or + and − to zoom, and the buttons to change scale:
+  * **Region of stars:** the origins region the planet came from, with each individual star placed in 3D (coloured by class, sized by brightness), remnants, a faint sample of the unresolved low-mass stars, and the home star ringed. This needs a run started from origins, for example `python3 -m worldsim run --run cosmic --from-origins 300` (rebuilding the region takes a few seconds; about 11 s at 1,000 Myr). Click the home star to go to its system.
+  * **Star system:** the home star, the home planet at its simulated position, the other planets of that star, and rings for where the climate model is calibrated and for the habitable-zone limits it uses.
+  * **Planet:** a globe lit by its star with the spin axis, the axial tilt and the settlement marked; the lit side matches the star's elevation in the sky model.
+  * *Motion* can follow the world clock or run a preview (stars moving in the cluster's gravity, planets along their orbits, the globe turning). Previews never change the world. Orbits are drawn in one plane, and star positions are equilibrium draws, not tracked paths (see the limits under the view).
 * **Clock bar.** Shows simulated date and time, requested and achieved speed, pause, ±1 minute or hour steps, and the speed choice. Speed is what *you* see. Inside the world every process uses simulated minutes; nobody in the world can read the speed, the pause, or which page you have open.
 * **Settlement.** Map, paths with steps (dashed), light and noise per place, and who is where. Values marked *model state* are the simulation's own numbers; inhabitants do not know them.
 * **People → person.** Body record (model state), what they feel, what others have observed, their aids, recent decisions with every option and its utility terms, memories and versioned beliefs.
@@ -124,10 +129,10 @@ Measured on 2026-12-04:
 
 ```
 worldsim/           engine (stdlib only)
-  rng.py events.py clock.py units.py persist.py engine.py engine_main.py server.py sandbox.py views.py
-  astro/            orbits, stars, climate, sky light, origins region
+  rng.py events.py clock.py units.py persist.py engine.py engine_main.py server.py sandbox.py views.py cosmos.py
+  astro/            orbits, stars, climate, sky light, origins region, cluster kinematics
   world/            vision, hearing, body, mind, settlement, scenarios, actions, world
-observatory/        index.html, app.js, map.js (living map), app.css (no external resources; strict CSP)
+observatory/        index.html, app.js, map.js (living map), cosmos.js (3D universe), app.css (no external resources; strict CSP)
 research/           evidence.toml (register), verification.json, INDEX.md (generated)
 tests/              unittest suites; every test names the rules it checks
 tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs, determinism_probe,

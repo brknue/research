@@ -14,7 +14,7 @@ This is the first release. Section 14 of the brief has ten items; each is listed
 | 6 | Second disability interacting with the environment (mobility aid, two routes) | done | Acceptance B, 8/8 checks. |
 | 7 | Illness with a course and a measurable effect on an activity | done | Acceptance C, 6/6 checks. Cai's work blocks in the illness window: 3 (ill) vs 10 (control). Rest: 60 vs 30. |
 | 8 | Different information leads to different memories | done | Acceptance D, 7/7 checks. |
-| 9 | Observatory, offline runtime, save/restore, deterministic replay, speed independence | done | Acceptance E 6/6 (including 3 real minutes at 1×) and H 12/12. Browser check `tools/ui_check.js`: 20/20, including the living map (2026-12-06). |
+| 9 | Observatory, offline runtime, save/restore, deterministic replay, speed independence | done | Acceptance E 6/6 (including 3 real minutes at 1×) and H 12/12. Browser check `tools/ui_check.js`: 27/27, including the living map and the 3D universe (2026-12-06). |
 | 10 | Setup, run and verify commands, with tested versions, hardware and measured performance | done | README.md; numbers below. |
 
 All eight acceptance demonstrations pass: **60/60 checks** in `docs/acceptance/REPORT.md`, in full mode.
@@ -62,6 +62,27 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * The likely cause is last-bit differences in the platforms' maths libraries (exp, log, pow, trigonometry), but this is not confirmed.
   * `tools/determinism_probe.py` prints per-function maths fingerprints and per-section state hashes every 6 simulated hours. `--compare docs/runs/determinism_probe_linux.txt` reports where a machine diverges. Waiting for the Windows output.
   * Until then, replay and hashes are reproducible on one platform; matching across operating systems is not claimed.
+
+## Universe in 3D (2026-12-06)
+
+* **What it is.** A new observatory view (OBS-COSMOS-01) shows the run's universe at three scales, all from model state:
+  * the origins region, with every individual star placed in 3D by a Plummer-sphere model (ASTRO-KIN-01), remnants, and a sample of the unresolved low-mass stars;
+  * the home star system, with the home planet at its simulated position and the band where the climate model is calibrated;
+  * the planet as a globe lit by its star, with the spin axis and the settlement.
+* **How it works.** The engine rebuilds the region from the run's recorded origins seed and time in a background thread (deterministic, so it is the region the planet came from). The browser draws it with its own small perspective renderer. Previews can move stars in the cluster's gravity, planets along their orbits and the globe through its day. Nothing is sent to the world.
+* **Checks:**
+  * Plummer sampling against the analytic mass profile, half-mass radius and mean square speed; the acceleration against the potential's gradient; leapfrog energy conservation. Three mutations were caught.
+  * Engine and snapshot tests: every star appears once and the home star once, and the system lists that star's planets. Viewing leaves the world's state hash equal to an unviewed world. The drawn geometry gives back the sky model's distance and solar elevation. Three mutations were caught.
+  * Browser check: 27/27, no console errors. It covers every star drawn, turning by drag and arrow keys, and the globe lighting the settlement at the sky model's elevation to within 2°. Three mutations were caught (declination sign, a dropped star, drag that does not turn).
+* **Limits:**
+  * Gas expulsion, relaxation and the galaxy's tide are not modelled. A real region hundreds of millions of years old would mostly have dispersed; the picture is a bound cluster.
+  * Orbits are coplanar.
+  * Only the home planet's orbital phase is simulated.
+  * The globe has no terrain or oceans.
+  * No test checks which side (east or west) of the globe is lit; only the star's elevation is checked.
+* **Found while checking:**
+  * A Python bytecode cache left behind by mutation testing made one test fail after the source had been restored. Restoring the file within the same second kept the stale cache. Mutation runs now clear `__pycache__` after each restore.
+  * The browser movement check could fail on a resumed run at night, because everyone was asleep. It now runs the world for up to 15 seconds until someone moves.
 
 ## Living map in the observatory (2026-12-06)
 

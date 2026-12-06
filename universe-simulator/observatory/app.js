@@ -323,6 +323,7 @@ async function route() {
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current",
     (location.hash || "#/map").startsWith(a.getAttribute("href")) ? "page" : "false"));
   if (h[0] !== "map" && h[0] !== "" && typeof LivingMap !== "undefined") LivingMap.close();
+  if (h[0] !== "cosmos" && typeof Cosmos !== "undefined") Cosmos.close();
   try {
     if (!Object.keys(people).length) { const s = await get("settlement"); s.people.forEach(p => people[p.id] = p.name); }
     switch (h[0]) {
@@ -334,6 +335,7 @@ async function route() {
       case "event": return await viewEvent(h[1]);
       case "events": return await viewEvents();
       case "universe": return await viewUniverse();
+      case "cosmos": main.classList.add("wide"); return Cosmos.open(main);
       case "time": return await viewTime();
       case "research": return await viewResearch(h[1]);
       case "settlement": return await viewSettlement();

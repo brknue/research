@@ -2,6 +2,35 @@
  "checked_at": "2026-12-06",
  "method": "Crossref /works/{doi}; title word overlap >= 0.6 and year +/- 1",
  "sources": {
+  "SRC-PLUMMER-1911": {
+   "doi": "10.1093/mnras/71.5.460",
+   "crossref_title": "On the Problem of Distribution in Globular Star Clusters: (Plate 8.)",
+   "crossref_year": 1911,
+   "crossref_container": "Monthly Notices of the Royal Astronomical Society",
+   "first_author": "Plummer",
+   "title_overlap": 0.82,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-AARSETH-1974": {
+   "doi": null,
+   "status": "no_doi",
+   "best_search_match": {
+    "doi": "10.1016/0083-6656(73)90003-2",
+    "title": "Computer simulations of star cluster dynamics",
+    "year": 1973
+   }
+  },
+  "SRC-LADA-2003": {
+   "doi": "10.1146/annurev.astro.41.011802.094844",
+   "crossref_title": "Embedded Clusters in Molecular Clouds",
+   "crossref_year": 2003,
+   "crossref_container": "Annual Review of Astronomy and Astrophysics",
+   "first_author": "Lada",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
   "SRC-SAWKA-2007": {
    "doi": "10.1249/mss.0b013e31802ca597",
    "crossref_title": "Exercise and Fluid Replacement",

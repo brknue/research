@@ -28,11 +28,13 @@ const { chromium } = require("playwright");
   const pos = () => page.$$eval(".lmap .lm-person", g => g.map(e => e.getAttribute("transform")).join("|"));
   const before = await pos();
   await page.selectOption("#speed", "3600");
+  // At night everyone may be asleep, so keep the world running (up to 15 real seconds) until someone moves.
   await page.click("#btn-play");
-  await page.waitForTimeout(3000);
+  let moved = false;
+  for (let i = 0; i < 15 && !moved; i++) { await page.waitForTimeout(1000); moved = (await pos()) !== before; }
   await page.click("#btn-play");
   await page.waitForTimeout(1200);
-  check("people move as simulated time passes", (await pos()) !== before);
+  check("people move as simulated time passes", moved);
 
   // Selecting a person explains what they do, feel and chose.
   await page.locator(".lmap-who").nth(1).focus();
@@ -50,6 +52,50 @@ const { chromium } = require("playwright");
   const vb = await page.getAttribute(".lmap", "viewBox");
   const r1 = await page.locator(".lmap .lm-dot").first().boundingBox();
   check("zoom changes the view and keeps people the same size on screen", Math.abs(r0.width - r1.width) < 1.5, `${vb}; ${r0.width.toFixed(1)} vs ${r1.width.toFixed(1)} px`);
+
+  // Universe in 3D (OBS-COSMOS-01): three scales drawn on a canvas, turning with the pointer.
+  const canvasSig = () => page.$eval("canvas.cosmos", c => {
+    const copy = document.createElement("canvas"); copy.width = c.width; copy.height = c.height;
+    const cc = copy.getContext("2d", { willReadFrequently: true }); cc.drawImage(c, 0, 0);
+    const d = cc.getImageData(0, 0, c.width, c.height).data; let h = 0, lit = 0;
+    for (let i = 0; i < d.length; i += 4) { h = (h * 31 + d[i] + 7 * d[i + 1] + 13 * d[i + 2]) | 0; if (d[i] + d[i + 1] + d[i + 2] > 240) lit++; }
+    return { h, lit }; });
+  await page.goto(base + "#/cosmos");
+  await page.waitForSelector("canvas.cosmos");
+  const cz = await page.evaluate(() => get("cosmos"));
+  if (cz.origins) {
+    await page.waitForFunction(() => /individual stars shine/.test(document.querySelector(".cosmos-info").textContent), null, { timeout: 120000 });
+    await page.waitForTimeout(500);
+    const dbg = await page.evaluate(() => Cosmos.debug());
+    check("region draws every star of the origins region", dbg.level === "region" && dbg.bodies === cz.region.stars.length, `${dbg.bodies} of ${cz.region.stars.length}`);
+    const s0 = await canvasSig();
+    check("region canvas shows stars", s0.lit > 50, `${s0.lit} bright pixels`);
+    const box = await page.locator("canvas.cosmos").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down(); await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2 + 40, { steps: 6 }); await page.mouse.up();
+    await page.mouse.move(box.x + 5, box.y + box.height - 5);
+    await page.waitForTimeout(300);
+    check("dragging turns the region", (await canvasSig()).h !== s0.h);
+  } else {
+    check("without origins the view says how to get a region", /--from-origins/.test(await page.textContent(".cosmos-info")));
+  }
+  await page.click(".cosmos-levels button[data-level=system]");
+  await page.waitForTimeout(500);
+  const sysTxt = await page.textContent(".cosmos-info");
+  check("system level describes the star and the home planet's year", /Home planet:/.test(sysTxt) && sysTxt.includes(cz.system.planets[0].year_days.toFixed(1)), sysTxt.slice(0, 120));
+  check("system level draws each planet", (await page.evaluate(() => Cosmos.debug().bodies)) === cz.system.planets.length);
+  await page.click(".cosmos-levels button[data-level=planet]");
+  await page.waitForTimeout(700);
+  const pz = await page.evaluate(async () => ({ g: (await get("cosmos")).planet, d: Cosmos.debug() }));
+  const drawnElev = Math.asin(pz.d.siteSunDot) * 180 / Math.PI;
+  check("globe lights the settlement as the sky model does (star elevation)", Math.abs(drawnElev - pz.g.sun_elevation_deg) < 2,
+        `drawn ${drawnElev.toFixed(2)}° vs model ${pz.g.sun_elevation_deg}°`);
+  const g0 = await canvasSig();
+  await page.locator("canvas.cosmos").focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(300);
+  check("arrow keys turn the globe", (await canvasSig()).h !== g0.h);
+  await page.screenshot({ path: process.env.UI_SHOT_DIR ? process.env.UI_SHOT_DIR + "/cosmos_planet.png" : "/dev/null" }).catch(() => {});
 
   // Every other view still loads.
   for (const hash of ["#/settlement", "#/people", "#/person/1", "#/perspective/1", "#/relationship/1/2", "#/why/1/2",

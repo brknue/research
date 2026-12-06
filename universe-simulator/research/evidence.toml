@@ -22,6 +22,30 @@ register_version = "2026-12-04"
 
 # ------------------------------------------------------------------ sources
 [[source]]
+id = "SRC-PLUMMER-1911"
+citation = "Plummer, H. C. (1911). On the Problem of Distribution in Globular Star Clusters. Monthly Notices of the Royal Astronomical Society 71, 460-470."
+doi = "10.1093/mnras/71.5.460"
+kind = "primary (model)"
+supports = "The Plummer sphere: density proportional to (1 + r^2/a^2)^(-5/2), potential -GM/sqrt(r^2 + a^2)."
+support_check = "Crossref metadata matches (2026-12-06). The formulas are the standard textbook form, from prior knowledge; the paper text was not read. The code's sampled distribution is tested against these formulas."
+
+[[source]]
+id = "SRC-AARSETH-1974"
+citation = "Aarseth, S. J., Henon, M., Wielen, R. (1974). A comparison of numerical methods for the study of star cluster dynamics. Astronomy and Astrophysics 37, 183-187."
+doi = ""
+kind = "primary (method)"
+supports = "Sampling positions and velocities of an equilibrium Plummer sphere: radius from the inverted mass profile, speed by rejection from q^2 (1 - q^2)^(7/2)."
+support_check = "GAP: no DOI found in Crossref (searched 2026-12-06); bibliographic details from prior knowledge, paper not read. The method's output is tested against the analytic Plummer profile and mean square speed."
+
+[[source]]
+id = "SRC-LADA-2003"
+citation = "Lada, C. J., Lada, E. A. (2003). Embedded Clusters in Molecular Clouds. Annual Review of Astronomy and Astrophysics 41, 57-115."
+doi = "10.1146/annurev.astro.41.011802.094844"
+kind = "review"
+supports = "Most stars form in embedded clusters, and most such clusters do not survive gas removal as bound clusters."
+support_check = "Crossref metadata matches (2026-12-06). The statement is from prior knowledge of the review; not re-read. Used only to record what the model leaves out."
+
+[[source]]
 id = "SRC-SAWKA-2007"
 citation = "American College of Sports Medicine; Sawka, M. N., Burke, L. M., Eichner, E. R., Maughan, R. J., Montain, S. J., Stachenfeld, N. S. (2007). Exercise and Fluid Replacement. Medicine & Science in Sports & Exercise 39(2), 377-390."
 doi = "10.1249/mss.0b013e31802ca597"
@@ -942,7 +966,7 @@ population_context = "not applicable"
 uncertainty = "Equation of time, refraction near the horizon ignored."
 validation = "noon elevation test"
 code = ["worldsim/astro/sky.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestSky::test_noon_elevation_follows_declination"]
+tests = ["tests/test_sky_vision_hearing.py::TestSky::test_noon_elevation_follows_declination", "tests/test_cosmos.py::TestCosmos::test_drawn_geometry_matches_the_sky_model"]
 value_check = "checked by computation"
 
 [[entry]]
@@ -1451,7 +1475,7 @@ population_context = "not applicable"
 uncertainty = "Relies on code discipline; checked by hash comparison."
 validation = "speed-and-views test; acceptance E"
 code = ["worldsim/views.py"]
-tests = ["tests/test_persist_time_security.py::TestTime::test_speed_independence_and_views", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world"]
+tests = ["tests/test_persist_time_security.py::TestTime::test_speed_independence_and_views", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world", "tests/test_cosmos.py::TestCosmos::test_engine_rebuilds_the_runs_own_region_without_touching_the_world"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1615,4 +1639,40 @@ validation = "unit tests (positions inside places at the engine's offsets, walke
 code = ["worldsim/views.py", "observatory/map.js"]
 tests = ["tests/test_living_map.py::TestLivingMap::test_people_stand_inside_their_place_and_walkers_lie_on_their_path", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world"]
 value_check = "not applicable"
+
+[[entry]]
+id = "OBS-COSMOS-01"
+domain = "observatory"
+claim_type = "design"
+status = "implemented"
+claim = "The observatory shows the run's universe in 3D at three scales, all from model state: the origins region's stars in space, the home star system with its orbits and the band where the climate model is calibrated, and the planet as a globe lit by its star with the settlement marked. It is an observer view; inhabitants cannot see it."
+mechanism = "cosmos.cosmos returns one read-only snapshot. The region is rebuilt in a background thread from the run's recorded origins seed and time (deterministic, so it is the region the planet came from) and stars are placed by ASTRO-KIN-01. The browser draws with its own small perspective renderer on a 2D canvas (no outside code). Optional previews move stars by leapfrog in the same Plummer potential, planets at their Kepler rate and the globe at its solar day; previews never touch the world."
+scale = "observer"
+parameters = ["spectral-class colours by mass bin (illustrative, design)", "unresolved low-mass stars: sample of at most 1500 positions (design)", "planet view: twilight band of 0.06 in the cosine of the star's zenith angle (design)"]
+sources = []
+evidence_quality = "not applicable"
+population_context = "not applicable"
+uncertainty = "Orbits are drawn coplanar (inclinations are not modelled). Only the home planet's orbital phase is simulated; other planets start at an arbitrary phase. Star positions are equilibrium draws, not tracked trajectories. The globe has no terrain, oceans or true radius. The planet view shows the star's elevation exactly but its east-west side is not checked by a test."
+validation = "unit tests (the engine rebuilds the run's own region with every star once and the home star flagged once, while the world's state hash stays equal to an unviewed world; the home planet's drawn position and the globe's angles give back the sky model's distance and solar elevation; calibration band edges match the climate model's flux limits; three mutations caught); browser check tools/ui_check.js (every star drawn, drag and arrow keys turn the view, the globe lights the settlement at the star elevation the sky model gives to within 2 degrees; three mutations caught)"
+code = ["worldsim/cosmos.py", "worldsim/engine.py", "observatory/cosmos.js"]
+tests = ["tests/test_cosmos.py::TestCosmos::test_engine_rebuilds_the_runs_own_region_without_touching_the_world", "tests/test_cosmos.py::TestCosmos::test_drawn_geometry_matches_the_sky_model", "tests/test_cosmos.py::TestCosmos::test_default_run_says_no_region_was_simulated"]
+value_check = "not applicable"
+
+[[entry]]
+id = "ASTRO-KIN-01"
+domain = "astro"
+claim_type = "simplified"
+status = "implemented"
+claim = "Stars of an origins region are placed in 3D as test particles of a static Plummer sphere, with positions and velocities drawn from its equilibrium distribution."
+mechanism = "Plummer potential -GM/sqrt(r^2+a^2); sampling by inverting M(<r) and by rejection on q^2(1-q^2)^(7/2), isotropic directions, tail beyond 20 a redrawn. Each star uses its own random stream, so placing stars changes nothing else in the region. A draw stands for a star's state at the snapshot time because the distribution is stationary; trajectories between snapshots are not tracked."
+scale = "region, parsecs"
+parameters = ["total mass = the region's mass budget (design)", "half-mass radius = the gas region's radius (design)", "truncation 20 a (design)", "G = 4.30091e-3 pc (km/s)^2 / Msun"]
+sources = ["SRC-PLUMMER-1911", "SRC-AARSETH-1974", "SRC-LADA-2003"]
+evidence_quality = "high for the Plummer model as a model; low as a description of a real young cluster"
+population_context = "an idealised bound cluster"
+uncertainty = "Gas expulsion, which unbinds most young clusters (Lada & Lada 2003), is not modelled, nor relaxation, mass segregation, binaries or the galactic tide. A real 1-Gyr-old region would mostly have dispersed. The positions illustrate a bound cluster; they are not a prediction."
+validation = "statistical test against the analytic enclosed-mass profile, half-mass radius and mean square speed (20,000 draws); acceleration equals minus the potential gradient and leapfrog orbits conserve energy to 1e-4; three mutations caught"
+code = ["worldsim/astro/kinematics.py"]
+tests = ["tests/test_astro.py::TestKinematics::test_plummer_sample_matches_analytic_profile", "tests/test_astro.py::TestKinematics::test_acceleration_is_minus_gradient_and_orbits_conserve_energy"]
+value_check = "formulas compared with the standard Plummer relations by test; source texts not read"
 

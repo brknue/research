@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import re
 import time
 
@@ -84,6 +85,7 @@ class Engine:
         self.branch = "main"
         self._offsets = {}
         self.recovered = None
+        self._cosmos = {"status": "none", "region": None, "snap": None, "error": None}
         os.makedirs(self.root, exist_ok=True)
         latest = os.path.join(self.bdir(), "latest.json.gz")
         if os.path.exists(latest):
@@ -113,6 +115,34 @@ class Engine:
         self._events_written = self._count_recorded()
         self._last_keyframe_day = None
         self.keyframe()
+        self._start_cosmos()
+
+    # ---------------------------------------------------------------- the 3D universe view (OBS-COSMOS-01)
+    def _start_cosmos(self):
+        """Rebuild the run's origins region on a background thread, for the observer's 3D view only. The rebuild
+        is deterministic (same seed and time), so it is the region the planet came from. The world never reads it."""
+        prov = self.world.cfg.get("origins")
+        if not prov:
+            return
+        self._cosmos["status"] = "computing"
+
+        def work():
+            try:
+                from .astro import bridge
+                from . import cosmos
+                r = bridge.run_origins(prov["origins_seed"], prov["origins_t_myr"])
+                self._cosmos.update(region=r, snap=cosmos.region_snapshot(r, prov["star"]), status="ready")
+            except Exception as e:  # noqa: BLE001 - reported in the view, never fatal to the world
+                self._cosmos.update(status="error", error=f"{type(e).__name__}: {e}")
+        threading.Thread(target=work, name="cosmos-region", daemon=True).start()
+
+    def cosmos(self) -> dict:
+        from . import cosmos
+        c = self._cosmos
+        out = cosmos.cosmos(self.view_world(), c["region"], c["status"], c["snap"])
+        if c["error"]:
+            out["region_error"] = c["error"]
+        return out
 
     def _recover_from_keyframe(self, run: str) -> World:
         """Newest keyframe that loads and verifies against the recorded events; refuse if none does."""

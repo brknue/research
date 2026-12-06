@@ -26,6 +26,12 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `ROUTE-COST-01` | simplified | implemented | Route feasibility and cost depend on the person's capabilities and aids (speed, steps, maximum slope, mud) and on the path as they believe it to be; 8.33 percent is the unaided wheelchair ramp limit. | SRC-ADA-2010, SRC-SHUMWAY-COOK-2002, SRC-MEYERS-2002, SRC-ROSENBERG-2012, SRC-HAMMEL-2008 | 8.33 percent checked against ADA 2010 405.2 (1:12) on 2026-12-04. The standard is for ramps; using it as one person's capability limit is a design proxy | `test_level_entrance_makes_hall_reachable_for_wheelchair`<br>`test_mud_slows_dirt_paths_only`<br>`test_wheelchair_slope_matches_ada` |
 
+### astro
+
+| ID | Type | Status | Claim | Sources | Value check | Tests |
+|---|---|---|---|---|---|---|
+| `ASTRO-KIN-01` | simplified | implemented | Stars of an origins region are placed in 3D as test particles of a static Plummer sphere, with positions and velocities drawn from its equilibrium distribution. | SRC-PLUMMER-1911, SRC-AARSETH-1974, SRC-LADA-2003 | formulas compared with the standard Plummer relations by test; source texts not read | `test_plummer_sample_matches_analytic_profile`<br>`test_acceleration_is_minus_gradient_and_orbits_conserve_energy` |
+
 ### astrophysics
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
@@ -111,8 +117,9 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `OBS-READONLY-01` | design | implemented | Views read the world without random draws or state changes; engine-only facts are labelled 'observer only'. | - | not applicable | `test_speed_independence_and_views`<br>`test_recording_stays_complete_with_a_small_event_window`<br>`test_map_reads_without_changing_the_world` |
+| `OBS-READONLY-01` | design | implemented | Views read the world without random draws or state changes; engine-only facts are labelled 'observer only'. | - | not applicable | `test_speed_independence_and_views`<br>`test_recording_stays_complete_with_a_small_event_window`<br>`test_map_reads_without_changing_the_world`<br>`test_engine_rebuilds_the_runs_own_region_without_touching_the_world` |
 | `OBS-MAP-01` | design | implemented | The living map draws the settlement to scale from model state: places at their true size, paths at their true width, each person at their position in a place or along the path they are walking, with daylight, lamps and rain. It is an observer view; inhabitants cannot see it. | - | not applicable | `test_people_stand_inside_their_place_and_walkers_lie_on_their_path`<br>`test_map_reads_without_changing_the_world` |
+| `OBS-COSMOS-01` | design | implemented | The observatory shows the run's universe in 3D at three scales, all from model state: the origins region's stars in space, the home star system with its orbits and the band where the climate model is calibrated, and the planet as a globe lit by its star with the settlement marked. It is an observer view; inhabitants cannot see it. | - | not applicable | `test_engine_rebuilds_the_runs_own_region_without_touching_the_world`<br>`test_drawn_geometry_matches_the_sky_model`<br>`test_default_run_says_no_region_was_simulated` |
 
 ### orbital mechanics
 
@@ -167,7 +174,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `SKY-ELEV-01` | established | implemented | Solar elevation from latitude, declination and hour angle. | - | checked by computation | `test_noon_elevation_follows_declination` |
+| `SKY-ELEV-01` | established | implemented | Solar elevation from latitude, declination and hour angle. | - | checked by computation | `test_noon_elevation_follows_declination`<br>`test_drawn_geometry_matches_the_sky_model` |
 | `SKY-ILLUM-01` | simplified | implemented | Clear-sky illuminance from the star's flux, air mass (Kasten-Young), an empirical direct transmittance (Meinel), a diffuse fraction and a luminous efficacy. | SRC-KASTEN-YOUNG-1989, SRC-MEINEL-1976, SRC-LITTLEFAIR-1985 | partly (air mass computed against the formula) | `test_air_mass_and_daylight` |
 | `SKY-TWILIGHT-01` | design | implemented | Twilight illuminance by solar depression angle from an order-of-magnitude table, with a night floor. | SRC-PATAT-2006 | partly checked 2026-12-04 against Patat et al. 2006: at 5-15 deg depression the table lies 1.0-5.6 times above the zenith-sky lower bound, and its decline over 5-10 deg (0.37 dex/deg) is within 20 percent of the measured V-band rate (0.46). An upper bound needs horizontal illuminance data; the peak ratio near 9 deg hints the table may be up to about 2x high there | `test_twilight_is_monotone_and_floored`<br>`test_twilight_consistent_with_patat_2006` |
 | `SKY-CLOUD-01` | simplified | implemented | Cloud cover reduces global irradiance by 1 - 0.75 N^3.4. | SRC-KASTEN-CZEPLAK-1980 | not yet | `test_cloud_factor` |
@@ -210,6 +217,9 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Citation | DOI | Crossref | What it is cited for | Support check |
 |---|---|---|---|---|---|
+| `SRC-PLUMMER-1911` | Plummer, H. C. (1911). On the Problem of Distribution in Globular Star Clusters. Monthly Notices of the Royal Astronomical Society 71, 460-470. | [10.1093/mnras/71.5.460](https://doi.org/10.1093/mnras/71.5.460) | ok | The Plummer sphere: density proportional to (1 + r^2/a^2)^(-5/2), potential -GM/sqrt(r^2 + a^2). | Crossref metadata matches (2026-12-06). The formulas are the standard textbook form, from prior knowledge; the paper text was not read. The code's sampled distribution is tested against these formulas. |
+| `SRC-AARSETH-1974` | Aarseth, S. J., Henon, M., Wielen, R. (1974). A comparison of numerical methods for the study of star cluster dynamics. Astronomy and Astrophysics 37, 183-187. | none | no_doi | Sampling positions and velocities of an equilibrium Plummer sphere: radius from the inverted mass profile, speed by rejection from q^2 (1 - q^2)^(7/2). | GAP: no DOI found in Crossref (searched 2026-12-06); bibliographic details from prior knowledge, paper not read. The method's output is tested against the analytic Plummer profile and mean square speed. |
+| `SRC-LADA-2003` | Lada, C. J., Lada, E. A. (2003). Embedded Clusters in Molecular Clouds. Annual Review of Astronomy and Astrophysics 41, 57-115. | [10.1146/annurev.astro.41.011802.094844](https://doi.org/10.1146/annurev.astro.41.011802.094844) | ok | Most stars form in embedded clusters, and most such clusters do not survive gas removal as bound clusters. | Crossref metadata matches (2026-12-06). The statement is from prior knowledge of the review; not re-read. Used only to record what the model leaves out. |
 | `SRC-SAWKA-2007` | American College of Sports Medicine; Sawka, M. N., Burke, L. M., Eichner, E. R., Maughan, R. J., Montain, S. J., Stachenfeld, N. S. (2007). Exercise and Fluid Replacement. Medicine & Science in Sports & Exercise 39(2), 377-390. | [10.1249/mss.0b013e31802ca597](https://doi.org/10.1249/mss.0b013e31802ca597) | ok | Water deficits beyond about 2 % of body mass degrade aerobic performance and can impair cognitive function, more so in heat. | Crossref metadata matches (title, journal, year, pages; Crossref lists no authors, the author list is from prior knowledge). Full text could not be fetched on 2026-12-06 (publisher unreachable from this environment); the 2 % statement is from prior knowledge of the abstract and is recorded as a gap until read. |
 | `SRC-KALM-SEMBA-2005` | Kalm, L. M., Semba, R. D. (2005). They Starved So That Others Be Better Fed: Remembering Ancel Keys and the Minnesota Experiment. The Journal of Nutrition 135(6), 1347-1352. | [10.1093/jn/135.6.1347](https://doi.org/10.1093/jn/135.6.1347) | ok | In the Minnesota semistarvation experiment, prolonged energy restriction brought weakness, reduced stamina, irritability and preoccupation with food. | Crossref metadata matches. Full text could not be fetched on 2026-12-06 (publisher unreachable from this environment); the listed effects are from prior knowledge and are recorded as a gap until read. The experiment covered weeks of restriction in young male volunteers, not days. |
 | `SRC-KROUPA-2001` | Kroupa, P. (2001). On the variation of the initial mass function. Monthly Notices of the Royal Astronomical Society. | [10.1046/j.1365-8711.2001.04022.x](https://doi.org/10.1046/j.1365-8711.2001.04022.x) | ok | Broken power-law stellar initial mass function (slopes about 1.3 below 0.5 Msun and 2.3 above). | read 2026-12-04 (arXiv astro-ph/0009005): eq. 2 exponents match |
@@ -269,6 +279,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 - `AUD-VOICEID-01`: Research on familiar-voice recognition in noise not yet located.
 - `ILL-KNEE-01`: GAP: source for load-dependent OA pain fluctuation not yet located.
 - `ROUTE-COST-01`: No participatory input from disabled people has shaped these parameters; the cited first-person studies inform which features exist, not their numbers.
+- `SRC-AARSETH-1974`: GAP: no DOI found in Crossref (searched 2026-12-06); bibliographic details from prior knowledge, paper not read. The method's output is tested against the analytic Plummer profile and mean square speed.
 - `SRC-SCHALLER-1992`: GAP: no DOI found in Crossref (searched 2026-12-04); bibliographic details unverified; the lifetime table in stars.py has not been compared with the paper.
 - `SRC-ALMANAC-YEAR`: GAP: value from prior knowledge; edition and page not verified in this session
 - `SRC-IERS-2010`: GAP: values from prior knowledge; no DOI checked
