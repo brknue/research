@@ -3,8 +3,8 @@
  "checkpoint": {
   "checkpoint": "c0",
   "t": 173760,
-  "sha256": "69191ad957a65a5c15b233e6791e528bc072f7384ae81285313e1f8dbe2ffb39",
-  "state_hash": "69191ad957a65a5c15b233e6791e528bc072f7384ae81285313e1f8dbe2ffb39"
+  "sha256": "42e82d629c95a6f0f2293401f716e38a033a3bb9d2383bf1162c132120f3a6f4",
+  "state_hash": "42e82d629c95a6f0f2293401f716e38a033a3bb9d2383bf1162c132120f3a6f4"
  },
  "days": 9,
  "illness_window": [
@@ -342,7 +342,7 @@
    "check": "branch starts from the control's checkpoint plus only the declared intervention",
    "pass": true,
    "detail": {
-    "checkpoint_state_hash": "69191ad957a65a5c15b233e6791e528bc072f7384ae81285313e1f8dbe2ffb39",
+    "checkpoint_state_hash": "42e82d629c95a6f0f2293401f716e38a033a3bb9d2383bf1162c132120f3a6f4",
     "reloaded_matches": true,
     "t": [
      173760,
@@ -351,6 +351,6 @@
    }
   }
  ],
- "wall_s": 15.5,
+ "wall_s": 16.2,
  "mode": "full"
 }

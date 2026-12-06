@@ -23,6 +23,14 @@ from .hearing import Ears
 TAU_RISE_H = 18.2
 TAU_FALL_H = 4.2
 
+# Hunger and dehydration (rules BODY-FAST-01, BODY-HYDR-01). The direction of each effect follows the
+# sources in the register; the thresholds and slopes are DESIGN values, not fitted to data.
+REFERENCE_BMI = 22.0                 # body mass for a given height (design: no mass is tracked)
+HUNGER_EFFECT_KCAL = 2000.0          # unmet energy need (about a day's intake) before weakness is felt
+HUNGER_FULL_EFFECT_KCAL = 8000.0     # additional unmet need at which the effect is at its maximum
+DEHYDRATION_EFFECT_FRAC = 0.02       # water deficit as a fraction of body mass where performance drops
+DEHYDRATION_FULL_FRAC = 0.05         # deficit at which the effect is at its maximum
+
 
 @dataclass
 class Mobility:
@@ -82,6 +90,23 @@ class Body:
 
     def illness_severity(self) -> float:
         return max([c.get("severity", 0.0) for c in self.conditions if c["kind"] == "respiratory_infection"] + [0.0])
+
+    def body_mass_kg(self) -> float:
+        """Body mass from height at REFERENCE_BMI (design; BODY-HYDR-01)."""
+        return REFERENCE_BMI * self.height_m ** 2
+
+    def hunger_effect(self) -> float:
+        """0..1: weakness from unmet energy need beyond about a day (BODY-FAST-01, design slope)."""
+        return max(0.0, min(1.0, (self.energy_kcal - HUNGER_EFFECT_KCAL) / HUNGER_FULL_EFFECT_KCAL))
+
+    def dehydration_frac(self) -> float:
+        """Water deficit as a fraction of body mass, taking 1 L of water as 1 kg (BODY-HYDR-01)."""
+        return max(0.0, self.water_l) / self.body_mass_kg()
+
+    def dehydration_effect(self) -> float:
+        """0..1: effect of a water deficit above 2 % of body mass (BODY-HYDR-01, design slope)."""
+        f = self.dehydration_frac()
+        return max(0.0, min(1.0, (f - DEHYDRATION_EFFECT_FRAC) / (DEHYDRATION_FULL_FRAC - DEHYDRATION_EFFECT_FRAC)))
 
     def fatigue_multiplier(self) -> float:
         """Exertion cost multiplier from current state (illness, pain, sleep pressure)."""

@@ -359,7 +359,40 @@ class World:
         noise = self._draw(f"body{pid}", lambda s: s.gauss(0, b.interoception_noise))
         p["felt"]["unwell"] = round(max(0.0, min(1.0, sev + noise * max(sev, 0.05))), 4)
         p["felt"]["pain"] = round(b.pain, 3)
-        p["felt"]["fatigue"] = round(min(1.0, b.exertion_kj / b.endurance_kj + 0.5 * max(0, b.sleep_s - 0.5)), 4)
+        # Hunger and dehydration (BODY-FAST-01, BODY-HYDR-01): less endurance, more felt fatigue; a water
+        # deficit above 2 % of body mass also adds headache-like malaise. These change only the felt record and
+        # the endurance used for it, not energy use.
+        hunger_fx, dehyd_fx = b.hunger_effect(), b.dehydration_effect()
+        endurance = b.endurance_kj * (1.0 - 0.4 * hunger_fx) * (1.0 - 0.3 * dehyd_fx)
+        p["felt"]["fatigue"] = round(min(1.0, b.exertion_kj / endurance + 0.5 * max(0, b.sleep_s - 0.5)
+                                         + 0.3 * hunger_fx + 0.3 * dehyd_fx), 4)
+        p["felt"]["hunger"] = round(max(0.0, min(1.0, b.energy_kcal / 1500.0 + noise * 0.1)), 4)
+        p["felt"]["thirst"] = round(max(0.0, min(1.0, b.water_l / 1.5 + noise * 0.1)), 4)
+        p["felt"]["weak_from_hunger"] = round(hunger_fx, 4)
+        p["felt"]["dehydrated"] = round(dehyd_fx, 4)
+        # Noticed on waking if it began during sleep; the belief records that the person knows.
+        knows_hungry = (p["mind"].belief("self:going_hungry") or {}).get("value")
+        knows_dry = (p["mind"].belief("self:very_thirsty") or {}).get("value")
+        if hunger_fx > 0.0 and not knows_hungry and not b.asleep:
+            eid = self.add_event("felt_weak_from_hunger", [pid], {
+                "unmet_kcal": round(b.energy_kcal), "effect": round(hunger_fx, 4),
+                "description": "weak, light-headed and short-tempered from going without enough food"})
+            p["mind"].remember(self.t, "body", {"felt": "weak and short-tempered from hunger"}, "felt", 0.9,
+                               salience=0.6, event_id=eid)
+            p["mind"].believe(self.t, "self:going_hungry", True, 0.9, "felt", [eid])
+        elif hunger_fx == 0.0 and knows_hungry:
+            eid = self.add_event("hunger_relieved", [pid], {"unmet_kcal": round(b.energy_kcal)})
+            p["mind"].believe(self.t, "self:going_hungry", False, 0.9, "felt", [eid])
+        if dehyd_fx > 0.0 and not knows_dry and not b.asleep:
+            eid = self.add_event("felt_dehydrated", [pid], {
+                "deficit_l": round(b.water_l, 2), "deficit_frac_body_mass": round(b.dehydration_frac(), 4),
+                "description": "very thirsty, headache, tired"})
+            p["mind"].remember(self.t, "body", {"felt": "very thirsty, headache"}, "felt", 0.9,
+                               salience=0.5, event_id=eid)
+            p["mind"].believe(self.t, "self:very_thirsty", True, 0.9, "felt", [eid])
+        elif dehyd_fx == 0.0 and knows_dry:
+            eid = self.add_event("thirst_relieved", [pid], {"deficit_l": round(b.water_l, 2)})
+            p["mind"].believe(self.t, "self:very_thirsty", False, 0.9, "felt", [eid])
         if p["felt"]["unwell"] >= 0.2 > felt_prev and not b.asleep:
             eid = self.add_event("felt_unwell", [pid], {"felt": p["felt"]["unwell"],
                                                        "description": "feels hot, achy and tired"})
@@ -790,14 +823,17 @@ class World:
     def _interpret_missed_greeting(self, p, q, e):
         r = p["mind"].r(q["id"])
         p_saw = e["p_saw_est"]
-        p_ign = max(0.05, min(0.9, 0.25 + 0.6 * r["resentment"] - 0.2 * r["affection"] + 0.15 * p["traits"]["neuroticism"]))
+        # Hunger makes people short-tempered (BODY-FAST-01; direction from the Minnesota experiment, weight design).
+        irritable = p["felt"].get("weak_from_hunger", 0.0)
+        p_ign = max(0.05, min(0.9, 0.25 + 0.6 * r["resentment"] - 0.2 * r["affection"] + 0.15 * p["traits"]["neuroticism"]
+                              + 0.3 * irritable))
         p_snub = p_saw * p_ign / (p_saw * p_ign + (1 - p_saw) + 1e-9)
         # Observer-only cross reference: what q actually perceived of p in that window.
         q_events = [ev["id"] for ev in self.log.for_actor(q["id"], limit=40, kinds=("percept", "uncertain_figure_choice"))
                     if ev["t"] >= e["since"] - 10 and ev["data"].get("engine_truth", {}).get("target", ev["data"].get("engine_truth", {}).get("figure_was")) == p["id"]]
         eid = self.add_event("missed_greeting_interpreted", [p["id"]], {
             "about": q["id"], "p_they_saw_me_est": p_saw, "assumed_their_refraction_d": e["assumed_refraction"],
-            "p_ignore_prior": round(p_ign, 4), "p_snub": round(p_snub, 4),
+            "p_ignore_prior": round(p_ign, 4), "p_snub": round(p_snub, 4), "irritable_from_hunger": round(irritable, 4),
             "interpretation": "probably ignored me" if p_snub > 0.5 else ("not sure" if p_snub > 0.25 else "probably did not see me"),
             "engine_truth": {"other_person_percepts": q_events, "visibility": "observer only",
                              "note": "the other person does not receive this record"}},
@@ -1286,6 +1322,15 @@ class World:
             take = min(self.market_food_kcal, 5000.0)
             self.market_food_kcal -= take
             hh["food_kcal"] += take
+            # Rules: BODY-FAST-01. A fruitless trip is remembered, so the person does not keep walking to an
+            # empty market; a successful one corrects the belief.
+            was_empty = (p["mind"].belief("market_empty") or {}).get("value")
+            if take <= 0.0:
+                eid = self.add_event("found_no_food", [p["id"]], {"place": "square"}, place=p["place"])
+                p["mind"].believe(self.t, "market_empty", True, 0.9, "observed", [eid])
+            elif was_empty:
+                eid = self.add_event("found_food", [p["id"]], {"kcal": round(take)}, place=p["place"])
+                p["mind"].believe(self.t, "market_empty", False, 0.9, "observed", [eid])
         elif k == "attend_gathering":
             pass
 
@@ -1455,7 +1500,14 @@ class World:
                 opts.append(("help_water", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"]}))
                 break
         if hh["food_kcal"] < 4000 and 8 <= hour < 18:
-            opts.append(("collect_food", (4000 - hh["food_kcal"]) / 4000 + 0.2 - unwell, {"store_kcal": round(hh["food_kcal"])}))
+            weak = p["felt"].get("weak_from_hunger", 0.0)
+            # Believing the market was empty a short while ago discourages another trip (design: 6 h).
+            seen_empty = p["mind"].belief("market_empty") or {}
+            empty_recent = bool(seen_empty.get("value")) and self.t - seen_empty["t"] < 6 * 60
+            opts.append(("collect_food", (4000 - hh["food_kcal"]) / 4000 + 0.2 - unwell + 1.5 * weak
+                         - (2.5 if empty_recent else 0.0),
+                         {"store_kcal": round(hh["food_kcal"]), "weak_from_hunger": weak,
+                          "market_seen_empty_recently": empty_recent}))
         workday = (self.t // 1440) % 7 != 0
         if workday and 8 <= hour < 16 and p["role"] not in ("child",):
             opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain, {"role": p["role"]}))

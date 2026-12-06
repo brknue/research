@@ -50,6 +50,97 @@ class TestBody(unittest.TestCase):
             if pid != 3:
                 self.assertIsNone(p["mind"].belief("health:3"))
 
+    def test_hunger_weakens_and_sends_people_to_look_for_food(self):
+        """Rules: BODY-FAST-01. With every household store, the market and the harvest emptied, everyone feels weak
+        from hunger within four days (event and belief), is more fatigued than the same people in the unchanged
+        world at the same moment, and their decisions to look for food record the weakness as a term. A trip
+        to the empty market is remembered, so trips stay few. In the unchanged world nobody feels it."""
+        worlds = {}
+        orig_daily = S.env_daily
+
+        def no_harvest(env, *a, **k):
+            r = orig_daily(env, *a, **k)
+            env["garden_kcal"] = 0.0
+            return r
+        for famine in (False, True):
+            w = World(1)
+            if famine:
+                for hh in w.households.values():
+                    hh["food_kcal"] = 0.0
+                w.market_food_kcal = 0.0
+                w.env["garden_kcal"] = 0.0
+                S.env_daily = no_harvest
+            try:
+                w.run_until(w.t + 4 * 1440 + 11 * 60)
+            finally:
+                S.env_daily = orig_daily
+            worlds[famine] = w
+        w, ctrl = worlds[True], worlds[False]
+        weak = {e["actors"][0] for e in w.log.events if e["kind"] == "felt_weak_from_hunger"}
+        self.assertEqual(weak, set(w.people))
+        self.assertFalse([e for e in ctrl.log.events if e["kind"] == "felt_weak_from_hunger"])
+        for p in w.people.values():
+            self.assertGreater(p["body"].hunger_effect(), 0.0)
+            self.assertTrue(p["mind"].belief("self:going_hungry")["value"])
+        mean = lambda ww: sum(p["felt"]["fatigue"] for p in ww.people.values()) / len(ww.people)
+        self.assertGreater(mean(w), mean(ctrl) + 0.1)
+        terms = [o for p in w.people.values() for d in p["decisions"] for o in d["options"]
+                 if o["action"] == "collect_food" and o["terms"].get("weak_from_hunger", 0) > 0]
+        self.assertTrue(terms)
+        # A fruitless trip is remembered: nobody keeps walking to the empty market (at most 3 trips a day each).
+        trips = collections.Counter(e["actors"][0] for e in w.log.events if e["kind"] == "found_no_food")
+        self.assertTrue(trips)
+        self.assertLessEqual(max(trips.values()), 3 * 4.5)
+        self.assertTrue(all(w.people[pid]["mind"].belief("market_empty")["value"] for pid in trips))
+        # Isolated: the same person, same moment, only the unmet energy need differs.
+        fat = []
+        for unmet in (1500.0, 6000.0):
+            ww = World(1)
+            ww.people[2]["body"].energy_kcal = unmet
+            ww.h_body({"p": 2})
+            fat.append(ww.people[2]["felt"]["fatigue"])
+        self.assertGreater(fat[1], fat[0] + 0.1)
+
+    def test_hunger_makes_a_missed_greeting_look_more_like_a_snub(self):
+        """Rules: BODY-FAST-01. The same unanswered greeting is read as a snub with higher probability by a
+        person weak from hunger (irritability, direction from the Minnesota experiment; weight is design)."""
+        out = []
+        for weak in (0.0, 1.0):
+            w = World(1)
+            p, q = w.people[2], w.people[3]
+            p["felt"]["weak_from_hunger"] = weak
+            e = {"observer": 2, "target": 3, "since": w.t, "place": p["place"], "p_saw_est": 0.5,
+                 "percept_event": None, "assumed_refraction": 0.0, "decision": None}
+            w._interpret_missed_greeting(p, q, e)
+            ev = [x for x in w.log.events if x["kind"] == "missed_greeting_interpreted"][-1]
+            out.append(ev["data"]["p_snub"])
+            self.assertEqual(ev["data"]["irritable_from_hunger"], weak)
+        self.assertGreater(out[1], out[0] + 0.05)
+
+    def test_dehydration_above_two_percent_adds_fatigue(self):
+        """Rules: BODY-HYDR-01. The effect is zero up to a water deficit of 2 % of body mass and rises to its
+        maximum at 5 %; past 2 % the person feels it (event) and is more fatigued than at 1 %."""
+        w = World(1)
+        p = w.people[2]
+        b = p["body"]
+        m = b.body_mass_kg()
+        b.water_l = 0.019 * m
+        self.assertEqual(b.dehydration_effect(), 0.0)
+        b.water_l = 0.05 * m
+        self.assertAlmostEqual(b.dehydration_effect(), 1.0)
+        fat = []
+        for frac in (0.01, 0.04):
+            w = World(1)
+            p = w.people[2]
+            b = p["body"]
+            b.water_l = frac * b.body_mass_kg()
+            w.households[p["household"]]["water_l"] = 0.0
+            w.h_body({"p": 2})
+            fat.append(p["felt"]["fatigue"])
+            dry = [e for e in w.log.events if e["kind"] == "felt_dehydrated" and e["actors"] == [2]]
+            self.assertEqual(bool(dry), frac > 0.02)
+        self.assertGreater(fat[1], fat[0] + 0.15)
+
     def test_knee_pain_weather_hypothesis_off_by_default(self):
         """Rules: ILL-KNEE-01. The contested weather link changes pain only when the
         hypothesis is switched on; load from steps raises pain either way."""

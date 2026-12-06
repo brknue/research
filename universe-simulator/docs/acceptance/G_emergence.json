@@ -17,7 +17,7 @@
  "runs": [
   {
    "seed": 11,
-   "wall_s": 12.1,
+   "wall_s": 11.5,
    "events": 26493,
    "counts": {
     "missed_greeting_interpreted": 14,
@@ -66,7 +66,7 @@
      "net": 0.291
     }
    ],
-   "state_hash": "0334a11e43dfe6f872a07a3beb055229089d6bc55965781fcaabf5a2cc91ea83",
+   "state_hash": "6984809bce811ab79fbeeb768addf4b9c8695b43d261bf38d7e238919a88d4cf",
    "surprising": [
     "preference_changed"
    ],
@@ -74,7 +74,7 @@
   },
   {
    "seed": 12,
-   "wall_s": 13.0,
+   "wall_s": 12.2,
    "events": 26166,
    "counts": {
     "missed_greeting_interpreted": 14,
@@ -123,13 +123,13 @@
      "net": 0.273
     }
    ],
-   "state_hash": "64fa37f9193991ca998856361a824db9b387b847d474f8439207e2e52c1b79af",
+   "state_hash": "f2b2bf6edcb1507428419374f49f92a2321a4703592f79218431c901d83c84b1",
    "surprising": [],
    "little_happened": false
   },
   {
    "seed": 13,
-   "wall_s": 12.5,
+   "wall_s": 12.6,
    "events": 25439,
    "counts": {
     "missed_greeting_interpreted": 18,
@@ -178,13 +178,13 @@
      "net": 0.358
     }
    ],
-   "state_hash": "0e2882eb7062b482aef4a5a831b6ca78b43c666da0bdbccc9e98a7715e9ba448",
+   "state_hash": "02a17133ad0faac68eca14438db323f022aefb4702c20793294e93d9d899979b",
    "surprising": [],
    "little_happened": false
   },
   {
    "seed": 14,
-   "wall_s": 12.0,
+   "wall_s": 12.1,
    "events": 24895,
    "counts": {
     "missed_greeting_interpreted": 15,
@@ -233,13 +233,13 @@
      "net": 0.393
     }
    ],
-   "state_hash": "116d25c18e49fb1d64e9ada55bfe72ad03489f0c75ad96a1806a6f806d63bcb1",
+   "state_hash": "3bb174f78127cc944b5e5fac0c3689c9be4e28ee7bc6d6839c1c813ab565e458",
    "surprising": [],
    "little_happened": false
   },
   {
    "seed": 15,
-   "wall_s": 12.0,
+   "wall_s": 12.4,
    "events": 25818,
    "counts": {
     "missed_greeting_interpreted": 41,
@@ -288,7 +288,7 @@
      "net": 0.58
     }
    ],
-   "state_hash": "cd809f5cdf692a77ff35f5edd25a83d6c8fd1cecad0b8cd1a42ef232b6b3251b",
+   "state_hash": "25c3af1cf0b2f7bb5673980dab06ead19ec6d16e7849261349998092eab8e030",
    "surprising": [
     "missed_greeting_interpreted",
     "grievance_answered",
@@ -431,6 +431,6 @@
    "detail": null
   }
  ],
- "wall_s": 63.0,
+ "wall_s": 62.3,
  "mode": "full"
 }

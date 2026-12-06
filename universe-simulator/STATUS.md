@@ -23,7 +23,7 @@ All eight acceptance demonstrations pass: **60/60 checks** in `docs/acceptance/R
 
 Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
-* **Headless, seed 1, 7 days:** 5.5–5.9 s, 13,894 events, peak RSS 94 MB. The state hash was identical in all three runs (`90508f55…`).
+* **Headless, seed 1, 7 days:** 5.5–5.9 s, 13,894 events, peak RSS 94 MB. The state hash was identical in all three runs (`90508f55…`; `748559f8…` since the hunger and thirst rules).
 * **One simulated year, seed 1:** 297 s, with process memory flat at about 206 MB after day 150 (`docs/runs/memory_one_year_seed1.txt`). Earlier, with the whole history in memory, weeks 2–4 took 15–16 s each.
 * **History:** about 10.5 MB per steady-state week as JSON lines, or 0.74 MB gzipped.
 * **Origins mode** (after the mass-luminosity correction): 300 Myr in 2.1 s and 1,000 Myr in 11.6 s. The mass budget error stayed at or below 4.3e-15.
@@ -45,6 +45,29 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * repeated help offers;
   * promise trust stored as a count pair;
   * decision records lost to the per-person cap (now kept in the event log).
+
+## Hunger and thirst now change what people feel and do (2026-12-06)
+
+* **Hunger (BODY-FAST-01).** About a day of unmet energy need (2,000 kcal) brings:
+  * weakness: lower endurance and more felt fatigue;
+  * a short temper: a missed greeting is more likely to be read as a snub;
+  * a stronger pull to go and look for food.
+  * The person notices it when awake (event `felt_weak_from_hunger`, belief `self:going_hungry`).
+  * Only the direction of these effects has a source, the Minnesota semistarvation experiment as reviewed by Kalm & Semba 2005. Every magnitude is a design value, and the experiment covered weeks of restriction, not days.
+* **Dehydration (BODY-HYDR-01).** A water deficit above 2 % of body mass (Sawka et al. 2007) adds fatigue and malaise (event `felt_dehydrated`). Below that, only thirst is felt.
+* **Found by testing:** in a famine people walked to the empty market about 19 times a day each, and that walking dehydrated them. A fruitless trip is now remembered (`found_no_food`, belief `market_empty`), which brought it down to about 2 trips a day, and the dehydration disappeared.
+* **Checks:**
+  * In a 4-day famine against an unchanged world, everyone feels weak in the famine and nobody does in the control.
+  * Separate tests cover the fatigue increase, the snub reading and the 2 % threshold.
+  * Each test was mutation-checked; six mutations were caught after one test was strengthened.
+  * **Ordinary runs.**
+    * Hunger never reaches its threshold. The largest unmet need in any daily sample of the eight registered 90-day runs is 933 kcal, against a threshold of 2,000.
+    * Dehydration does occur, briefly. In seed 21, two ill people (felt unwell about 0.4) passed 2 % (1.25 L) and drank within about an hour.
+    * Such episodes changed four of the eight 90-day runs slightly (seed 21: 154,824 events instead of 152,976). M1–M8 give the same verdicts as before (`docs/runs/LONG_REPORT.md`).
+    * The seed-1 week still has 13,894 events. Its hash is now `748559f8…` because of the new felt fields.
+  * Acceptance A–H passes 60/60.
+* **Sources: gaps.** Neither source's full text could be fetched from this environment. The DOIs and metadata match Crossref; the claims are from prior knowledge and are marked as gaps.
+* **Not modelled:** energy use falling during starvation, weight loss, illness, death, heat illness. Nobody yet asks a neighbour for food.
 
 ## Memory and save size bounded for long runs (2026-12-06)
 
@@ -83,7 +106,7 @@ The 14-day acceptance runs were too short to show it. Eight seeds (21–28) were
   * Infections occurred in 6 of 8 runs (5.1 expected). Help was given in 6 runs and habits changed in 7.
   * Lens-making, route surprises and near-work difficulty never occurred.
 * **Found while doing this: memory grew by about 12 MB per simulated day,** because the full event history was kept in memory (743 MB at 60 days). Fixed the same day; see the next section.
-* **Still missing: starvation has no effect on bodies or behaviour.** It is recorded in the register.
+* **Starvation had no effect on bodies or behaviour.** Added the same day; see "Hunger and thirst now change what people feel and do".
 * **Effect on everything else:** the food change alters every default run. The seed-1 7-day hash is now `12a5c9f0…` (5.6 s, 13,894 events), and acceptance A–H still passes 60/60 (2026-12-06).
 
 ## Origins connected to the inhabited world (2026-12-06)
@@ -137,11 +160,11 @@ Together these decide dusk recognition. Candidate open papers on PMC were found 
 
 After that:
 
-1. Physiological consequences of hunger and thirst, so a food shortage changes what people feel and do.
-2. Culture and technology: lens-making as a learned and taught skill.
-3. Obtain participatory review of the disability scenarios.
-4. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
-5. Forget stale beliefs (the only remaining slow growth in a mind).
+1. Culture and technology: lens-making as a learned and taught skill.
+2. Obtain participatory review of the disability scenarios.
+3. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
+4. Forget stale beliefs (the only remaining slow growth in a mind).
+5. Sharing in a shortage: asking neighbours for food, and the longer-term consequences of starvation (weight loss, illness, lower energy use). Read the two hunger and dehydration sources in full.
 
 ## Resume notes
 

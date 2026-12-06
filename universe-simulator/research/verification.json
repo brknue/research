@@ -1,7 +1,27 @@
 {
- "checked_at": "2026-12-05",
+ "checked_at": "2026-12-06",
  "method": "Crossref /works/{doi}; title word overlap >= 0.6 and year +/- 1",
  "sources": {
+  "SRC-SAWKA-2007": {
+   "doi": "10.1249/mss.0b013e31802ca597",
+   "crossref_title": "Exercise and Fluid Replacement",
+   "crossref_year": 2007,
+   "crossref_container": "Medicine &amp; Science in Sports &amp; Exercise",
+   "first_author": null,
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KALM-SEMBA-2005": {
+   "doi": "10.1093/jn/135.6.1347",
+   "crossref_title": "They Starved So That Others Be Better Fed: Remembering Ancel Keys and the Minnesota Experiment",
+   "crossref_year": 2005,
+   "crossref_container": "The Journal of Nutrition",
+   "first_author": "Kalm",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
   "SRC-KROUPA-2001": {
    "doi": "10.1046/j.1365-8711.2001.04022.x",
    "crossref_title": "On the variation of the initial mass function",

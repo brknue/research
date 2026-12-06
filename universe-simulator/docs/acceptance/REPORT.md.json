@@ -20,7 +20,7 @@
   "label": "ORDINARY runs; the infection itself is a CONTROLLED intervention in branch 'ill'",
   "passed": 6,
   "checks": 6,
-  "wall_s": 15.5,
+  "wall_s": 16.2,
   "failed": []
  },
  "D": {
@@ -52,7 +52,7 @@
   "label": "ORDINARY (seeds fixed in G_preregistered_seeds.json before any of these runs were viewed)",
   "passed": 2,
   "checks": 2,
-  "wall_s": 63.0,
+  "wall_s": 62.3,
   "failed": []
  },
  "H": {

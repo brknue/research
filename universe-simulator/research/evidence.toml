@@ -22,6 +22,22 @@ register_version = "2026-12-04"
 
 # ------------------------------------------------------------------ sources
 [[source]]
+id = "SRC-SAWKA-2007"
+citation = "American College of Sports Medicine; Sawka, M. N., Burke, L. M., Eichner, E. R., Maughan, R. J., Montain, S. J., Stachenfeld, N. S. (2007). Exercise and Fluid Replacement. Medicine & Science in Sports & Exercise 39(2), 377-390."
+doi = "10.1249/mss.0b013e31802ca597"
+kind = "position stand (review)"
+supports = "Water deficits beyond about 2 % of body mass degrade aerobic performance and can impair cognitive function, more so in heat."
+support_check = "Crossref metadata matches (title, journal, year, pages; Crossref lists no authors, the author list is from prior knowledge). Full text could not be fetched on 2026-12-06 (publisher unreachable from this environment); the 2 % statement is from prior knowledge of the abstract and is recorded as a gap until read."
+
+[[source]]
+id = "SRC-KALM-SEMBA-2005"
+citation = "Kalm, L. M., Semba, R. D. (2005). They Starved So That Others Be Better Fed: Remembering Ancel Keys and the Minnesota Experiment. The Journal of Nutrition 135(6), 1347-1352."
+doi = "10.1093/jn/135.6.1347"
+kind = "historical review of a controlled semistarvation study"
+supports = "In the Minnesota semistarvation experiment, prolonged energy restriction brought weakness, reduced stamina, irritability and preoccupation with food."
+support_check = "Crossref metadata matches. Full text could not be fetched on 2026-12-06 (publisher unreachable from this environment); the listed effects are from prior knowledge and are recorded as a gap until read. The experiment covered weeks of restriction in young male volunteers, not days."
+
+[[source]]
 id = "SRC-KROUPA-2001"
 citation = "Kroupa, P. (2001). On the variation of the initial mass function. Monthly Notices of the Royal Astronomical Society."
 doi = "10.1046/j.1365-8711.2001.04022.x"
@@ -1545,3 +1561,39 @@ validation = "unit tests: luminosity equals the stellar model, year equals Keple
 code = ["worldsim/astro/bridge.py", "worldsim/world/world.py", "worldsim/world/settlement.py"]
 tests = ["tests/test_bridge.py::TestBridge::test_candidates_are_rocky_liquid_water_planets_of_living_stars", "tests/test_bridge.py::TestBridge::test_star_system_carries_the_origins_star_and_orbit", "tests/test_bridge.py::TestBridge::test_refuses_a_planet_without_liquid_water", "tests/test_bridge.py::TestBridge::test_engine_resumes_a_bridged_run_and_refuses_a_different_star", "tests/test_bridge.py::TestBridge::test_world_uses_the_bridged_system_and_its_own_year", "tests/test_bridge.py::TestBridge::test_insolation_scales_with_luminosity_and_distance", "tests/test_source_values.py::TestSourceValues::test_bridge_gravity_matches_iau_nominal"]
 value_check = "GM checked against Prša 2016 (research/value_checks.json)"
+
+[[entry]]
+id = "BODY-FAST-01"
+domain = "body"
+claim_type = "design"
+status = "implemented"
+claim = "Unmet energy need beyond about a day's intake makes a person feel weak (lower endurance, more felt fatigue) and short-tempered, and pushes them to look for food. Only the direction of each effect has support; the thresholds and slopes are design values."
+mechanism = "hunger_effect = clip((unmet kcal - 2000) / 8000, 0, 1). Endurance x (1 - 0.4 effect); felt fatigue + 0.3 effect; prior probability of reading a missed greeting as a snub + 0.3 effect; utility of looking for food + 1.5 effect. A felt_weak_from_hunger event and a self:going_hungry belief when first noticed awake. A trip that finds the market empty is remembered (found_no_food, belief market_empty) and lowers the utility of another trip by 2.5 for 6 h (design); found while testing, people otherwise made about 19 fruitless trips a day."
+scale = "person, hours to days"
+parameters = ["onset 2000 kcal unmet (design)", "full effect at 10000 kcal unmet (design)", "endurance loss 40 % at full effect (design)", "irritability weight 0.3 (design)", "empty-market memory 6 h, utility -2.5 (design)"]
+sources = ["SRC-KALM-SEMBA-2005"]
+evidence_quality = "low for these magnitudes: the source describes weeks of semistarvation, not days of fasting"
+population_context = "Minnesota volunteers were young healthy men; children, older people, pregnancy and illness are not distinguished"
+uncertainty = "Energy use does not fall with starvation (the Minnesota experiment found it did); weight loss, illness, death and long-term effects are not modelled (deferred). Felt hunger comes from the body record with interoceptive noise."
+validation = "integration test against an unchanged world (all affected in a 4-day famine, none in the control), isolated fatigue comparison, missed-greeting comparison; each mutation-checked; the registered 90-day runs never reach the threshold (largest daily-sample unmet need 933 kcal)"
+code = ["worldsim/world/body.py", "worldsim/world/world.py"]
+tests = ["tests/test_body_mind_settlement.py::TestBody::test_hunger_weakens_and_sends_people_to_look_for_food", "tests/test_body_mind_settlement.py::TestBody::test_hunger_makes_a_missed_greeting_look_more_like_a_snub"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "BODY-HYDR-01"
+domain = "body"
+claim_type = "simplified"
+status = "implemented"
+claim = "A water deficit above 2 % of body mass lowers endurance and adds fatigue and a felt headache-like malaise; below 2 % only thirst is felt."
+mechanism = "Body mass = 22 x height^2 (design); 1 L water = 1 kg. dehydration_effect = clip((deficit/mass - 0.02) / 0.03, 0, 1). Endurance x (1 - 0.3 effect); felt fatigue + 0.3 effect. felt_dehydrated event and self:very_thirsty belief when first noticed awake."
+scale = "person, hours"
+parameters = ["threshold 2 % of body mass (source)", "full effect at 5 % (design)", "reference BMI 22 kg/m2 (design)"]
+sources = ["SRC-SAWKA-2007"]
+evidence_quality = "moderate for the threshold in exercising adults; the slope above it is design"
+population_context = "mostly young adults exercising; older adults and children differ in thirst and water turnover"
+uncertainty = "The threshold is from prior knowledge of the source (full text not read this session). Heat illness, kidney effects and death are not modelled."
+validation = "unit tests at 1.9 %, 4 % and 5 % (threshold mutation to 1 % caught); in ordinary 90-day runs it is reached briefly by ill people (seed 21: twice, about 1.25 L, relieved within about an hour)"
+code = ["worldsim/world/body.py", "worldsim/world/world.py"]
+tests = ["tests/test_body_mind_settlement.py::TestBody::test_dehydration_above_two_percent_adds_fatigue"]
+value_check = "not yet (full text not read)"

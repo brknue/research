@@ -1,6 +1,6 @@
 # Research index
 
-Generated from `research/evidence.toml` (register 2026-12-04) by `tools/research_index.py`. DOIs checked against Crossref on 2026-12-05 (`research/verification.json`).
+Generated from `research/evidence.toml` (register 2026-12-04) by `tools/research_index.py`. DOIs checked against Crossref on 2026-12-06 (`research/verification.json`).
 
 Read this first: **claim_type** separates an established observation, a simplified use of one, an uncertain hypothesis (selectable, off by default where it matters) and a design choice. **value_check** says whether the numbers in the code have been compared with the source text. Most have not yet; that is the main research gap.
 
@@ -11,7 +11,7 @@ Read this first: **claim_type** separates an established observation, a simplifi
 | Cosmology, gravity, stellar and planetary formation, stellar evolution, orbits, radiation, thermodynamics, geochemistry, climate | 19 | cosmology (no expanding-universe model), geochemistry, atmospheric composition, gas cooling physics |
 | Water, atmosphere, soils, nutrient cycles, ecosystems, seasons, succession, environmental change | 4 | nutrient cycles, ecosystems, succession, atmosphere chemistry: not researched yet |
 | Origins of life, inheritance, mutation, selection, drift, migration, reproduction, development, extinction, human evolution | 1 | everything except the abiogenesis-rate hypothesis: not researched yet |
-| Anatomy, physiology, senses, pain, fatigue, sleep, nutrition, immunity, ageing, illness, injury, disability, assistive technology, accessibility | 16 | nutrition physiology, immunity beyond one infection course, injury, rehabilitation, touch, smell |
+| Anatomy, physiology, senses, pain, fatigue, sleep, nutrition, immunity, ageing, illness, injury, disability, assistive technology, accessibility | 18 | nutrition physiology, immunity beyond one infection course, injury, rehabilitation, touch, smell |
 | Neuroscience and cognition: perception, attention, memory, motor learning, language, uncertainty, planning, limits of explanation | 2 | attention capture, motor learning, language, planning: design placeholders without sources |
 | Development, caregiving, play, attachment, friendship, attraction, love, emotions, cooperation, communication, individual variation | 1 | no sourced entry yet; relationship dimensions are design choices |
 | Cultural transmission, writing, tools, craft, technology, economics, institutions, power, inequality, conflict, peace | 0 | not researched yet (lens making exists as a seeded craft only) |
@@ -38,6 +38,8 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `BODY-SEP-01` | design | implemented | Four records stay separate: the body's state, what the person feels (noisy interoception), what others observe through their senses, and any diagnosis (none exists in this society). | - | not applicable | `test_body_record_separate_from_felt_and_observed` |
 | `BODY-SLEEP-01` | simplified | implemented | Sleep pressure (process S) rises exponentially while awake and decays while asleep; process C is a 24 h sinusoid. | SRC-DAAN-1984, SRC-BORBELY-2016 | not yet | `test_sleep_pressure_rises_awake_and_falls_asleep` |
+| `BODY-FAST-01` | design | implemented | Unmet energy need beyond about a day's intake makes a person feel weak (lower endurance, more felt fatigue) and short-tempered, and pushes them to look for food. Only the direction of each effect has support; the thresholds and slopes are design values. | SRC-KALM-SEMBA-2005 | not applicable (design values) | `test_hunger_weakens_and_sends_people_to_look_for_food`<br>`test_hunger_makes_a_missed_greeting_look_more_like_a_snub` |
+| `BODY-HYDR-01` | simplified | implemented | A water deficit above 2 % of body mass lowers endurance and adds fatigue and a felt headache-like malaise; below 2 % only thirst is felt. | SRC-SAWKA-2007 | not yet (full text not read) | `test_dehydration_above_two_percent_adds_fatigue` |
 
 ### chronic condition
 
@@ -207,6 +209,8 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Citation | DOI | Crossref | What it is cited for | Support check |
 |---|---|---|---|---|---|
+| `SRC-SAWKA-2007` | American College of Sports Medicine; Sawka, M. N., Burke, L. M., Eichner, E. R., Maughan, R. J., Montain, S. J., Stachenfeld, N. S. (2007). Exercise and Fluid Replacement. Medicine & Science in Sports & Exercise 39(2), 377-390. | [10.1249/mss.0b013e31802ca597](https://doi.org/10.1249/mss.0b013e31802ca597) | ok | Water deficits beyond about 2 % of body mass degrade aerobic performance and can impair cognitive function, more so in heat. | Crossref metadata matches (title, journal, year, pages; Crossref lists no authors, the author list is from prior knowledge). Full text could not be fetched on 2026-12-06 (publisher unreachable from this environment); the 2 % statement is from prior knowledge of the abstract and is recorded as a gap until read. |
+| `SRC-KALM-SEMBA-2005` | Kalm, L. M., Semba, R. D. (2005). They Starved So That Others Be Better Fed: Remembering Ancel Keys and the Minnesota Experiment. The Journal of Nutrition 135(6), 1347-1352. | [10.1093/jn/135.6.1347](https://doi.org/10.1093/jn/135.6.1347) | ok | In the Minnesota semistarvation experiment, prolonged energy restriction brought weakness, reduced stamina, irritability and preoccupation with food. | Crossref metadata matches. Full text could not be fetched on 2026-12-06 (publisher unreachable from this environment); the listed effects are from prior knowledge and are recorded as a gap until read. The experiment covered weeks of restriction in young male volunteers, not days. |
 | `SRC-KROUPA-2001` | Kroupa, P. (2001). On the variation of the initial mass function. Monthly Notices of the Royal Astronomical Society. | [10.1046/j.1365-8711.2001.04022.x](https://doi.org/10.1046/j.1365-8711.2001.04022.x) | ok | Broken power-law stellar initial mass function (slopes about 1.3 below 0.5 Msun and 2.3 above). | read 2026-12-04 (arXiv astro-ph/0009005): eq. 2 exponents match |
 | `SRC-GOUGH-1981` | Gough, D. O. (1981). Solar interior structure and luminosity variations. Solar Physics. | [10.1007/bf00151270](https://doi.org/10.1007/bf00151270) | ok | Approximate main-sequence brightening of the Sun, L(t) = [1 + 2/5 (1 - t/t_sun)]^-1 L_sun. | formula from prior knowledge; full text not re-read in this session |
 | `SRC-KALIRAI-2008` | Kalirai, J. S. et al. (2008). The Initial-Final Mass Relation: Direct Constraints at the Low-Mass End. The Astrophysical Journal. | [10.1086/527028](https://doi.org/10.1086/527028) | ok | Linear initial-final mass relation for white dwarfs, M_f = 0.109 M_i + 0.394 Msun. | read 2026-12-04 (arXiv 0706.3894): section 8 linear fit matches |
