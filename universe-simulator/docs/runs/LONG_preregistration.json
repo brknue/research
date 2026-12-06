@@ -1,0 +1,44 @@
+{
+  "registered": "2026-12-06, committed and pushed before any run with these seeds was made or inspected",
+  "purpose": "Check whether ordinary life in Riverbend stays plausible over months, not 14 days: no runaway relationships, no silent starvation or thirst, no collapse of resources or activity, and report what happened without selecting runs.",
+  "seeds": [21, 22, 23, 24, 25, 26, 27, 28],
+  "days": 90,
+  "excluded_seeds": "1 and 2 (development), 11-15 (acceptance G). Seed 1 was run for 60 days only to measure time and memory (2.2 s and 12 MB per simulated day); its outcomes were not inspected.",
+  "scenario": "riverbend-v1, default config: ordinary control, weather-pain hypothesis off, imported infections 1/90 per day, start day 120, Sun-like default star",
+  "sampling": "state sampled at the end of every simulated day; event counts per 7-day week",
+  "measures": {
+    "M1_relationship_saturation": {
+      "what": "directed pairs with resentment > 0.95 or affection > 0.99 on day 90",
+      "decision": "any such pair in any run is reported as a defect candidate and investigated"
+    },
+    "M2_resentment_trend": {
+      "what": "per run, the maximum resentment over all pairs at the end of each week; least-squares slope over weeks 9-12",
+      "decision": "a slope above +0.02 per week in more than half the runs is reported as a defect candidate (no settling)"
+    },
+    "M3_subsistence": {
+      "what": "per person, days on which the end-of-day energy deficit exceeds 2500 kcal or the water deficit exceeds 3 L",
+      "decision": "any person with 3 or more consecutive such days is reported as a defect candidate unless the event log shows an in-world cause (illness, empty stores)"
+    },
+    "M4_resources": {
+      "what": "end-of-day well level, garden and market food",
+      "decision": "well at 0 L for 3 or more consecutive days, or market and garden food both at 0, is reported"
+    },
+    "M5_activity_stationarity": {
+      "what": "events in week 12 divided by events in week 4",
+      "decision": "a ratio outside 0.5-2.0 in any run is reported (drift or collapse)"
+    },
+    "M6_emergent_counts": {
+      "what": "counts of the same notable event kinds as acceptance G, per run, with the number of runs in which each occurs",
+      "decision": "descriptive only; a kind occurring in one run only is labelled an anecdote"
+    },
+    "M7_imported_infections": {
+      "what": "number of runs with at least one infection",
+      "decision": "compared with the Poisson expectation for rate 1/90 per day over 90 days (P(at least one) = 1 - e^-1 = 0.63, so about 5 of 8 runs); reported, not judged"
+    },
+    "M8_determinism": {
+      "what": "seed 21 rerun in a separate process for 30 days",
+      "decision": "state hash must equal the hash of the first run at day 30"
+    }
+  },
+  "note": "Outcomes are reported whatever they are. If a measure reveals a defect, the fix is made afterwards and the pre-registered runs are repeated and reported both before and after; the original numbers are not overwritten."
+}
