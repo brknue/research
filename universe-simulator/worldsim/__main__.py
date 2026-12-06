@@ -27,18 +27,28 @@ def cmd_setup(a):
 
 def cmd_run(a):
     from .server import serve
-    serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox)
+    origins = {"myr": a.from_origins, "seed": a.origins_seed if a.origins_seed is not None else a.seed} \
+        if a.from_origins is not None else None
+    serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins)
 
 
 def cmd_headless(a):
     """Rendering disabled: advance the world directly, no observatory."""
     from .world.world import World
     from . import persist
-    w = World(a.seed)
+    config, origin = None, None
+    if a.from_origins is not None:
+        from .astro import bridge
+        config = bridge.world_config(a.origins_seed if a.origins_seed is not None else a.seed, a.from_origins, a.seed)
+        o, st = config["origins"], config["star_system"]
+        origin = {"origins_seed": o["origins_seed"], "origins_myr": o["origins_t_myr"], "planet": o["planet"],
+                  "star_mass_msun": round(st["star_mass_msun"], 3), "a_au": round(st["a_au"], 3)}
+    w = World(a.seed, config)
     t0 = time.perf_counter()
     w.run_until(w.t + int(a.days * 1440))
     dt = time.perf_counter() - t0
-    print(json.dumps({"seed": a.seed, "simulated_days": a.days, "wall_s": round(dt, 2),
+    print(json.dumps({"seed": a.seed, "simulated_days": a.days, "origins": origin,
+                      "year_days": round(w.star.year_days(), 2), "wall_s": round(dt, 2),
                       "speed_x": round(a.days * 86400 / dt), "events": len(w.log.events),
                       "state_hash": persist.state_hash(w)}, indent=1))
 
@@ -72,11 +82,17 @@ def main():
     sub.add_parser("setup")
     r = sub.add_parser("run")
     r.add_argument("--seed", type=int, default=1)
+    r.add_argument("--from-origins", type=float, default=None, metavar="MYR",
+                   help="take the star and planet from an origins run of this many Myr (planet chosen by --seed)")
+    r.add_argument("--origins-seed", type=int, default=None, help="origins region seed (default: --seed)")
     r.add_argument("--run", default="default")
     r.add_argument("--port", type=int, default=8765)
     r.add_argument("--no-sandbox", action="store_true")
     h = sub.add_parser("headless")
     h.add_argument("--seed", type=int, default=1)
+    h.add_argument("--from-origins", type=float, default=None, metavar="MYR",
+                   help="take the star and planet from an origins run of this many Myr (planet chosen by --seed)")
+    h.add_argument("--origins-seed", type=int, default=None, help="origins region seed (default: --seed)")
     h.add_argument("--days", type=float, default=7)
     sub.add_parser("reference")
     o = sub.add_parser("origins")

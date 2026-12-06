@@ -26,6 +26,12 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `ROUTE-COST-01` | simplified | implemented | Route feasibility and cost depend on the person's capabilities and aids (speed, steps, maximum slope, mud) and on the path as they believe it to be; 8.33 percent is the unaided wheelchair ramp limit. | SRC-ADA-2010, SRC-SHUMWAY-COOK-2002, SRC-MEYERS-2002, SRC-ROSENBERG-2012, SRC-HAMMEL-2008 | 8.33 percent checked against ADA 2010 405.2 (1:12) on 2026-12-04. The standard is for ramps; using it as one person's capability limit is a design proxy | `test_level_entrance_makes_hall_reachable_for_wheelchair`<br>`test_mud_slows_dirt_paths_only`<br>`test_wheelchair_slope_matches_ada` |
 
+### astrophysics
+
+| ID | Type | Status | Claim | Sources | Value check | Tests |
+|---|---|---|---|---|---|---|
+| `ORIG-BRIDGE-01` | design | implemented | The inhabited settlement can take its star (mass, age) and planet orbit (semi-major axis, eccentricity) from an origins run; luminosity, year length, daily insolation and the rain season then follow that system instead of the Sun and Earth. | SRC-PRSA-2016 | GM checked against Prša 2016 (research/value_checks.json) | `test_candidates_are_rocky_liquid_water_planets_of_living_stars`<br>`test_star_system_carries_the_origins_star_and_orbit`<br>`test_refuses_a_planet_without_liquid_water`<br>`test_engine_resumes_a_bridged_run_and_refuses_a_different_star`<br>`test_world_uses_the_bridged_system_and_its_own_year`<br>`test_insolation_scales_with_luminosity_and_distance`<br>`test_bridge_gravity_matches_iau_nominal` |
+
 ### body
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
@@ -74,7 +80,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `ENV-WEATHER-01` | simplified | implemented | Daily rain occurrence follows a seasonal two-state Markov chain; amounts are exponential. | SRC-RICHARDSON-1981 | not applicable | `test_weather_season_water_and_crops` |
+| `ENV-WEATHER-01` | simplified | implemented | Daily rain occurrence follows a seasonal two-state Markov chain; amounts are exponential. | SRC-RICHARDSON-1981 | not applicable | `test_weather_season_water_and_crops`<br>`test_world_uses_the_bridged_system_and_its_own_year` |
 | `ENV-TEMP-01` | design | implemented | Daily mean temperature relaxes (30 days) toward a linear function of the day's top-of-atmosphere insolation, producing a lagged seasonal cycle. | - | not applicable | `test_weather_season_water_and_crops` |
 | `ENV-WATER-01` | design | implemented | The well is a storage bucket: rain recharge minus withdrawals and drainage, bounded by capacity; people learn its level only by looking or being told. | - | not applicable | `test_weather_season_water_and_crops` |
 | `ENV-CROP-01` | design | implemented | Garden produce grows with temperature above 5 C and soil moisture. | - | not applicable | `test_weather_season_water_and_crops` |

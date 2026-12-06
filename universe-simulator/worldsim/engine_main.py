@@ -125,6 +125,8 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--package-root", required=True)
     ap.add_argument("--no-guard", action="store_true")
+    ap.add_argument("--from-origins-myr", type=float, default=None)
+    ap.add_argument("--origins-seed", type=int, default=None)
     a = ap.parse_args(argv)
     from . import sandbox
     os_layer = sandbox.os_probe()
@@ -134,7 +136,13 @@ def main(argv=None):
     st["os_layer_before_guard"] = os_layer
     from .engine import Engine
     from . import views
-    eng = Engine(a.data, a.run, a.seed)
+    config = None
+    if a.from_origins_myr is not None:
+        # Computed inside the sandboxed process: only numbers cross the boundary.
+        from .astro import bridge
+        config = bridge.world_config(a.origins_seed if a.origins_seed is not None else a.seed,
+                                     a.from_origins_myr, a.seed)
+    eng = Engine(a.data, a.run, a.seed, config)
     out = sys.stdout
     out.write(json.dumps({"ready": True, "selftest": st}) + "\n")
     out.flush()
@@ -151,6 +159,7 @@ def main(argv=None):
         chunk = os.read(fd, 65536)
         if not chunk:
             eng.flush_events()
+            eng.save_checkpoint("autosave")
             return
         buf += chunk
         if len(buf) > MAX_LINE * 4:

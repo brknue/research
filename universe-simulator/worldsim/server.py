@@ -30,13 +30,15 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js",
 
 
 class EngineClient:
-    def __init__(self, data, run, seed, use_sandbox=True):
+    def __init__(self, data, run, seed, use_sandbox=True, origins=None):
         os.makedirs(data, exist_ok=True)
         py = sys.executable
         code = (f"import sys; sys.path.insert(0, {PKG_ROOT!r}); import worldsim.engine_main as m; "
                 f"m.main(sys.argv[1:])")
         cmd = [py, "-I", "-c", code, "--data", os.path.abspath(data), "--run", run, "--seed", str(seed),
                "--package-root", PKG_ROOT]
+        if origins:
+            cmd += ["--from-origins-myr", repr(float(origins["myr"])), "--origins-seed", str(int(origins["seed"]))]
         self.layers = []
         if use_sandbox:
             prefix, self.layers = sandbox.os_isolation_command(py, data, PKG_ROOT)
@@ -150,8 +152,8 @@ def make_handler(client: EngineClient, token: str, research: dict, port: int):
     return H
 
 
-def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True):
-    client = EngineClient(data, run, seed, use_sandbox)
+def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True, origins=None):
+    client = EngineClient(data, run, seed, use_sandbox, origins)
     token = secrets.token_urlsafe(24)
     research = load_research(PKG_ROOT)
     httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(client, token, research, port))

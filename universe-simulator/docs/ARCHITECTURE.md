@@ -22,7 +22,12 @@ The world never sees the server, the browser, the playback speed or the host clo
 | Inhabitants | Discrete events in integer simulated minutes; activities have durations | `world/world.py`, `scheduler` in `clock.py` |
 | Perception | Instantaneous at events (glances, greetings, arrivals) | `world/vision.py`, `world/hearing.py` |
 
-Inhabited mode does not run origins mode first. The settlement's star and planet are fixed to Sun-like and Earth-like values. Connecting the two modes is the largest open milestone (see STATUS.md).
+By default inhabited mode uses a Sun-like star and an Earth-like orbit. With `--from-origins MYR` (rule ORIG-BRIDGE-01, `astro/bridge.py`) it first runs an origins region for MYR million years. It picks one rocky planet that has liquid water, lies within the climate model's calibration range and orbits a living star (deterministically, from `--seed`), and takes that star's mass and age and that planet's semi-major axis and eccentricity. Luminosity, the length of the year (Kepler, with GM = IAU nominal (GM)_sun × M), daily insolation and the rain season then follow that system. The manifest's `mode` and `config.origins` record where it came from.
+
+* Obliquity, latitude, day length, the settlement map and its people are still seeded.
+* In `run`, the origins step runs inside the sandboxed engine process; only two numbers are passed in.
+* A saved run keeps its star. Asking for a different star under the same run name is refused.
+* An existing run with no saved state (unclean stop) is refused instead of being replaced.
 
 ## Reproducibility
 

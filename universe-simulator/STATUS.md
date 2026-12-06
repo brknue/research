@@ -1,4 +1,4 @@
-# Status (2026-12-04)
+# Status (2026-12-06)
 
 This is the first release. Section 14 of the brief has ten items; each is listed below with what was actually checked. Feature-level detail is in `docs/COVERAGE.md`.
 
@@ -46,6 +46,20 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * promise trust stored as a count pair;
   * decision records lost to the per-person cap (now kept in the event log).
 
+## Origins connected to the inhabited world (2026-12-06)
+
+* `--from-origins MYR` (on `headless` and `run`) takes the settlement's star and orbit from an origins run (rule ORIG-BRIDGE-01, `worldsim/astro/bridge.py`).
+  * **Planets offered:** only rocky planets with liquid water, inside the climate model's calibration range, around a living star. Seed 1 at 300 Myr offers 7, with years of 64–419 days around 0.60–1.14 M☉ stars. One is picked deterministically by `--seed`.
+  * **What carries across:** star mass and age, semi-major axis and eccentricity. Luminosity then follows the stellar model, and the year is Kepler's period with GM = IAU nominal (GM)☉ × M. The GM value was read from Prša et al. 2016 and is pinned in `value_checks.json`.
+* **Rain season:** it now follows the planet's own orbital year instead of a 365-day calendar. A mutation back to 365 days was caught by `test_bridge.py`.
+  * This also changes the default Earth-like run slightly, because the year is 365.26 days rather than 365. The seed-1 hash changed; see the acceptance report.
+* **Run safety:**
+  * A saved run keeps its star, and a request for a different star under the same run name is refused.
+  * An existing run with no saved state is now refused instead of silently replaced. This was found while testing the bridge: a run stopped without a clean shutdown used to be rebuilt from scratch over its own files.
+  * If the engine's input closes, it now writes an autosave.
+  * Origins time is capped at 5,000 Myr.
+* **Not carried across:** obliquity, latitude, day length, terrain, people and culture. Close-in planets of K dwarfs would plausibly be tidally locked; this is not modelled. Inhabitants' ages still count Earth years of 365 days, as biological time.
+
 ## Partial or simplified
 
 * **Source values checked so far (8 sources).** Kroupa 2001, Eker 2015, Kalirai 2008, Krumholz & Tan 2007, Prša 2016, CODATA 2018 (NIST), Lessler 2009 and ADA 2010 §405.2 were read, and their values compared with the code. Each is recorded with a quote and location in `research/value_checks.json` and pinned by `tests/test_source_values.py`; a mutation of a recorded value was caught.
@@ -83,10 +97,10 @@ Together these decide dusk recognition. Candidate open papers on PMC were found 
 
 After that:
 
-1. Connect origins mode to inhabited mode: choose the settlement's star and planet from an origins run instead of fixing them.
-2. Longer ordinary runs (months, more seeds) with pre-registered outcome measures.
-3. Culture and technology: lens-making as a learned and taught skill.
-4. Obtain participatory review of the disability scenarios.
+1. Longer ordinary runs (months, more seeds) with pre-registered outcome measures.
+2. Culture and technology: lens-making as a learned and taught skill.
+3. Obtain participatory review of the disability scenarios.
+4. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
 
 ## Resume notes
 

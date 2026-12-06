@@ -1345,7 +1345,7 @@ population_context = "temperate site (not fitted)"
 uncertainty = "Not fitted to any station."
 validation = "two-year statistical test"
 code = ["worldsim/world/settlement.py"]
-tests = ["tests/test_body_mind_settlement.py::TestSettlement::test_weather_season_water_and_crops"]
+tests = ["tests/test_body_mind_settlement.py::TestSettlement::test_weather_season_water_and_crops", "tests/test_bridge.py::TestBridge::test_world_uses_the_bridged_system_and_its_own_year"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1527,3 +1527,21 @@ validation = "child-process guard test; acceptance H (OS layer observed)"
 code = ["worldsim/sandbox.py"]
 tests = ["tests/test_persist_time_security.py::TestIsolation::test_sandbox_guard_blocks_in_a_child_process"]
 value_check = "not applicable"
+
+[[entry]]
+id = "ORIG-BRIDGE-01"
+domain = "astrophysics"
+claim_type = "design"
+status = "implemented"
+claim = "The inhabited settlement can take its star (mass, age) and planet orbit (semi-major axis, eccentricity) from an origins run; luminosity, year length, daily insolation and the rain season then follow that system instead of the Sun and Earth."
+mechanism = "Candidates are rocky planets in the liquid-water state around a living star; one is chosen deterministically from a seed. GM_star = (GM)_sun nominal x M/Msun; the year is Kepler's period; the rain cycle is a fraction of the orbital year."
+scale = "planetary system -> site"
+parameters = ["(GM)_sun = 1.3271244e20 m^3 s^-2", "wet-season peak 12/365.25 of the orbit after perihelion (design)"]
+sources = ["SRC-PRSA-2016"]
+evidence_quality = "GM is an IAU nominal constant; the choice of what to carry across is a design decision"
+population_context = "not applicable"
+uncertainty = "Obliquity, perihelion longitude, site latitude and day length are not modelled in origins mode and keep Earth design values. Close-in planets of K and M dwarfs would plausibly be tidally locked; this is not modelled. Settlement temperature, crops and people are Earth-tuned and are only used for planets within the energy-balance model's calibration range; others are refused."
+validation = "unit tests: luminosity equals the stellar model, year equals Kepler's period, rain cycle follows the orbital year (mutation to a 365-day calendar caught), save/restore keeps the system, insolation scales as L/a^2"
+code = ["worldsim/astro/bridge.py", "worldsim/world/world.py", "worldsim/world/settlement.py"]
+tests = ["tests/test_bridge.py::TestBridge::test_candidates_are_rocky_liquid_water_planets_of_living_stars", "tests/test_bridge.py::TestBridge::test_star_system_carries_the_origins_star_and_orbit", "tests/test_bridge.py::TestBridge::test_refuses_a_planet_without_liquid_water", "tests/test_bridge.py::TestBridge::test_engine_resumes_a_bridged_run_and_refuses_a_different_star", "tests/test_bridge.py::TestBridge::test_world_uses_the_bridged_system_and_its_own_year", "tests/test_bridge.py::TestBridge::test_insolation_scales_with_luminosity_and_distance", "tests/test_source_values.py::TestSourceValues::test_bridge_gravity_matches_iau_nominal"]
+value_check = "GM checked against Prša 2016 (research/value_checks.json)"

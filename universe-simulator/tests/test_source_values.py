@@ -9,7 +9,7 @@ import os
 import unittest
 
 from worldsim import units
-from worldsim.astro import region, stars
+from worldsim.astro import bridge, region, stars
 from worldsim.world import body
 from worldsim.world.world import World
 
@@ -49,6 +49,10 @@ class TestSourceValues(unittest.TestCase):
         iau = CHECKS[("PHYS-CONST-01", "SRC-PRSA-2016")]
         self.assertEqual(units.L_SUN.v, iau["L_sun_W"])
         self.assertLessEqual(abs(units.S_EARTH.v - iau["TSI_W_m2"]), iau["TSI_unc_W_m2"])
+
+    def test_bridge_gravity_matches_iau_nominal(self):
+        """Rules: ORIG-BRIDGE-01. The bridged star's GM is the IAU 2015 B3 nominal (GM)_sun times its mass."""
+        self.assertEqual(bridge.GM_SUN_NOMINAL, CHECKS[("ORIG-BRIDGE-01", "SRC-PRSA-2016")]["GM_sun_m3_s2"])
 
     def test_incubation_matches_lessler(self):
         """Rules: ILL-RESP-01. Influenza A median and dispersion; implied 5th/95th percentiles

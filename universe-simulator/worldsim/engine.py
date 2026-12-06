@@ -84,8 +84,15 @@ class Engine:
         self.branch = "main"
         os.makedirs(self.root, exist_ok=True)
         latest = os.path.join(self.bdir(), "latest.json.gz")
-        if os.path.exists(latest) and not config:
+        if os.path.exists(latest):
+            # An existing run is resumed, never overwritten. A different requested setup is refused.
             self.world = persist.load_world(latest)
+            for k in ("star_system", "origins"):
+                if config and k in config and self.world.cfg.get(k) != config[k]:
+                    raise ValueError(f"run {run!r} already exists with a different {k}; choose another --run name")
+        elif os.path.exists(os.path.join(self.bdir(), "branch.json")):
+            raise ValueError(f"run {run!r} exists but has no saved state (it was not shut down cleanly); "
+                             "its keyframes and events are kept, choose another --run name")
         else:
             self.world = World(seed, config)
             self._write_branch_meta({"name": "main", "parent": None, "from_t": self.world.t, "interventions": []})

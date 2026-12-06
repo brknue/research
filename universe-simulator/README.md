@@ -3,7 +3,7 @@
 A first release of a persistent, research-linked simulator. It has two modes:
 
 * **Origins mode**: a bounded star-forming region (10,000 solar masses of gas). Stars form, live and die, planets receive their star's light, and the mass budget is checked every step. Life is a selectable hypothesis and is off by default.
-* **Inhabited mode**: the small river settlement of Riverbend on a temperate planet around a Sun-like star. Ten people live there, each with their own body, senses, memories, beliefs, relationships and needs. Light comes from the star's position, the atmosphere and the clouds. People see and hear through modelled optics and acoustics, decide with what they know, and remember what they experienced.
+* **Inhabited mode**: the small river settlement of Riverbend on a temperate planet, by default around a Sun-like star, or around a star and on an orbit taken from an origins run (`--from-origins`). Ten people live there, each with their own body, senses, memories, beliefs, relationships and needs. Light comes from the star's position, the atmosphere and the clouds. People see and hear through modelled optics and acoustics, decide with what they know, and remember what they experienced.
 
 The core test case is a short-sighted person who fails to recognise a friend across the square at dusk. The light, the distance, her eyes and glasses, his greeting, and what he later thinks happened all come from the same mechanisms. No scripted event decides any of it.
 
@@ -35,7 +35,7 @@ The engine runs in a separate process with no network namespace access, as an un
 python3 -m worldsim verify
 ```
 
-This runs 64 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
+This runs 72 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
 
 ```bash
 python3 -m worldsim acceptance
@@ -60,6 +60,12 @@ python3 -m worldsim origins --seed 1 --myr 1000
 ```
 
 This runs origins mode.
+
+```bash
+python3 -m worldsim headless --seed 1 --days 7 --from-origins 300
+```
+
+This places the settlement on a planet taken from an origins run of 300 Myr (origins seed defaults to `--seed`; set it with `--origins-seed`). Only the star and orbit carry across: the year, sunlight and rain season follow that planet, while terrain, people and day length stay seeded. `run` accepts the same options.
 
 ## Tested environment and measured performance
 
@@ -104,6 +110,6 @@ STATUS.md           what works, what is partial, unknowns, next milestones, resu
 
 ## Honesty notes
 
-* Twelve sources have been read and their values compared with the code (`research/value_checks.json`, pinned by `tests/test_source_values.py`). These comparisons found four real errors, all now corrected: the mass-luminosity relation (off by up to 0.40 dex), and in vision the blur scaling, the pupil sizes in dim light and the accommodation range. Most other parameters have **not** yet been compared with their sources; `value_check` in the register says which. DOIs and titles were checked against Crossref.
+* Twelve sources have been read and their values compared with the code (Prša 2016 twice: L☉ and, for the origins bridge, (GM)☉) (`research/value_checks.json`, pinned by `tests/test_source_values.py`). These comparisons found four real errors, all now corrected: the mass-luminosity relation (off by up to 0.40 dex), and in vision the blur scaling, the pupil sizes in dim light and the accommodation range. Most other parameters have **not** yet been compared with their sources; `value_check` in the register says which. DOIs and titles were checked against Crossref.
 * Many rules are labelled **design**. They are tractable choices, not claims about the world.
 * The sandbox reduces risk; it is not unbreakable. See `docs/THREAT_MODEL.md` for what was observed rather than only configured.

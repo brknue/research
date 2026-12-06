@@ -55,7 +55,8 @@ class World:
         self.cfg = cfg
         self.seed = seed
         self.t = cfg["start_day"] * 1440 + 6 * 60
-        self.star = sky.StarSystem()
+        # Rules: ORIG-BRIDGE-01. The star and orbit come from an origins run when given.
+        self.star = sky.StarSystem(**cfg["star_system"]) if cfg.get("star_system") else sky.StarSystem()
         self.places = S.initial_places()
         self.edges = S.initial_edges()
         self.env = S.new_env(self.star, self.t)
@@ -166,7 +167,10 @@ class World:
     def _manifest(self) -> dict:
         return {
             "schema_version": SCHEMA_VERSION, "seed": self.seed, "config": self.cfg,
-            "mode": "inhabited-world (seeded; not derived from origins mode)",
+            "mode": (f"inhabited-world (star and orbit derived from origins: seed {self.cfg['origins']['origins_seed']}, "
+                     f"{self.cfg['origins']['origins_t_myr']:g} Myr, planet {self.cfg['origins']['planet']}; "
+                     "settlement, people and site geometry seeded)") if self.cfg.get("origins")
+                    else "inhabited-world (seeded; not derived from origins mode)",
             "star_system": self.star.to_dict(),
             "places": self.places, "edges": self.edges,
             "people": {pid: {"name": p["name"], "age": p["body"].age_years, "role": p["role"],

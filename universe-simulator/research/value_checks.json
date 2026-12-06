@@ -72,6 +72,18 @@
       "result": "L_sun matches. S_EARTH = 1360.8 (Kopp & Lean 2011, whose text could not be fetched: publisher returned HTTP 403) lies within the IAU 1361 ± 0.5."
     },
     {
+      "rule": "ORIG-BRIDGE-01",
+      "source": "SRC-PRSA-2016",
+      "obtained": "arXiv:1605.09788 PDF, read as text (2026-12-06)",
+      "location": "Resolution B3, nominal solar values",
+      "quote": "1(GM)⊙ = 1.327 124 4 × 1020 m3 s−2",
+      "values": {
+        "GM_sun_m3_s2": 1.3271244e+20
+      },
+      "code": "worldsim/astro/bridge.py GM_SUN_NOMINAL",
+      "result": "matches. The bridge scales it by the origins star's mass in solar units (GM_star = GM_sun x M/Msun); planet mass is neglected, which changes the year by under 2e-6 for an Earth-mass planet."
+    },
+    {
       "rule": "PHYS-CONST-01",
       "source": "SRC-CODATA-2018",
       "obtained": "https://physics.nist.gov/cgi-bin/cuu/Value?bg",

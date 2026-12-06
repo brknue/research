@@ -6,6 +6,7 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 |---|---|---|---|---|
 | Gravity, two-body orbits | implemented, calibrated | PHYS-KEPLER-01, ASTRO-ORBIT-01 | Bound orbits, dt much shorter than the period; period error 7e-8 relative to the measured sidereal year (acceptance F) | Year length, star distance, seasons |
 | Kepler's equation for position | implemented | ASTRO-KEPLER-02 | Exact to 1e-12; no perturbations or precession | Daily star distance and declination |
+| Star and orbit of the inhabited planet from origins | implemented (optional) | ORIG-BRIDGE-01 | Star mass and age, a and e from origins; GM = IAU nominal (GM)☉ × M (Prša 2016); obliquity, rotation and latitude are design values; no tidal locking | Year length, sunlight, seasons and rain cycle of the settlement |
 | Many-body dynamics, tides | deferred | — | — | — |
 | Cosmology (expansion, structure formation) | outside | — | The region is a static box | — |
 | Gas cooling and collapse physics | approximated | ASTRO-SF-01 | eps_ff = 0.01 per free-fall time (checked against Krumholz & Tan 2007); no cooling or turbulence model | Star formation rate in origins mode |

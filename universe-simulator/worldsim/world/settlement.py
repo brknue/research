@@ -173,10 +173,22 @@ WELL_CAPACITY_L = 12000.0
 WELL_LOW_L = 1500.0
 
 
+# Wettest point of the rain cycle, as a fraction of the orbit after perihelion. 12 days of a
+# 365.25-day year is the Earth-like design value (mid-January in the north); design, not fitted.
+WET_PEAK_AFTER_PERIHELION = 12.0 / 365.25
+
+
+def season_phase(sysm: sky.StarSystem, t_min: int) -> float:
+    """Fraction of the planet's own orbital year since perihelion, in [0, 1).
+
+    Rules: ENV-WEATHER-01, ORIG-BRIDGE-01. The rain season follows the orbit, so a planet taken
+    from origins mode with a 200-day year has a 200-day rain cycle, not a 365-day calendar."""
+    return ((t_min / 1440.0 - sysm.perihelion_day) / sysm.year_days()) % 1.0
+
+
 def env_daily(env: dict, sysm: sky.StarSystem, t_min: int, rng) -> dict:
     """Advance weather and resources by one day. Returns a summary of changes."""
-    doy = (t_min // 1440) % 365
-    season = math.cos(2 * math.pi * (doy - 15) / 365.0)          # +1 mid-winter, -1 mid-summer
+    season = math.cos(2 * math.pi * (season_phase(sysm, t_min) - WET_PEAK_AFTER_PERIHELION))  # +1 wet peak
     p_wd = 0.30 + 0.12 * season                                   # P(wet | dry yesterday)
     p_ww = 0.55 + 0.12 * season                                   # P(wet | wet yesterday)
     wet = rng.chance(p_ww if env["wet"] else p_wd)
