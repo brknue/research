@@ -178,6 +178,6 @@ def os_probe() -> dict:
         out["CapEff_NoNewPrivs"] = caps
     except OSError:
         out["CapEff_NoNewPrivs"] = None
-    out["uid"] = os.getuid()
+    out["uid"] = os.getuid() if hasattr(os, "getuid") else None  # not on Windows
     out["secret_like_env_vars"] = sorted(k for k in os.environ if any(h in k.upper() for h in SECRET_ENV_HINTS))
     return out

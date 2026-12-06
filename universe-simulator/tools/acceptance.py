@@ -663,7 +663,7 @@ def demo_h():
     for name, blob in bad.items():
         with open(os.path.join(cpdir, f"bad_{name}.json.gz"), "wb") as f:
             f.write(blob)
-        os.chown(os.path.join(cpdir, f"bad_{name}.json.gz"), 65534, 65534) if os.geteuid() == 0 else None
+        os.chown(os.path.join(cpdir, f"bad_{name}.json.gz"), 65534, 65534) if getattr(os, "geteuid", lambda: -1)() == 0 else None
         r = c.call("restore", {"name": f"bad_{name}"})
         refusals[name] = r.get("error")
     after = c.call("save", {"name": "h4"})["result"]["state_hash"]
