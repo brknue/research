@@ -50,7 +50,8 @@ def cmd_headless(a):
     print(json.dumps({"seed": a.seed, "simulated_days": a.days, "origins": origin,
                       "year_days": round(w.star.year_days(), 2), "wall_s": round(dt, 2),
                       "speed_x": round(a.days * 86400 / dt), "events": w.log.next_id,
-                      "state_hash": persist.state_hash(w)}, indent=1))
+                      "state_hash": persist.state_hash(w),
+                      "portable_hash": persist.portable_hash(w)}, indent=1))
 
 
 def cmd_reference(a):

@@ -57,11 +57,12 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * Fixed: the engine now ignores SIGINT, and the server's shutdown saves the run. If an interrupt still arrives, the engine saves before exiting. Checked on Linux: the run is saved without the fix → not saved; with it → saved. Not yet re-checked on Windows.
 * **A run that stopped without saving** now resumes from its newest keyframe that verifies. The world is deterministic, so this loses nothing. The test kills a run and resumes it, including with a damaged newest keyframe; the history and state hash match a run that never stopped. A run with no usable keyframe is still refused, never replaced.
 * **`git pull` was blocked** because running acceptance rewrites the committed reports. Acceptance and long runs now write to `data/reports/` by default; `--publish` / `--out docs/...` write the committed record.
-* **Cross-platform determinism: not yet established.**
-  * At `2ec1e1e`, seed 1 for 7 days gives the same event count on Windows and Linux (14,062). The state hash differs: `7fd6acce…` on Windows, `d42cf728…` on Linux.
-  * The likely cause is last-bit differences in the platforms' maths libraries (exp, log, pow, trigonometry), but this is not confirmed.
-  * `tools/determinism_probe.py` prints per-function maths fingerprints and per-section state hashes every 6 simulated hours. `--compare docs/runs/determinism_probe_linux.txt` reports where a machine diverges. Waiting for the Windows output.
-  * Until then, replay and hashes are reproducible on one platform; matching across operating systems is not claimed.
+* **Cross-platform determinism: same events, different float bits (measured 2026-12-06).**
+  * Seed 1 for 7 days on Windows (Python 3.14.3) and Linux (Python 3.13.18): the event count and the event hash chain are **identical at all 28 checkpoints** (every 6 simulated hours). Every event, with all its data, happened the same way on both machines.
+  * The exact state hash still differs. The probe shows why: 12 of 15 maths functions (exp, sin, cos, pow, erf and others) give different last bits on the two platforms. The differences stay in stored floating-point values (people's bodies and the weather state) and never changed a decision in those 7 days. At day 7 the people are bit-identical again; only the weather state's floats differ.
+  * New: a **portable hash** (`portable_hash`, floats rounded to 10 significant digits). Headless runs and the probe print it next to the exact hash. Two machines that simulated the same history should agree on it, unless a value happens to sit on a rounding boundary (possible, rare). The Windows portable hash has not been measured yet.
+  * Not established: whether events stay identical over long runs. A last-bit difference could eventually tip a threshold and make the histories diverge. Replay on one platform remains exact.
+  * Evidence: `docs/runs/determinism_probe_windows.txt` and `docs/runs/determinism_probe_linux.txt`; `python tools/determinism_probe.py --compare <file>` now prints how many checkpoints have identical events.
 
 ## Universe in 3D (2026-12-06)
 
@@ -80,6 +81,7 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * Only the home planet's orbital phase is simulated.
   * The globe has no terrain or oceans.
   * No test checks which side (east or west) of the globe is lit; only the star's elevation is checked.
+* **On Windows (user report, 2026-12-06):** Ctrl+C now stops the server cleanly and the run resumes (the earlier `KeyboardInterrupt` and "no saved state" refusal are gone). A stop now prints a confirmation that the run was saved.
 * **Found while checking:**
   * A Python bytecode cache left behind by mutation testing made one test fail after the source had been restored. Restoring the file within the same second kept the stale cache. Mutation runs now clear `__pycache__` after each restore.
   * The browser movement check could fail on a resumed run at night, because everyone was asleep. It now runs the world for up to 15 seconds until someone moves.

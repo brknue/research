@@ -42,6 +42,30 @@ def state_hash(world) -> str:
     return payload_digest(world.to_dict())
 
 
+PORTABLE_DIGITS = 10
+
+
+def _rounded(x):
+    if isinstance(x, float):
+        return float(f"{x:.{PORTABLE_DIGITS}g}")
+    if isinstance(x, dict):
+        return {k: _rounded(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_rounded(v) for v in x]
+    return x
+
+
+def portable_hash(world) -> str:
+    """State hash with every float rounded to 10 significant digits (rule SIM-RNG-01).
+
+    The platforms' maths libraries differ in the last bit of exp, sin, pow and others (measured with
+    tools/determinism_probe.py on Windows and Linux), so the exact state_hash is only reproducible on one
+    platform. Rounding removes last-bit noise, so two machines that simulated the same history agree on this
+    hash unless a value happens to sit on a rounding boundary (possible, rare). Any real change in the world,
+    including any different event, still changes it."""
+    return payload_digest(_rounded(world.to_dict()))
+
+
 def section_hashes(world) -> dict:
     d = world.to_dict()
     out = {}

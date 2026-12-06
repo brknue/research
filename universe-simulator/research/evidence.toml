@@ -494,10 +494,10 @@ parameters = []
 sources = []
 evidence_quality = "not applicable"
 population_context = "not applicable"
-uncertainty = "SplitMix64 is not cryptographic; it is adequate for simulation."
-validation = "reproducibility, uniformity, PYTHONHASHSEED independence, pinned key hash"
+uncertainty = "SplitMix64 is not cryptographic; it is adequate for simulation. Across operating systems the maths library differs in the last bit (Windows and Linux, measured 2026-12-06): seed 1 gave identical events for 7 days, but the exact state hash differs. Whether events stay identical over much longer runs is not established; a last-bit difference could eventually tip a threshold."
+validation = "reproducibility, uniformity, PYTHONHASHSEED independence, pinned key hash; cross-platform probe (docs/runs/determinism_probe_windows.txt vs determinism_probe_linux.txt): event count and chain identical at 28 of 28 checkpoints; portable hash (floats rounded to 10 significant digits) ignores one-ulp noise on every float and still detects real changes (three mutations caught)"
 code = ["worldsim/rng.py"]
-tests = ["tests/test_core.py::TestRng::test_streams_reproducible_independent_and_uniform", "tests/test_core.py::TestRng::test_key_hash_is_stable_across_processes", "tests/test_persist_time_security.py::TestTime::test_hash_seed_independence"]
+tests = ["tests/test_core.py::TestRng::test_streams_reproducible_independent_and_uniform", "tests/test_core.py::TestRng::test_key_hash_is_stable_across_processes", "tests/test_persist_time_security.py::TestTime::test_hash_seed_independence", "tests/test_persist_time_security.py::TestTime::test_portable_hash_ignores_last_bit_noise_but_not_real_changes"]
 value_check = "not applicable"
 
 [[entry]]

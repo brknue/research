@@ -76,7 +76,7 @@ class EngineClient:
             self.call("shutdown")
         except Exception:  # noqa: BLE001
             pass
-        self.proc.wait(timeout=30)
+        return self.proc.wait(timeout=30)
 
 
 def load_research(root):
@@ -171,4 +171,9 @@ def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True, origi
         pass
     finally:
         httpd.server_close()
-        client.close()
+        code = client.close()
+        if code == 0:
+            print(f"Stopped. Run {run!r} was saved; run the same command again to continue it.")
+        else:
+            print(f"Stopped. The engine exited with code {code} without confirming a save; the next start "
+                  "resumes from the newest keyframe.")

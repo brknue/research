@@ -317,6 +317,40 @@ class TestTime(unittest.TestCase):
         with open(os.path.join(eng.bdir("main"), "checkpoints", "c.json.gz"), "rb") as f:
             self.assertEqual(f.read(), parent_cp)
 
+    def test_portable_hash_ignores_last_bit_noise_but_not_real_changes(self):
+        """Rules: SIM-RNG-01. Windows and Linux maths libraries differ in the last bit (measured with
+        tools/determinism_probe.py: identical events at all 28 checkpoints, different float bits). Moving every
+        float in a 2-day world by one unit in the last place changes state_hash but leaves portable_hash equal;
+        changing one value by one part in a million, or the event chain, changes portable_hash."""
+        import copy
+        import math
+        w = World(1)
+        w.run_until(w.t + 2 * 1440)
+        d = w.to_dict()
+        n = [0]
+
+        def nudge(x):
+            if isinstance(x, float) and x != 0.0 and math.isfinite(x):
+                n[0] += 1
+                return math.nextafter(x, math.inf)
+            if isinstance(x, dict):
+                return {k: nudge(v) for k, v in x.items()}
+            if isinstance(x, list):
+                return [nudge(v) for v in x]
+            return x
+        noisy = nudge(d)
+        self.assertGreater(n[0], 1000)
+        digest = lambda x: persist.payload_digest(persist._rounded(x))
+        self.assertNotEqual(persist.payload_digest(noisy), persist.payload_digest(d))
+        self.assertEqual(digest(noisy), digest(d))
+        self.assertEqual(digest(d), persist.portable_hash(w))
+        changed = copy.deepcopy(d)
+        changed["env"]["soil_mm"] *= 1.000001
+        self.assertNotEqual(digest(changed), digest(d))
+        changed = copy.deepcopy(d)
+        changed["log"]["chain"] = "0" * len(d["log"]["chain"])
+        self.assertNotEqual(digest(changed), digest(d))
+
     def test_hash_seed_independence(self):
         """Rules: SIM-RNG-01. Two processes with different PYTHONHASHSEED values produce the
         same world after two simulated hours."""

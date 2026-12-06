@@ -68,13 +68,13 @@ This runs the world with rendering disabled and prints the speed and state hash.
 python3 tools/long_runs.py --jobs 4
 ```
 
+This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `data/reports/runs/LONG_REPORT.md` (`--out docs/runs` writes the committed record). It takes about 3.5 minutes on 4 cores. Each worker peaks at about 230 MB, because only the last 14 simulated days of events are kept in memory; the engine records all of them to disk. A simulated year of one world takes about 5 minutes and stays near 210 MB.
+
 ```bash
 python3 tools/determinism_probe.py --compare docs/runs/determinism_probe_linux.txt
 ```
 
-This checks that this machine computes exactly the same world as the reference machine. It prints a fingerprint of the maths library and of the world every 6 simulated hours, then lists any lines that differ from the reference. It takes about 6 seconds.
-
-This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `data/reports/runs/LONG_REPORT.md` (`--out docs/runs` writes the committed record). It takes about 3.5 minutes on 4 cores. Each worker peaks at about 230 MB, because only the last 14 simulated days of events are kept in memory; the engine records all of them to disk. A simulated year of one world takes about 5 minutes and stays near 210 MB.
+This compares this machine with the reference machine. It prints a fingerprint of the maths library and of the world every 6 simulated hours, says at how many checkpoints the events are identical, and lists the lines that differ. It takes about 6 seconds. Windows and Linux give identical events but different last bits in floating-point values, so the exact `state_hash` differs between them; `portable_hash` (floats rounded to 10 significant digits) is the one to compare across machines (see STATUS.md).
 
 ```bash
 python3 -m worldsim origins --seed 1 --myr 1000

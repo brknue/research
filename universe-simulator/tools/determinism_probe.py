@@ -66,6 +66,7 @@ def main(argv):
                                                     "objects", "households", "orders"))
         out(f"h{step * 6:03d} ev={w.log.next_id} chain={w.log.chain[:10]} {sec}")
     out(f"state_hash {persist.state_hash(w)}")
+    out(f"portable_hash {persist.portable_hash(w)}")
     # Finest split of the people section: which person, and which part of them.
     d = w.to_dict()["people"]
     for pid in sorted(d, key=lambda k: int(k)):
@@ -77,17 +78,29 @@ def main(argv):
             ref = f.read().splitlines()
         print("\n--- comparison with", argv[argv.index("--compare") + 1], "(first line, the Python version, is skipped)")
         diffs = 0
-        for mine, theirs in zip(lines[1:], ref[1:]):
+        mine_by = {l.split()[0]: l for l in lines[1:]}
+        ref_by = {l.split()[0]: l for l in ref[1:]}
+        # Behaviour: the event count and event chain at every checkpoint (the chain covers every event's data).
+        hs = [k for k in mine_by if k.startswith("h") and k in ref_by]
+        same_beh = sum(1 for k in hs if mine_by[k].split()[1:3] == ref_by[k].split()[1:3])
+        print(f"events: count and chain identical at {same_beh} of {len(hs)} checkpoints")
+        for key, mine in mine_by.items():
+            theirs = ref_by.get(key)
+            if theirs is None:
+                print(f"ONLY HERE {key} (the reference was made by an older probe)")
+                continue
             if mine == theirs:
                 continue
             diffs += 1
             a, b = mine.split(), theirs.split()
             parts = [f"{x.split('=')[0]}: {y.split('=')[-1]} here vs {x.split('=')[-1]} reference"
                      for x, y in zip(b, a) if x != y]
-            print(f"DIFFERS {a[0]}  " + "; ".join(parts))
-        if len(lines) != len(ref):
-            print(f"line count differs: {len(lines)} here, {len(ref)} in the reference")
-        print("IDENTICAL to the reference" if diffs == 0 and len(lines) == len(ref) else f"{diffs} lines differ")
+            print(f"DIFFERS {key}  " + "; ".join(parts))
+        missing = [k for k in ref_by if k not in mine_by]
+        if missing:
+            print("only in the reference:", " ".join(missing))
+        print("IDENTICAL to the reference" if diffs == 0 and not missing and len(mine_by) == len(ref_by)
+              else f"{diffs} lines differ")
     return 0
 
 
