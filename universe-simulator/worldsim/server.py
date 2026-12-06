@@ -111,7 +111,13 @@ def make_handler(client: EngineClient, token: str, research: dict, port: int):
             self.end_headers()
             self.wfile.write(body)
 
+        def _host_ok(self):
+            # DNS rebinding: a hostile site that points its own name at 127.0.0.1 would send its name as Host.
+            return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+
         def do_GET(self):
+            if not self._host_ok():
+                return self._send(421, {"ok": False, "error": "unexpected Host header"})
             u = urlparse(self.path)
             if u.path in STATIC:
                 fn, ctype = STATIC[u.path]
@@ -131,6 +137,8 @@ def make_handler(client: EngineClient, token: str, research: dict, port: int):
             self._send(404, {"ok": False, "error": "not found"})
 
         def do_POST(self):
+            if not self._host_ok():
+                return self._send(421, {"ok": False, "error": "unexpected Host header"})
             u = urlparse(self.path)
             if u.path != "/api/control":
                 return self._send(404, {"ok": False, "error": "not found"})
@@ -153,7 +161,7 @@ def make_handler(client: EngineClient, token: str, research: dict, port: int):
     return H
 
 
-def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True, origins=None):
+def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True, origins=None, stop_on_stdin=False):
     client = EngineClient(data, run, seed, use_sandbox, origins)
     token = secrets.token_urlsafe(24)
     research = load_research(PKG_ROOT)
@@ -165,6 +173,16 @@ def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True, origi
         r = client.ready["recovered"]
         print(f"Note: run {run!r} had stopped without saving. Resumed from its newest valid keyframe "
               f"(simulated minute {r['from_keyframe_t']}); the world replays the minutes after it exactly as before.")
+    if stop_on_stdin:
+        # For a launcher program (rule TOOL-LAUNCH-01): the line "stop" (or end of input) on stdin stops the server the same way
+        # Ctrl+C does, so the run is saved. Ctrl+C is unreliable to send to another process on Windows.
+        def watch():
+            for line in sys.stdin:
+                if line.strip() == "stop":
+                    break
+            threading.Thread(target=httpd.shutdown, daemon=True).start()
+        threading.Thread(target=watch, daemon=True).start()
+    sys.stdout.flush()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

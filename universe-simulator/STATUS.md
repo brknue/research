@@ -64,6 +64,14 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * Not established: whether events stay identical over long runs. A last-bit difference could eventually tip a threshold and make the histories diverge. Replay on one platform remains exact.
   * Evidence: `docs/runs/determinism_probe_windows.txt` and `docs/runs/determinism_probe_linux.txt`; `python tools/determinism_probe.py --compare <file>` now prints how many checkpoints have identical events.
 
+## Launcher (2026-12-06)
+
+* **What it is.** `Start-Simulator.bat` (Windows) or `start-simulator.sh` opens a launcher page in Firefox (TOOL-LAUNCH-01). Forms take the run name, seed, days, origins time and other values. Buttons run each command and show its output. **Start and open** starts the observatory and opens it in Firefox when ready; **Stop and save** saves the run.
+* **How the observatory is stopped.** Sending Ctrl+C to another process is unreliable on Windows, so the server gained `--stop-on-stdin`: the line "stop" ends it the same way Ctrl+C does, with a save.
+* **Safety.** The launcher runs only a fixed list of this project's commands, as argument lists built from validated values (no shell). Its API needs a per-session token, same origin, and its own Host name. The observatory now also refuses other Host names, which blocks DNS rebinding.
+* **Checks:** 5 unit tests, including a real observatory started, reached and stopped with a saved state; four mutations caught. A browser check of the page passed: refused values with their reason, streamed output, start and stop.
+* **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
+
 ## Universe in 3D (2026-12-06)
 
 * **What it is.** A new observatory view (OBS-COSMOS-01) shows the run's universe at three scales, all from model state:

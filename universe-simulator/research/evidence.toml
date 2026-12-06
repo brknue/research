@@ -641,7 +641,7 @@ population_context = "not applicable"
 uncertainty = "Atomicity relies on the filesystem's rename semantics."
 validation = "round-trip, continuation and simulated power-loss tests"
 code = ["worldsim/persist.py"]
-tests = ["tests/test_persist_time_security.py::TestPersist::test_roundtrip_identical_and_continues_identically", "tests/test_persist_time_security.py::TestPersist::test_interrupted_save_keeps_previous_file", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native", "tests/test_persist_time_security.py::TestPersist::test_event_window_bounds_memory_and_saves_continue_identically", "tests/test_persist_time_security.py::TestTime::test_unsaved_run_resumes_from_keyframe_and_replays_identically"]
+tests = ["tests/test_persist_time_security.py::TestPersist::test_roundtrip_identical_and_continues_identically", "tests/test_persist_time_security.py::TestPersist::test_interrupted_save_keeps_previous_file", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native", "tests/test_persist_time_security.py::TestPersist::test_event_window_bounds_memory_and_saves_continue_identically", "tests/test_persist_time_security.py::TestTime::test_unsaved_run_resumes_from_keyframe_and_replays_identically", "tests/test_launcher.py::TestLauncherHttp::test_observatory_starts_and_stop_saves_the_run"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1537,7 +1537,7 @@ id = "SEC-HTTP-01"
 domain = "security"
 claim_type = "design"
 status = "implemented"
-claim = "The observatory binds to 127.0.0.1; controls need a per-session token and same origin; static files come from an allow-list; strict CSP."
+claim = "The observatory binds to 127.0.0.1; controls need a per-session token and same origin; requests naming another host are refused (DNS rebinding); static files come from an allow-list; strict CSP."
 mechanism = "make_handler."
 scale = "runtime"
 parameters = []
@@ -1638,6 +1638,24 @@ uncertainty = "Paths are drawn straight, though their true lengths differ from t
 validation = "unit tests (positions inside places at the engine's offsets, walkers on their segment with rising progress, partners point at each other, state hash unchanged when the map is read every minute; each mutation-checked); browser check tools/ui_check.js, 20 checks including keyboard selection and zoom (needs Node and Playwright)"
 code = ["worldsim/views.py", "observatory/map.js"]
 tests = ["tests/test_living_map.py::TestLivingMap::test_people_stand_inside_their_place_and_walkers_lie_on_their_path", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world"]
+value_check = "not applicable"
+
+[[entry]]
+id = "TOOL-LAUNCH-01"
+domain = "tools"
+claim_type = "design"
+status = "implemented"
+claim = "A launcher page runs the simulator's commands with values typed into a form and opens the observatory in Firefox (or the default browser when Firefox is not found). It is a host tool outside every world: inhabitants cannot reach it."
+mechanism = "tools/launcher.py serves tools/launcher_ui on 127.0.0.1. A fixed list of actions (setup, verify, headless, acceptance, determinism probe, long runs, origins report, observatory) is built as argument lists from validated numbers and run names; no shell, never code from the page. One command runs at a time; output streams to the page. The observatory is started with --stop-on-stdin and stopped by sending 'stop', which saves the run the same way Ctrl+C does. Every API call needs a per-session token only the launcher's own page receives; other origins and other Host names are refused."
+scale = "host"
+parameters = ["launcher port 8760 (next free port up to 8779)", "output buffer 4000 lines", "value ranges: days 0-3650, origins 0-5000 Myr, ports 1024-65535 (design)"]
+sources = []
+evidence_quality = "not applicable"
+population_context = "not applicable"
+uncertainty = "Tested on Linux only (unit tests, a real observatory start and stop, a browser check). On Windows, closing the console window instead of pressing Ctrl+C or Quit ends the observatory without a save; the run then resumes from its newest keyframe. The Windows Firefox lookup is tested with a stand-in file, not a real installation. A local program running as the same user can still read the token from the process; the launcher defends against web pages, not against local malware."
+validation = "unit tests: command building and refusal of bad values (shell text, path traversal, NaN, out-of-range numbers); token, Origin and Host checks; a headless run streamed to the page; the observatory started, reached and stopped with a saved state; Firefox found in its Windows install folder and given the URL as one argument. Four mutations caught (no run-name check, no Host check, stop by killing, no Origin check). Browser check of the page: form errors, output, start and stop."
+code = ["tools/launcher.py", "tools/launcher_ui/index.html", "tools/launcher_ui/launcher.js", "worldsim/server.py", "Start-Simulator.bat", "start-simulator.sh"]
+tests = ["tests/test_launcher.py::TestLauncherCommands::test_commands_are_fixed_and_values_validated", "tests/test_launcher.py::TestLauncherCommands::test_finds_firefox_where_windows_installs_it_and_opens_the_url", "tests/test_launcher.py::TestLauncherHttp::test_api_needs_token_same_origin_and_own_host", "tests/test_launcher.py::TestLauncherHttp::test_runs_a_command_and_streams_its_output", "tests/test_launcher.py::TestLauncherHttp::test_observatory_starts_and_stop_saves_the_run"]
 value_check = "not applicable"
 
 [[entry]]

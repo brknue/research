@@ -29,7 +29,7 @@ def cmd_run(a):
     from .server import serve
     origins = {"myr": a.from_origins, "seed": a.origins_seed if a.origins_seed is not None else a.seed} \
         if a.from_origins is not None else None
-    serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins)
+    serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins, a.stop_on_stdin)
 
 
 def cmd_headless(a):
@@ -89,6 +89,7 @@ def main():
     r.add_argument("--run", default="default")
     r.add_argument("--port", type=int, default=8765)
     r.add_argument("--no-sandbox", action="store_true")
+    r.add_argument("--stop-on-stdin", action="store_true", help="stop and save when the line 'stop' arrives on stdin")
     h = sub.add_parser("headless")
     h.add_argument("--seed", type=int, default=1)
     h.add_argument("--from-origins", type=float, default=None, metavar="MYR",

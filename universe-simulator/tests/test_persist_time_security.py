@@ -434,7 +434,8 @@ class TestIsolation(unittest.TestCase):
 
     def test_http_control_requires_token_and_same_origin(self):
         """Rules: SEC-HTTP-01. Reads work; control without the token, with a wrong token or
-        from another origin is refused; unknown paths are 404."""
+        from another origin is refused; a request naming another host (DNS rebinding) is refused for reads
+        and control; unknown paths are 404."""
         from http.server import ThreadingHTTPServer
         from worldsim.server import make_handler
 
@@ -465,6 +466,11 @@ class TestIsolation(unittest.TestCase):
             self.assertEqual(post({"X-Control-Token": "nope"}), 403)
             self.assertEqual(post({"X-Control-Token": "tok", "Origin": "http://evil.example"}), 403)
             self.assertEqual(post({"X-Control-Token": "tok"}), 200)
+            self.assertEqual(post({"X-Control-Token": "tok", "Host": f"rebind.example:{port}"}), 421)
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(urllib.request.Request(base + "/api/status", headers={"Host": f"rebind.example:{port}"}), timeout=5)
+            self.assertEqual(cm.exception.code, 421)
+            cm.exception.close()
             with self.assertRaises(urllib.error.HTTPError) as cm:
                 urllib.request.urlopen(base + "/api/shutdown", timeout=5)
             cm.exception.close()

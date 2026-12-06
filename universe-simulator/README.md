@@ -9,6 +9,20 @@ The core test case is a short-sighted person who fails to recognise a friend acr
 
 **Where the code lives.** No separate simulator repository was designated, so the code lives in this directory, `universe-simulator/`, on the `universe-simulator` branch of the `research` repository. Nothing outside this directory was changed.
 
+## Easiest way: the launcher
+
+* **Windows:** double-click `Start-Simulator.bat` in the `universe-simulator` folder.
+* **Linux or macOS:** run `./start-simulator.sh` (or `python3 tools/launcher.py`).
+
+A page opens in Firefox (or your default browser if Firefox is not found). Keep the black console window open while you use it.
+
+* **Watch a world:** type a run name and seed, tick "Simulate their origins first" if you want the region of stars in 3D, and press **Start and open in Firefox**. The observatory opens when it is ready. **Stop and save** saves the run; the same run name continues it next time.
+* **Commands:** each box runs one command with the days, seeds and other values you type in: simulate days without the observatory, check everything, the acceptance demonstrations, the comparison with another computer, the long runs, and the origins report. The output appears on the right.
+* **Quit launcher** stops a running observatory (saving it) and closes the launcher. Pressing Ctrl+C in the console window does the same. Closing the console window instead ends the observatory without a save; the run then resumes from its newest keyframe.
+* The launcher only runs this project's own commands, with values it checks first. It listens on this computer only, and other web pages cannot use it.
+
+The commands below do the same things by hand.
+
 ## Quick start (from a clean checkout)
 
 Requirements: Python 3.11 or newer (tested on 3.13.18). No third-party packages. Linux is needed for the operating-system sandbox layers (`unshare`, `setpriv`, `prlimit`). Without them the engine still runs, with only the in-process guard, and the observatory says which layers are active.
@@ -135,7 +149,8 @@ worldsim/           engine (stdlib only)
 observatory/        index.html, app.js, map.js (living map), cosmos.js (3D universe), app.css (no external resources; strict CSP)
 research/           evidence.toml (register), verification.json, INDEX.md (generated)
 tests/              unittest suites; every test names the rules it checks
-tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs, determinism_probe,
+Start-Simulator.bat, start-simulator.sh   double-click starters for the launcher
+tools/              launcher (+ launcher_ui/), reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs, determinism_probe,
                     ui_check.js (optional browser check; needs Node and Playwright)
 docs/               ARCHITECTURE, COVERAGE, PHYSICS_COVERAGE, THREAT_MODEL, acceptance/
 STATUS.md           what works, what is partial, unknowns, next milestones, resume notes

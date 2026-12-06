@@ -81,7 +81,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 | `TIME-LOOP-01` | design | implemented | The engine process owns the live world and serves views between bounded advancement slices. | - | not applicable | `test_speed_independence_and_views` |
 | `REC-REVIEW-01` | design | implemented | Review rebuilds a separate read-only world from the nearest daily keyframe plus deterministic re-simulation; the live world is untouched. | - | not applicable | `test_review_and_branches_leave_live_world`<br>`test_recording_stays_complete_with_a_small_event_window`<br>`test_unsaved_run_resumes_from_keyframe_and_replays_identically` |
 | `REC-BRANCH-01` | design | implemented | Changing an earlier condition creates a named branch from a checkpoint with the intervention recorded; parent files are not modified. | - | not applicable | `test_review_and_branches_leave_live_world`<br>`test_recording_stays_complete_with_a_small_event_window` |
-| `SAVE-FORMAT-01` | design | implemented | Saves are gzip canonical JSON with a checksum, written atomically; a reloaded world is identical to the live one and evolves identically. | - | not applicable | `test_roundtrip_identical_and_continues_identically`<br>`test_interrupted_save_keeps_previous_file`<br>`test_logged_data_is_json_native`<br>`test_event_window_bounds_memory_and_saves_continue_identically`<br>`test_unsaved_run_resumes_from_keyframe_and_replays_identically` |
+| `SAVE-FORMAT-01` | design | implemented | Saves are gzip canonical JSON with a checksum, written atomically; a reloaded world is identical to the live one and evolves identically. | - | not applicable | `test_roundtrip_identical_and_continues_identically`<br>`test_interrupted_save_keeps_previous_file`<br>`test_logged_data_is_json_native`<br>`test_event_window_bounds_memory_and_saves_continue_identically`<br>`test_unsaved_run_resumes_from_keyframe_and_replays_identically`<br>`test_observatory_starts_and_stop_saves_the_run` |
 | `SAVE-MIGRATE-01` | design | implemented | Older save schemas are migrated by registered functions; newer schemas are refused. | - | not applicable | `test_newer_version_refused_and_v0_migrated` |
 
 ### environment
@@ -167,7 +167,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 | `SEC-ACTIONS-01` | design | implemented | Inhabitants act only through typed, validated in-world actions; world modules import nothing that reaches the host. | - | not applicable | `test_actions_whitelist`<br>`test_world_modules_cannot_reach_host` |
 | `SEC-UTTER-01` | design | implemented | Utterance content is inert, length-limited data with a fixed topic list. | - | not applicable | `test_utterance_text_is_inert_data` |
 | `SEC-PROTO-01` | design | implemented | The engine process accepts only listed commands with validated arguments over a JSON-lines pipe. | - | not applicable | `test_engine_protocol_rejects_unknown_and_bad_arguments` |
-| `SEC-HTTP-01` | design | implemented | The observatory binds to 127.0.0.1; controls need a per-session token and same origin; static files come from an allow-list; strict CSP. | - | not applicable | `test_http_control_requires_token_and_same_origin` |
+| `SEC-HTTP-01` | design | implemented | The observatory binds to 127.0.0.1; controls need a per-session token and same origin; requests naming another host are refused (DNS rebinding); static files come from an allow-list; strict CSP. | - | not applicable | `test_http_control_requires_token_and_same_origin` |
 | `SEC-SANDBOX-01` | design | implemented | The engine runs with no network namespace access, as an unprivileged user without capabilities, under resource limits and an empty environment, plus an in-process audit guard. Observed, not just configured, on the test host. | - | not applicable | `test_sandbox_guard_blocks_in_a_child_process` |
 
 ### sky
@@ -195,6 +195,12 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 | `ASTRO-TMS-01` | simplified | implemented | Main-sequence lifetime scales as fuel over luminosity below 7 Msun (10 Gyr for the Sun) and follows a stellar-model table above 9 Msun, joined smoothly. | SRC-SCHALLER-1992 | not yet (GAP: table not compared with Schaller et al.) | `test_sun_luminosity_lifetime_and_ordering` |
 | `ASTRO-LUM-01` | simplified | implemented | Stars brighten during the main sequence following Gough (1981), applied by fractional lifetime to all masses. | SRC-GOUGH-1981 | not yet | `test_gough_brightening` |
 | `ASTRO-IFMR-01` | simplified | implemented | White-dwarf masses follow a linear initial-final relation; neutron stars (8-25 Msun) and black holes (> 25 Msun) use assumed masses. | SRC-KALIRAI-2008 | checked against source text 2026-12-04 (matches); applied up to 8 Msun, beyond the paper's clusters (extrapolation) | `test_remnants`<br>`test_ifmr_matches_kalirai` |
+
+### tools
+
+| ID | Type | Status | Claim | Sources | Value check | Tests |
+|---|---|---|---|---|---|---|
+| `TOOL-LAUNCH-01` | design | implemented | A launcher page runs the simulator's commands with values typed into a form and opens the observatory in Firefox (or the default browser when Firefox is not found). It is a host tool outside every world: inhabitants cannot reach it. | - | not applicable | `test_commands_are_fixed_and_values_validated`<br>`test_finds_firefox_where_windows_installs_it_and_opens_the_url`<br>`test_api_needs_token_same_origin_and_own_host`<br>`test_runs_a_command_and_streams_its_output`<br>`test_observatory_starts_and_stop_saves_the_run` |
 
 ### vision
 

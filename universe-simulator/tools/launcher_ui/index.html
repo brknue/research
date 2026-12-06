@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Launcher page, rule TOOL-LAUNCH-01 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="launcher-token" content="__LAUNCHER_TOKEN__">
+<meta name="color-scheme" content="light dark">
+<title>Simulator launcher</title>
+<link rel="stylesheet" href="/launcher.css">
+</head>
+<body>
+<header class="top">
+  <h1>Universe simulator launcher</h1>
+  <p class="muted">Fill in the boxes and press a button. Everything runs on this computer; nothing is sent anywhere.</p>
+  <button type="button" id="quit" class="quiet">Quit launcher</button>
+</header>
+<main class="grid">
+  <div class="col">
+    <section aria-labelledby="h-watch" class="card main-card">
+      <h2 id="h-watch">Watch a world</h2>
+      <form id="f-obs" novalidate>
+        <div class="row">
+          <label>Run name <input name="run" value="default" list="runs" required pattern="[A-Za-z0-9_\-]{1,40}" autocomplete="off"></label>
+          <label>Seed <input name="seed" type="number" min="0" step="1" value="1" inputmode="numeric"></label>
+        </div>
+        <p class="hint">Use the same run name to continue a world. A new name starts a new world. Names you have used: <span id="runlist">none yet</span>.</p>
+        <fieldset>
+          <legend>Where the star and planet come from</legend>
+          <label class="check"><input type="checkbox" name="from_origins"> Simulate their origins first (needed for the region of stars in 3D)</label>
+          <div class="row origins">
+            <label>Million years of origins <input name="myr" type="number" min="1" max="5000" step="1" value="300"></label>
+            <label>Origins seed (optional) <input name="origins_seed" type="number" min="0" step="1" placeholder="same as seed"></label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <label>Open on
+            <select name="view"><option value="map">Living map</option><option value="cosmos">Universe in 3D</option></select>
+          </label>
+          <label>Port <input name="port" type="number" min="1024" max="65535" value="8765"></label>
+        </div>
+        <div class="buttons">
+          <button type="submit" class="primary" id="obs-start">Start and open in Firefox</button>
+          <button type="button" id="obs-open">Open again</button>
+          <button type="button" id="obs-stop">Stop and save</button>
+        </div>
+        <p id="obs-status" class="status" role="status">Not running.</p>
+      </form>
+    </section>
+
+    <section aria-labelledby="h-cmd" class="card">
+      <h2 id="h-cmd">Commands</h2>
+      <p class="hint">One command runs at a time. Its output appears on the right.</p>
+
+      <form class="cmd" data-action="headless" novalidate>
+        <h3>Simulate days without the observatory</h3>
+        <div class="row">
+          <label>Days <input name="days" type="number" min="0.01" max="3650" step="any" value="7"></label>
+          <label>Seed <input name="seed" type="number" min="0" step="1" value="1"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="from_origins"> Star and planet from origins</label>
+        <label class="origins-inline">Million years <input name="myr" type="number" min="1" max="5000" value="300"></label>
+        <p class="hint">Prints the speed, event count and both state hashes. About 1 second per simulated day.</p>
+        <button type="submit">Run</button>
+      </form>
+
+      <form class="cmd" data-action="verify" novalidate>
+        <h3>Check everything</h3>
+        <p class="hint">All tests, the reference case and the research links. About 1 minute.</p>
+        <button type="submit">Run</button>
+      </form>
+
+      <form class="cmd" data-action="acceptance" novalidate>
+        <h3>Acceptance demonstrations A–H</h3>
+        <label class="check"><input type="checkbox" name="quick" checked> Quick mode</label>
+        <p class="hint">About 5 minutes. The report goes to data/reports/acceptance.</p>
+        <button type="submit">Run</button>
+      </form>
+
+      <form class="cmd" data-action="probe" novalidate>
+        <h3>Compare this computer with the reference</h3>
+        <div class="row"><label>Days <input name="days" type="number" min="1" max="60" step="1" value="7"></label></div>
+        <label class="check"><input type="checkbox" name="compare" checked> Compare with the Linux reference</label>
+        <p class="hint">Shows whether this computer simulates the same events. About 6 seconds for 7 days.</p>
+        <button type="submit">Run</button>
+      </form>
+
+      <form class="cmd" data-action="long_runs" novalidate>
+        <h3>Long runs (8 pre-registered seeds)</h3>
+        <div class="row">
+          <label>Parallel jobs <input name="jobs" type="number" min="1" max="64" step="1" value="4"></label>
+          <label>Days (optional) <input name="days" type="number" min="1" max="3650" step="1" placeholder="90"></label>
+        </div>
+        <p class="hint">90 days each by default: about 4 minutes with 4 jobs. The report goes to data/reports/runs.</p>
+        <button type="submit">Run</button>
+      </form>
+
+      <form class="cmd" data-action="origins" novalidate>
+        <h3>Origins report</h3>
+        <div class="row">
+          <label>Seed <input name="seed" type="number" min="0" step="1" value="1"></label>
+          <label>Million years <input name="myr" type="number" min="1" max="5000" step="1" value="1000"></label>
+        </div>
+        <p class="hint">Simulates a star-forming region and lists its stars and planets. About 12 seconds for 1000.</p>
+        <button type="submit">Run</button>
+      </form>
+
+      <form class="cmd" data-action="setup" novalidate>
+        <h3>First-time setup check</h3>
+        <button type="submit">Run</button>
+      </form>
+    </section>
+  </div>
+
+  <section aria-labelledby="h-out" class="card out-card">
+    <div class="out-head">
+      <h2 id="h-out">Output</h2>
+      <div class="buttons">
+        <button type="button" id="task-stop">Stop command</button>
+        <button type="button" id="clear">Clear view</button>
+      </div>
+    </div>
+    <p id="task-status" class="status" role="status">No command running.</p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <pre id="out" tabindex="0" aria-label="Command output"></pre>
+  </section>
+</main>
+<datalist id="runs"></datalist>
+<script src="/launcher.js"></script>
+</body>
+</html>
