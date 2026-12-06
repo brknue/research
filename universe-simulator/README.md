@@ -56,6 +56,12 @@ python3 -m worldsim headless --seed 1 --days 7
 This runs the world with rendering disabled and prints the speed and state hash.
 
 ```bash
+python3 tools/long_runs.py --jobs 4
+```
+
+This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `docs/runs/LONG_REPORT.md`. It takes about 3.5 minutes on 4 cores, with each process peaking near 1 GB, because the event history is kept in memory (about 12 MB per simulated day).
+
+```bash
 python3 -m worldsim origins --seed 1 --myr 1000
 ```
 

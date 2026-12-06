@@ -83,7 +83,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 | `ENV-WEATHER-01` | simplified | implemented | Daily rain occurrence follows a seasonal two-state Markov chain; amounts are exponential. | SRC-RICHARDSON-1981 | not applicable | `test_weather_season_water_and_crops`<br>`test_world_uses_the_bridged_system_and_its_own_year` |
 | `ENV-TEMP-01` | design | implemented | Daily mean temperature relaxes (30 days) toward a linear function of the day's top-of-atmosphere insolation, producing a lagged seasonal cycle. | - | not applicable | `test_weather_season_water_and_crops` |
 | `ENV-WATER-01` | design | implemented | The well is a storage bucket: rain recharge minus withdrawals and drainage, bounded by capacity; people learn its level only by looking or being told. | - | not applicable | `test_weather_season_water_and_crops` |
-| `ENV-CROP-01` | design | implemented | Garden produce grows with temperature above 5 C and soil moisture. | - | not applicable | `test_weather_season_water_and_crops` |
+| `ENV-CROP-01` | design | implemented | Field produce grows with temperature above 5 C and soil moisture and is stored in a granary that feeds the settlement through winter. | - | not applicable | `test_weather_season_water_and_crops`<br>`test_food_supply_feeds_the_settlement_through_winters` |
 
 ### hearing
 
@@ -141,7 +141,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `MIND-REL-01` | design | implemented | Relationships are directed and multi-dimensional (familiarity, affection, trust in promises as a kept/broken count pair, resentment, gratitude, dependence, commitment); every change is logged with its cause. | - | not applicable | `test_relationship_changes_logged_and_promise_counts`<br>`test_resentment_fades_and_increments_diminish` |
+| `MIND-REL-01` | design | implemented | Relationships are directed and multi-dimensional (familiarity, affection, trust in promises as a kept/broken count pair, resentment, gratitude, dependence, commitment); every change is logged with its cause. | - | not applicable | `test_relationship_changes_logged_and_promise_counts`<br>`test_resentment_fades_and_increments_diminish`<br>`test_affection_fades_without_contact` |
 
 ### scenario
 

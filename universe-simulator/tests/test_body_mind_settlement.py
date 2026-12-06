@@ -1,5 +1,6 @@
 """Body, illness, mind and settlement: unit and integration checks."""
 import collections
+import math
 import statistics
 import unittest
 
@@ -101,6 +102,21 @@ class TestMind(unittest.TestCase):
         m.record_promise(9, 2, False, 14)
         self.assertEqual(m.r(2)["trust_promises"], [2.0, 2.0])
 
+    def test_affection_fades_without_contact(self):
+        """Rules: MIND-REL-01. Like resentment, affection relaxes towards zero (tau 90 days), so
+        frequent contact settles below the ceiling instead of reaching 0.99+ (found in 90-day runs)."""
+        from worldsim.world import mind as M
+        m = Mind()
+        m.adjust(0, 2, "affection", 0.8, None, "seed")
+        m.relax_resentment(1440, 90.0)
+        self.assertAlmostEqual(m.r(2)["affection"], 0.8 * math.exp(-1), places=4)
+        a = 0.0
+        for _ in range(365):          # ten saturating increments of 0.02 a day, then a day's fading
+            for _ in range(10):
+                a += 0.02 * (1.0 - a)
+            a *= math.exp(-1 / M.AFFECTION_TAU_DAYS)
+        self.assertLess(a, 0.99)
+
     def test_resentment_fades_and_increments_diminish(self):
         """Rules: MIND-REL-01. Without new grievances resentment relaxes with time constant
         RESENTMENT_TAU_DAYS, and each relaxation is logged. Grievance increments shrink as
@@ -176,6 +192,32 @@ class TestSettlement(unittest.TestCase):
         for a, b in zip(recs, recs[1:]):
             if b["temp_c"] <= 5.0:
                 self.assertLessEqual(b["garden_kcal"], a["garden_kcal"] + 1)
+
+    def test_food_supply_feeds_the_settlement_through_winters(self):
+        """Rules: ENV-CROP-01. Design check of the food budget, which the 90-day smoke runs showed
+        was about 30 times too small (everyone stopped eating after a week). Ten residents draw
+        20,000 kcal a day from the spring start for three years with no rationing or trade: the
+        median yearly harvest exceeds the need by at least 10 percent, and at most 1 of 40 weather
+        sequences empties the granary (design target: fewer than 2 in 100)."""
+        need_day = 10 * 2000.0
+        s = sky.StarSystem()
+        ratios, empty = [], 0
+        for seed in range(2, 42):
+            env = S.new_env(s, 120 * 1440)
+            rng = Stream(key_hash(seed, "env"))
+            produced, lowest = 0.0, env["garden_kcal"]
+            for d in range(120, 120 + 3 * 365):
+                before = env["garden_kcal"]
+                S.env_daily(env, s, d * 1440, rng)
+                produced += env["garden_kcal"] - before * (1.0 - S.GRANARY_LOSS_PER_DAY)
+                env["garden_kcal"] -= need_day
+                lowest = min(lowest, env["garden_kcal"])
+                if (d - 120) % 365 == 364:
+                    ratios.append(produced / (need_day * 365))
+                    produced = 0.0
+            empty += lowest < 0
+        self.assertGreaterEqual(statistics.median(ratios), 1.1)
+        self.assertLessEqual(empty, 1)
 
 
 if __name__ == "__main__":

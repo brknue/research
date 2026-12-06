@@ -1,0 +1,1008 @@
+{
+ "preregistration": {
+  "registered": "2026-12-06, committed and pushed before any run with these seeds was made or inspected",
+  "purpose": "Check whether ordinary life in Riverbend stays plausible over months, not 14 days: no runaway relationships, no silent starvation or thirst, no collapse of resources or activity, and report what happened without selecting runs.",
+  "seeds": [
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28
+  ],
+  "days": 90,
+  "excluded_seeds": "1 and 2 (development), 11-15 (acceptance G). Seed 1 was run for 60 days only to measure time and memory (2.2 s and 12 MB per simulated day); its outcomes were not inspected.",
+  "scenario": "riverbend-v1, default config: ordinary control, weather-pain hypothesis off, imported infections 1/90 per day, start day 120, Sun-like default star",
+  "sampling": "state sampled at the end of every simulated day; event counts per 7-day week",
+  "measures": {
+   "M1_relationship_saturation": {
+    "what": "directed pairs with resentment > 0.95 or affection > 0.99 on day 90",
+    "decision": "any such pair in any run is reported as a defect candidate and investigated"
+   },
+   "M2_resentment_trend": {
+    "what": "per run, the maximum resentment over all pairs at the end of each week; least-squares slope over weeks 9-12",
+    "decision": "a slope above +0.02 per week in more than half the runs is reported as a defect candidate (no settling)"
+   },
+   "M3_subsistence": {
+    "what": "per person, days on which the end-of-day energy deficit exceeds 2500 kcal or the water deficit exceeds 3 L",
+    "decision": "any person with 3 or more consecutive such days is reported as a defect candidate unless the event log shows an in-world cause (illness, empty stores)"
+   },
+   "M4_resources": {
+    "what": "end-of-day well level, garden and market food",
+    "decision": "well at 0 L for 3 or more consecutive days, or market and garden food both at 0, is reported"
+   },
+   "M5_activity_stationarity": {
+    "what": "events in week 12 divided by events in week 4",
+    "decision": "a ratio outside 0.5-2.0 in any run is reported (drift or collapse)"
+   },
+   "M6_emergent_counts": {
+    "what": "counts of the same notable event kinds as acceptance G, per run, with the number of runs in which each occurs",
+    "decision": "descriptive only; a kind occurring in one run only is labelled an anecdote"
+   },
+   "M7_imported_infections": {
+    "what": "number of runs with at least one infection",
+    "decision": "compared with the Poisson expectation for rate 1/90 per day over 90 days (P(at least one) = 1 - e^-1 = 0.63, so about 5 of 8 runs); reported, not judged"
+   },
+   "M8_determinism": {
+    "what": "seed 21 rerun in a separate process for 30 days",
+    "decision": "state hash must equal the hash of the first run at day 30"
+   }
+  },
+  "note": "Outcomes are reported whatever they are. If a measure reveals a defect, the fix is made afterwards and the pre-registered runs are repeated and reported both before and after; the original numbers are not overwritten."
+ },
+ "seeds": [
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28
+ ],
+ "days": 90,
+ "as_registered": true,
+ "date": "2026-12-06",
+ "env": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Python 3.13.18",
+ "wall_s": 191.9,
+ "runs": [
+  {
+   "seed": 21,
+   "wall_s": 75.0,
+   "events": 152976,
+   "counts": {
+    "missed_greeting_interpreted": 220,
+    "grievance_answered": 110,
+    "identity_revised": 82,
+    "infection": 9,
+    "help_given": 1,
+    "help_offered": 2,
+    "help_declined": 1,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 255,
+    "followed_story": 255,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 0,
+    "preference_changed": 15,
+    "near_work_difficult": 0,
+    "felt_unwell": 104,
+    "visited": 1335,
+    "answered_call": 165,
+    "asked_companion": 95,
+    "declined_talk": 1307
+   },
+   "state_hash": "830c1c2ccb5357096cbc646a466764ec393cda546f346317098c76ac97dac27f",
+   "hash_day30": "866b843ec5893b5b6ca31c4ed42229ddf916b597a7a710f50d521e4b0d819d2f"
+  },
+  {
+   "seed": 22,
+   "wall_s": 81.1,
+   "events": 170684,
+   "counts": {
+    "missed_greeting_interpreted": 173,
+    "grievance_answered": 92,
+    "identity_revised": 85,
+    "infection": 3,
+    "help_given": 1,
+    "help_offered": 1,
+    "help_declined": 0,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 339,
+    "followed_story": 339,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 1,
+    "preference_changed": 19,
+    "near_work_difficult": 0,
+    "felt_unwell": 43,
+    "visited": 683,
+    "answered_call": 153,
+    "asked_companion": 114,
+    "declined_talk": 1160
+   },
+   "state_hash": "f31f04877fd2bce78456dcca8f07750b22c5be54aa95255e534276e127d27174",
+   "hash_day30": "08265beb74a894edf5392641d7b7b70a6ba47358552a2338af0f4fa9364431ac"
+  },
+  {
+   "seed": 23,
+   "wall_s": 82.7,
+   "events": 166670,
+   "counts": {
+    "missed_greeting_interpreted": 182,
+    "grievance_answered": 95,
+    "identity_revised": 77,
+    "infection": 4,
+    "help_given": 1,
+    "help_offered": 2,
+    "help_declined": 1,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 265,
+    "followed_story": 265,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 2,
+    "preference_changed": 11,
+    "near_work_difficult": 0,
+    "felt_unwell": 40,
+    "visited": 754,
+    "answered_call": 129,
+    "asked_companion": 106,
+    "declined_talk": 1146
+   },
+   "state_hash": "bcf7d1ddf1375347b0122704ad9c823249667bcd587e6609aaae9d2a0d81c637",
+   "hash_day30": "d3915bebcfcce3373856c4e1f5b5e50a428246ff2af8e882ca2cb9faa38a459d"
+  },
+  {
+   "seed": 24,
+   "wall_s": 81.2,
+   "events": 173549,
+   "counts": {
+    "missed_greeting_interpreted": 164,
+    "grievance_answered": 85,
+    "identity_revised": 96,
+    "infection": 0,
+    "help_given": 0,
+    "help_offered": 0,
+    "help_declined": 0,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 385,
+    "followed_story": 385,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 5,
+    "preference_changed": 20,
+    "near_work_difficult": 0,
+    "felt_unwell": 0,
+    "visited": 492,
+    "answered_call": 142,
+    "asked_companion": 133,
+    "declined_talk": 1067
+   },
+   "state_hash": "36df7b410f8a4e254da20741d01060989c4f3fe26f07b4feb88302cb60521196",
+   "hash_day30": "c0ae9dbb7afb332e107185e8575bda0c3440f8f9e734bbe1626c12d09c79c52e"
+  },
+  {
+   "seed": 25,
+   "wall_s": 86.4,
+   "events": 170794,
+   "counts": {
+    "missed_greeting_interpreted": 197,
+    "grievance_answered": 111,
+    "identity_revised": 98,
+    "infection": 0,
+    "help_given": 0,
+    "help_offered": 0,
+    "help_declined": 0,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 180,
+    "followed_story": 180,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 1,
+    "preference_changed": 12,
+    "near_work_difficult": 0,
+    "felt_unwell": 0,
+    "visited": 398,
+    "answered_call": 163,
+    "asked_companion": 123,
+    "declined_talk": 1323
+   },
+   "state_hash": "54fd3827dab3846506b1a830284b863cfb2ff6db5209390af04570dfca9ca6a8",
+   "hash_day30": "e34bae986b02b2060503542d2cd9cf57c1e1295577b2edb4504341f42c6ac3bd"
+  },
+  {
+   "seed": 26,
+   "wall_s": 69.0,
+   "events": 155531,
+   "counts": {
+    "missed_greeting_interpreted": 111,
+    "grievance_answered": 53,
+    "identity_revised": 73,
+    "infection": 4,
+    "help_given": 2,
+    "help_offered": 2,
+    "help_declined": 0,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 175,
+    "followed_story": 175,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 4,
+    "preference_changed": 8,
+    "near_work_difficult": 0,
+    "felt_unwell": 46,
+    "visited": 1661,
+    "answered_call": 136,
+    "asked_companion": 93,
+    "declined_talk": 1004
+   },
+   "state_hash": "94bf56fa739d79aa762b21df7e93d4132ad56f4599c0e471dbd6f17d2136867a",
+   "hash_day30": "29504045f4616f76ba14120d30405593b4e63736a05a4bbe53406e8616def39b"
+  },
+  {
+   "seed": 27,
+   "wall_s": 63.6,
+   "events": 147868,
+   "counts": {
+    "missed_greeting_interpreted": 137,
+    "grievance_answered": 76,
+    "identity_revised": 56,
+    "infection": 7,
+    "help_given": 3,
+    "help_offered": 5,
+    "help_declined": 3,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 183,
+    "followed_story": 183,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 2,
+    "preference_changed": 8,
+    "near_work_difficult": 0,
+    "felt_unwell": 78,
+    "visited": 2531,
+    "answered_call": 119,
+    "asked_companion": 72,
+    "declined_talk": 874
+   },
+   "state_hash": "9d76ef3c699bdb5d260277c618b50c8a7151b3dac49d70a9755f764df68f8bd1",
+   "hash_day30": "35c021979ddced940f929b99ecc9571c250d422c99b9c4a25fc2cc00c48b3ac7"
+  },
+  {
+   "seed": 28,
+   "wall_s": 64.9,
+   "events": 146779,
+   "counts": {
+    "missed_greeting_interpreted": 135,
+    "grievance_answered": 67,
+    "identity_revised": 53,
+    "infection": 9,
+    "help_given": 3,
+    "help_offered": 4,
+    "help_declined": 2,
+    "glasses_made": 0,
+    "lens_order_answer": 0,
+    "took_seat": 211,
+    "followed_story": 211,
+    "read_sign": 9,
+    "path_not_as_expected": 0,
+    "habit_changed": 1,
+    "preference_changed": 12,
+    "near_work_difficult": 0,
+    "felt_unwell": 109,
+    "visited": 2143,
+    "answered_call": 117,
+    "asked_companion": 68,
+    "declined_talk": 1032
+   },
+   "state_hash": "e6783fc3f1b4daf50e7c650e1c5be8403d4b0b9c09d1618fb098eb7e500a8adb",
+   "hash_day30": "0a928e6c3d5799ccd5483a89e45cbb02d604a38f7824d326fa86f908a29dcb1d"
+  }
+ ],
+ "measures": {
+  "M1_relationship_saturation": {
+   "pairs": [],
+   "defect_candidate": false
+  },
+  "M2_resentment_trend": {
+   "runs": [
+    {
+     "seed": 21,
+     "weekly_max_resentment": [
+      0.522,
+      0.7,
+      0.67,
+      0.635,
+      0.638,
+      0.71,
+      0.679,
+      0.571,
+      0.587,
+      0.421,
+      0.475,
+      0.589
+     ],
+     "slope_last_4_weeks": 0.0061
+    },
+    {
+     "seed": 22,
+     "weekly_max_resentment": [
+      0.539,
+      0.664,
+      0.476,
+      0.349,
+      0.659,
+      0.442,
+      0.584,
+      0.598,
+      0.536,
+      0.491,
+      0.457,
+      0.5
+     ],
+     "slope_last_4_weeks": -0.0144
+    },
+    {
+     "seed": 23,
+     "weekly_max_resentment": [
+      0.338,
+      0.207,
+      0.388,
+      0.555,
+      0.687,
+      0.545,
+      0.507,
+      0.595,
+      0.514,
+      0.568,
+      0.62,
+      0.505
+     ],
+     "slope_last_4_weeks": 0.0024
+    },
+    {
+     "seed": 24,
+     "weekly_max_resentment": [
+      0.294,
+      0.422,
+      0.651,
+      0.467,
+      0.576,
+      0.629,
+      0.577,
+      0.568,
+      0.537,
+      0.567,
+      0.631,
+      0.549
+     ],
+     "slope_last_4_weeks": 0.0101
+    },
+    {
+     "seed": 25,
+     "weekly_max_resentment": [
+      0.48,
+      0.561,
+      0.457,
+      0.46,
+      0.503,
+      0.604,
+      0.531,
+      0.611,
+      0.601,
+      0.599,
+      0.521,
+      0.58
+     ],
+     "slope_last_4_weeks": -0.0142
+    },
+    {
+     "seed": 26,
+     "weekly_max_resentment": [
+      0.258,
+      0.221,
+      0.303,
+      0.386,
+      0.501,
+      0.545,
+      0.573,
+      0.41,
+      0.382,
+      0.537,
+      0.467,
+      0.54
+     ],
+     "slope_last_4_weeks": 0.0404
+    },
+    {
+     "seed": 27,
+     "weekly_max_resentment": [
+      0.19,
+      0.548,
+      0.669,
+      0.422,
+      0.657,
+      0.619,
+      0.391,
+      0.459,
+      0.696,
+      0.6,
+      0.496,
+      0.635
+     ],
+     "slope_last_4_weeks": -0.0285
+    },
+    {
+     "seed": 28,
+     "weekly_max_resentment": [
+      0.222,
+      0.509,
+      0.51,
+      0.541,
+      0.388,
+      0.278,
+      0.378,
+      0.47,
+      0.614,
+      0.62,
+      0.52,
+      0.484
+     ],
+     "slope_last_4_weeks": -0.0488
+    }
+   ],
+   "runs_rising_over_0_02": 1,
+   "defect_candidate": false
+  },
+  "M3_subsistence": {
+   "people_with_flagged_days": [],
+   "streaks_of_3_or_more": [],
+   "defect_candidate": false
+  },
+  "M4_resources": {
+   "runs": [
+    {
+     "seed": 21,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 8803,
+     "well_l_end": 11562,
+     "market_kcal_min": 15000,
+     "garden_kcal_min": 3087020
+    },
+    {
+     "seed": 22,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 8948,
+     "well_l_end": 11596,
+     "market_kcal_min": 20000,
+     "garden_kcal_min": 3087020
+    },
+    {
+     "seed": 23,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 8701,
+     "well_l_end": 11387,
+     "market_kcal_min": 15000,
+     "garden_kcal_min": 2954082
+    },
+    {
+     "seed": 24,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 9348,
+     "well_l_end": 11527,
+     "market_kcal_min": 15000,
+     "garden_kcal_min": 3083550
+    },
+    {
+     "seed": 25,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 8975,
+     "well_l_end": 12000,
+     "market_kcal_min": 25000,
+     "garden_kcal_min": 3081195
+    },
+    {
+     "seed": 26,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 9924,
+     "well_l_end": 11890,
+     "market_kcal_min": 15000,
+     "garden_kcal_min": 3086785
+    },
+    {
+     "seed": 27,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 8597,
+     "well_l_end": 11963,
+     "market_kcal_min": 30000,
+     "garden_kcal_min": 3087020
+    },
+    {
+     "seed": 28,
+     "well_empty_longest_streak": 0,
+     "days_no_garden_or_market_food": 0,
+     "well_l_min": 8532,
+     "well_l_end": 11926,
+     "market_kcal_min": 15000,
+     "garden_kcal_min": 3087020
+    }
+   ],
+   "defect_candidate": false
+  },
+  "M5_activity_stationarity": {
+   "runs": [
+    {
+     "seed": 21,
+     "events_per_week": [
+      12430,
+      12902,
+      12408,
+      13152,
+      12846,
+      13141,
+      13506,
+      12785,
+      10817,
+      10483,
+      9788,
+      9708
+     ],
+     "week12_over_week4": 0.738
+    },
+    {
+     "seed": 22,
+     "events_per_week": [
+      12849,
+      12860,
+      12621,
+      14052,
+      12912,
+      15073,
+      15180,
+      13672,
+      13734,
+      13409,
+      12696,
+      11697
+     ],
+     "week12_over_week4": 0.832
+    },
+    {
+     "seed": 23,
+     "events_per_week": [
+      13244,
+      12634,
+      13675,
+      13638,
+      13360,
+      13569,
+      12809,
+      13579,
+      13107,
+      14127,
+      13010,
+      10557
+     ],
+     "week12_over_week4": 0.774
+    },
+    {
+     "seed": 24,
+     "events_per_week": [
+      12535,
+      13110,
+      13234,
+      13073,
+      13620,
+      14473,
+      13596,
+      13652,
+      14243,
+      14454,
+      13396,
+      13892
+     ],
+     "week12_over_week4": 1.063
+    },
+    {
+     "seed": 25,
+     "events_per_week": [
+      12283,
+      12875,
+      11651,
+      13314,
+      13434,
+      14376,
+      13645,
+      13263,
+      14502,
+      14033,
+      13435,
+      13373
+     ],
+     "week12_over_week4": 1.004
+    },
+    {
+     "seed": 26,
+     "events_per_week": [
+      12920,
+      11634,
+      12354,
+      13036,
+      14283,
+      12576,
+      11243,
+      11554,
+      11246,
+      12096,
+      11643,
+      11427
+     ],
+     "week12_over_week4": 0.877
+    },
+    {
+     "seed": 27,
+     "events_per_week": [
+      12592,
+      12450,
+      13569,
+      12873,
+      12835,
+      11472,
+      10316,
+      10154,
+      10851,
+      10234,
+      10447,
+      10535
+     ],
+     "week12_over_week4": 0.818
+    },
+    {
+     "seed": 28,
+     "events_per_week": [
+      12980,
+      11164,
+      11254,
+      11616,
+      12296,
+      11026,
+      11963,
+      12934,
+      12294,
+      9040,
+      10149,
+      10700
+     ],
+     "week12_over_week4": 0.921
+    }
+   ],
+   "defect_candidate": false
+  },
+  "M6_emergent_counts": {
+   "kinds": {
+    "missed_greeting_interpreted": {
+     "per_run": [
+      220,
+      173,
+      182,
+      164,
+      197,
+      111,
+      137,
+      135
+     ],
+     "runs_with_any": 8
+    },
+    "grievance_answered": {
+     "per_run": [
+      110,
+      92,
+      95,
+      85,
+      111,
+      53,
+      76,
+      67
+     ],
+     "runs_with_any": 8
+    },
+    "identity_revised": {
+     "per_run": [
+      82,
+      85,
+      77,
+      96,
+      98,
+      73,
+      56,
+      53
+     ],
+     "runs_with_any": 8
+    },
+    "infection": {
+     "per_run": [
+      9,
+      3,
+      4,
+      0,
+      0,
+      4,
+      7,
+      9
+     ],
+     "runs_with_any": 6
+    },
+    "help_given": {
+     "per_run": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      3,
+      3
+     ],
+     "runs_with_any": 6
+    },
+    "help_offered": {
+     "per_run": [
+      2,
+      1,
+      2,
+      0,
+      0,
+      2,
+      5,
+      4
+     ],
+     "runs_with_any": 6
+    },
+    "help_declined": {
+     "per_run": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      3,
+      2
+     ],
+     "runs_with_any": 4
+    },
+    "glasses_made": {
+     "per_run": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "runs_with_any": 0
+    },
+    "lens_order_answer": {
+     "per_run": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "runs_with_any": 0
+    },
+    "took_seat": {
+     "per_run": [
+      255,
+      339,
+      265,
+      385,
+      180,
+      175,
+      183,
+      211
+     ],
+     "runs_with_any": 8
+    },
+    "followed_story": {
+     "per_run": [
+      255,
+      339,
+      265,
+      385,
+      180,
+      175,
+      183,
+      211
+     ],
+     "runs_with_any": 8
+    },
+    "read_sign": {
+     "per_run": [
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9
+     ],
+     "runs_with_any": 8
+    },
+    "path_not_as_expected": {
+     "per_run": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "runs_with_any": 0
+    },
+    "habit_changed": {
+     "per_run": [
+      0,
+      1,
+      2,
+      5,
+      1,
+      4,
+      2,
+      1
+     ],
+     "runs_with_any": 7
+    },
+    "preference_changed": {
+     "per_run": [
+      15,
+      19,
+      11,
+      20,
+      12,
+      8,
+      8,
+      12
+     ],
+     "runs_with_any": 8
+    },
+    "near_work_difficult": {
+     "per_run": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "runs_with_any": 0
+    },
+    "felt_unwell": {
+     "per_run": [
+      104,
+      43,
+      40,
+      0,
+      0,
+      46,
+      78,
+      109
+     ],
+     "runs_with_any": 6
+    },
+    "visited": {
+     "per_run": [
+      1335,
+      683,
+      754,
+      492,
+      398,
+      1661,
+      2531,
+      2143
+     ],
+     "runs_with_any": 8
+    },
+    "answered_call": {
+     "per_run": [
+      165,
+      153,
+      129,
+      142,
+      163,
+      136,
+      119,
+      117
+     ],
+     "runs_with_any": 8
+    },
+    "asked_companion": {
+     "per_run": [
+      95,
+      114,
+      106,
+      133,
+      123,
+      93,
+      72,
+      68
+     ],
+     "runs_with_any": 8
+    },
+    "declined_talk": {
+     "per_run": [
+      1307,
+      1160,
+      1146,
+      1067,
+      1323,
+      1004,
+      874,
+      1032
+     ],
+     "runs_with_any": 8
+    }
+   },
+   "in_every_run": [
+    "missed_greeting_interpreted",
+    "grievance_answered",
+    "identity_revised",
+    "took_seat",
+    "followed_story",
+    "read_sign",
+    "preference_changed",
+    "visited",
+    "answered_call",
+    "asked_companion",
+    "declined_talk"
+   ],
+   "anecdote_one_run_only": [],
+   "never": [
+    "glasses_made",
+    "lens_order_answer",
+    "path_not_as_expected",
+    "near_work_difficult"
+   ]
+  },
+  "M7_imported_infections": {
+   "runs_with_infection": 6,
+   "runs": 8,
+   "expected": 5.06,
+   "note": "infection counts include onward transmission, so runs with any infection is the comparable quantity"
+  },
+  "M8_determinism": {
+   "seed": 21,
+   "hash_day30_first_run": "866b843ec5893b5b6ca31c4ed42229ddf916b597a7a710f50d521e4b0d819d2f",
+   "hash_day30_rerun": "866b843ec5893b5b6ca31c4ed42229ddf916b597a7a710f50d521e4b0d819d2f",
+   "pass": true
+  }
+ }
+}

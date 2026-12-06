@@ -140,15 +140,11 @@
     "options": [
      [
       "sleep",
-      -0.9633
+      -0.9604
      ],
      [
-      "drink",
-      0.66
-     ],
-     [
-      "collect_food",
-      1.2
+      "eat",
+      0.6694
      ],
      [
       "market",
@@ -156,18 +152,18 @@
      ],
      [
       "visit_friend",
-      0.0141
+      0.0132
      ],
      [
       "rest",
-      0.4294
+      0.1048
      ],
      [
       "idle",
       0.15
      ]
     ],
-    "chosen": "collect_food",
+    "chosen": "eat",
     "inputs": {
      "infeasible": {
       "attend_gathering": "no usable route to the hall (as the person believes)"
@@ -178,7 +174,7 @@
    "attended": false,
    "hall_travel_events": [
     [
-     182521,
+     182487,
      "travel_started",
      {
       "to": "home_4",
@@ -187,46 +183,46 @@
       ],
       "planned_s": 111.9,
       "steps": 0,
-      "for": "drink",
-      "decision": 6254,
+      "for": "eat",
+      "decision": 5889,
       "decision_record": {
-       "id": 6254,
-       "t": 182521,
+       "id": 5889,
+       "t": 182487,
        "situation": "next activity",
        "options": [
         {
          "action": "sleep",
-         "utility": -0.8732,
+         "utility": -0.9604,
          "terms": {
-          "sleep_pressure": 0.529,
+          "sleep_pressure": 0.508,
           "night": false
          }
         },
         {
-         "action": "drink",
-         "utility": 0.75,
+         "action": "eat",
+         "utility": 0.6694,
          "terms": {
-          "thirst_l": 0.63
+          "hunger_kcal": 469
          }
         },
         {
          "action": "market",
-         "utility": 0.3737,
+         "utility": 0.375,
          "terms": {}
         },
         {
          "action": "visit_friend",
-         "utility": 0.0104,
+         "utility": 0.0132,
          "terms": {
           "friend": 1
          }
         },
         {
          "action": "rest",
-         "utility": 0.4792,
+         "utility": 0.1048,
          "terms": {
-          "fatigue": 0.3144,
-          "unwell": 0.0013,
+          "fatigue": 0.004,
+          "unwell": 0.0,
           "pain": 0.0
          }
         },
@@ -236,7 +232,68 @@
          "terms": {}
         }
        ],
-       "chosen": "drink",
+       "chosen": "eat",
+       "inputs": {
+        "infeasible": {
+         "attend_gathering": "no usable route to the hall (as the person believes)"
+        }
+       }
+      }
+     }
+    ],
+    [
+     182509,
+     "travel_started",
+     {
+      "to": "square",
+      "route": [
+       "lane_4"
+      ],
+      "planned_s": 111.9,
+      "steps": 0,
+      "for": "market",
+      "decision": 5929,
+      "decision_record": {
+       "id": 5929,
+       "t": 182509,
+       "situation": "next activity",
+       "options": [
+        {
+         "action": "sleep",
+         "utility": -0.8963,
+         "terms": {
+          "sleep_pressure": 0.521,
+          "night": false
+         }
+        },
+        {
+         "action": "market",
+         "utility": 0.3652,
+         "terms": {}
+        },
+        {
+         "action": "visit_friend",
+         "utility": 0.0065,
+         "terms": {
+          "friend": 1
+         }
+        },
+        {
+         "action": "rest",
+         "utility": 0.1515,
+         "terms": {
+          "fatigue": 0.0307,
+          "unwell": 0.0098,
+          "pain": 0.0
+         }
+        },
+        {
+         "action": "idle",
+         "utility": 0.15,
+         "terms": {}
+        }
+       ],
+       "chosen": "market",
        "inputs": {
         "infeasible": {
          "attend_gathering": "no usable route to the hall (as the person believes)"
@@ -254,15 +311,11 @@
     "options": [
      [
       "sleep",
-      -0.9633
+      -0.9604
      ],
      [
-      "drink",
-      0.66
-     ],
-     [
-      "collect_food",
-      1.2
+      "eat",
+      0.6694
      ],
      [
       "market",
@@ -270,104 +323,27 @@
      ],
      [
       "visit_friend",
-      0.0141
+      0.0132
      ],
      [
       "attend_gathering",
-      0.584
+      0.5741
      ],
      [
       "rest",
-      0.4294
+      0.1048
      ],
      [
       "idle",
       0.15
      ]
     ],
-    "chosen": "collect_food",
+    "chosen": "eat",
     "inputs": {}
    },
    "attend_option_offered": true,
-   "attended": true,
-   "hall_travel_events": [
-    [
-     182526,
-     "travel_started",
-     {
-      "to": "hall",
-      "route": [
-       "lane_4",
-       "hill_road",
-       "hall_side_door"
-      ],
-      "planned_s": 492.6,
-      "steps": 0,
-      "for": "attend_gathering",
-      "decision": 6259,
-      "decision_record": {
-       "id": 6259,
-       "t": 182526,
-       "situation": "next activity",
-       "options": [
-        {
-         "action": "sleep",
-         "utility": -0.8691,
-         "terms": {
-          "sleep_pressure": 0.529,
-          "night": false
-         }
-        },
-        {
-         "action": "market",
-         "utility": 0.3737,
-         "terms": {}
-        },
-        {
-         "action": "visit_friend",
-         "utility": 0.0111,
-         "terms": {
-          "friend": 1
-         }
-        },
-        {
-         "action": "attend_gathering",
-         "utility": 0.5607,
-         "terms": {
-          "route_effort": 6.94,
-          "steps": 0
-         }
-        },
-        {
-         "action": "rest",
-         "utility": 0.4792,
-         "terms": {
-          "fatigue": 0.3144,
-          "unwell": 0.0013,
-          "pain": 0.0
-         }
-        },
-        {
-         "action": "idle",
-         "utility": 0.15,
-         "terms": {}
-        }
-       ],
-       "chosen": "attend_gathering",
-       "inputs": {}
-      }
-     }
-    ],
-    [
-     182535,
-     "arrived",
-     {
-      "place": "hall",
-      "elapsed_min": 9,
-      "planned_s": 492.6
-     }
-    ]
-   ]
+   "attended": false,
+   "hall_travel_events": []
   }
  ],
  "checks": [
@@ -431,6 +407,6 @@
    "detail": null
   }
  ],
- "wall_s": 13.0,
+ "wall_s": 11.1,
  "mode": "full"
 }

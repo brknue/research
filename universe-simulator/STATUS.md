@@ -46,6 +46,31 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * promise trust stored as a count pair;
   * decision records lost to the per-person cap (now kept in the event log).
 
+## Long pre-registered runs found the settlement starving (2026-12-06)
+
+The 14-day acceptance runs were too short to show it. Eight seeds (21–28) were run for 90 days each, with the seeds, length and eight outcome measures registered and pushed (`1b4eb68`) before any run. Report: `docs/runs/LONG_REPORT.md`; the original numbers are kept in `docs/runs/before_fix/`.
+
+* **Food (M3, M4): everyone stopped eating within about a week.**
+  * Cause: the fields yielded at most 600 kcal a day, against about 20,000 kcal needed by ten people. The 400,000 kcal store was gone by day 5.
+  * Effect: the energy deficit then grew by about 2,000 kcal a day per person, to 169,000 kcal by day 90.
+  * Nobody's behaviour or body reacted, because starvation has no physiological effect in the model.
+  * On the registered seeds, all 80 person-runs had 3 or more consecutive days over the threshold, and in 4 of 8 runs both garden and market were empty on some days.
+* **Affection (M1): 281 directed pairs ended above 0.99.** Increments saturate but affection never faded.
+* **Order of discovery.** A smoke test on development seeds 1 and 2 showed both defects first. The registered seeds were then run on the unchanged registered code, so the defect is documented on them as well.
+* **Fixes (design, labelled in the register):**
+  * Food is sized from the settlement's energy budget: fields yield up to 110,000 kcal a day in good growing weather; the granary holds up to 6 million kcal, starts the spring with 3 million and loses 0.1% a day; the gardener tops the market up to three days of food.
+  * Design target, checked by a test: with no rationing or trade, at most 1 in 40 three-year weather sequences (in the test; fewer than 2 in 100 when tuned) empties the granary. The old values fail that test.
+  * Affection now fades with τ = 90 days. A new test fails without the fade.
+  * The values were tuned on development seeds and weather streams, not on the registered seeds.
+* **After the fix, on the same registered seeds:**
+  * Every registered decision rule is clear: no saturated pairs, no subsistence flags, food and water never ran out, activity in week 12 is 0.74–1.06 of week 4, and day-30 hashes are reproducible.
+  * Max resentment at the end is 0.48–0.64.
+  * Infections occurred in 6 of 8 runs (5.1 expected). Help was given in 6 runs and habits changed in 7.
+  * Lens-making, route surprises and near-work difficulty never occurred.
+* **Found while doing this: memory grows by about 12 MB per simulated day,** because the full event history is kept in memory (743 MB at 60 days). A year would need about 4.5 GB. This limits long runs and is now the main engineering gap.
+* **Still missing: starvation has no effect on bodies or behaviour.** It is recorded in the register.
+* **Effect on everything else:** the food change alters every default run. The seed-1 7-day hash is now `12a5c9f0…` (5.6 s, 13,894 events), and acceptance A–H still passes 60/60 (2026-12-06).
+
 ## Origins connected to the inhabited world (2026-12-06)
 
 * `--from-origins MYR` (on `headless` and `run`) takes the settlement's star and orbit from an origins run (rule ORIG-BRIDGE-01, `worldsim/astro/bridge.py`).
@@ -77,12 +102,12 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 * Twilight illuminance is an order-of-magnitude table, and the ANSI S3.5 standard was not accessed.
 * Utility weights, relationship dynamics, transmission constants and weather are design choices. Decisions and speech acts have no register entries yet; this is recorded as a gap in `docs/COVERAGE.md`.
 * Disability modelling uses published environment-participation research, but no participatory input from disabled people has been obtained. This is recorded as a gap and must not be presented as validated.
-* Emergence evidence is small: 5 seeds × 14 days. In G, infections, help, lens-making, habit change and route surprises did not occur in any ordinary run. With an import rate of 1/90 per day, 70 run-days give about 0.78 expected imports, so zero infections has probability about 0.46 and is unsurprising, but the model has not shown these behaviours unprompted.
+* Emergence evidence: G is small (5 seeds × 14 days). The 90-day runs (8 seeds) add that infections, help and habit changes do occur unprompted (in 6, 6 and 7 of 8 runs). Lens-making, route surprises and near-work difficulty never occurred in any ordinary run.
 * Week-1 activity is lighter than later weeks (13.8k vs 21–24k events), which reflects the seeded start rather than an equilibrium.
 
 ## Unknowns
 
-* Whether the relationship dynamics are plausible over months. Only 14-day runs were inspected after the fix.
+* Whether the relationship dynamics are plausible over a year. Ninety-day runs (8 seeds) settle without saturation, but nothing longer has been run.
 * How the sandbox behaves on hosts without root or user namespaces. Only the in-process guard was observed there, in a unit test.
 
 ## Most important unfinished milestone
@@ -97,10 +122,11 @@ Together these decide dusk recognition. Candidate open papers on PMC were found 
 
 After that:
 
-1. Longer ordinary runs (months, more seeds) with pre-registered outcome measures.
-2. Culture and technology: lens-making as a learned and taught skill.
-3. Obtain participatory review of the disability scenarios.
-4. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
+1. Keep memory bounded on long runs: move old events out of memory (they are already written to disk by the engine) so a simulated year fits in a fixed budget.
+2. Physiological consequences of hunger and thirst, so a food shortage changes what people feel and do.
+3. Culture and technology: lens-making as a learned and taught skill.
+4. Obtain participatory review of the disability scenarios.
+5. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
 
 ## Resume notes
 

@@ -166,8 +166,22 @@ def new_env(sysm: sky.StarSystem, t0: int) -> dict:
     q = daily_toa_insolation(sysm, t0)
     return {"day": t0 // 1440, "wet": False, "rain_mm": 0.0, "rain_24h": 0.0, "cloud": 0.3,
             "temp_mean_c": -6.0 + 0.055 * q, "soil_mm": 60.0, "well_l": 9000.0, "crop": 0.3,
-            "garden_kcal": 30000.0, "history": []}
+            "garden_kcal": GRANARY_START_KCAL, "history": []}
 
+
+# Food (rule ENV-CROP-01, design). Not taken from a source: sized from the settlement's own energy
+# budget. Ten residents use about 2,000 kcal per person-day (the body model's resting rate plus
+# activity), about 7.3 million kcal a year. Design target, checked by a test: with that constant
+# consumption and no rationing or trade, fewer than 2 in 100 three-year weather sequences empty the
+# granary. Yearly harvests then range about 0.7-2 times the need (weather), so the granary carries
+# poor years. The 90-day smoke runs showed the earlier values (at most 600 kcal a day, a 400,000
+# kcal store) starved everyone within a week.
+FIELD_MAX_KCAL_DAY = 110000.0
+GRANARY_CAPACITY_KCAL = 6.0e6
+GRANARY_LOSS_PER_DAY = 0.001
+GRANARY_START_KCAL = 3.0e6          # left in the granary in spring (start day 120): about 150 days of food
+HARVEST_KCAL_PER_SESSION = 12000.0  # carried from fields and granary to the market in one 2-hour session
+MARKET_STOCK_TARGET_KCAL = 60000.0   # the gardener tops the market up to about three days of food, no more
 
 WELL_CAPACITY_L = 12000.0
 WELL_LOW_L = 1500.0
@@ -203,8 +217,8 @@ def env_daily(env: dict, sysm: sky.StarSystem, t_min: int, rng) -> dict:
     growth = 0.0
     if temp > 5.0:
         growth = 0.012 * min(1.0, (temp - 5.0) / 12.0) * min(1.0, soil / 50.0)
-    produce = 600.0 * growth / 0.012 if growth > 0 else 0.0     # kcal added to the gardens per day
-    garden = min(400000.0, env["garden_kcal"] * 0.995 + produce)
+    produce = FIELD_MAX_KCAL_DAY * growth / 0.012 if growth > 0 else 0.0   # kcal harvested into store per day
+    garden = min(GRANARY_CAPACITY_KCAL, env["garden_kcal"] * (1.0 - GRANARY_LOSS_PER_DAY) + produce)
     env.update({"day": t_min // 1440, "wet": wet, "rain_mm": rain, "rain_24h": rain, "cloud": cloud,
                 "temp_mean_c": temp, "soil_mm": soil, "well_l": well, "garden_kcal": garden,
                 "toa_w_m2": q})

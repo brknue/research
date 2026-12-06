@@ -1301,14 +1301,14 @@ status = "implemented"
 claim = "Relationships are directed and multi-dimensional (familiarity, affection, trust in promises as a kept/broken count pair, resentment, gratitude, dependence, commitment); every change is logged with its cause."
 mechanism = "Per-person rel table and rel_history. Resentment relaxes exponentially each simulated day and grievance increments shrink near the ceiling; added after acceptance G showed an unbounded feedback loop (resentment raises the prior that a missed greeting was a snub)."
 scale = "person pair"
-parameters = ["RESENTMENT_TAU_DAYS = 21 d (design)", "grievance increment 0.25 * p_snub * (1 - resentment) (design)", "positive affection increments scaled by (1 - affection) (design)"]
+parameters = ["RESENTMENT_TAU_DAYS = 21 d (design)", "grievance increment 0.25 * p_snub * (1 - resentment) (design)", "positive affection increments scaled by (1 - affection) (design)", "AFFECTION_TAU_DAYS = 90 d (design; added after 90-day smoke runs showed affection reaching 0.99+)"]
 sources = []
 evidence_quality = "not applicable"
 population_context = "not applicable"
 uncertainty = "Dimensions are a design choice."
 validation = "unit test"
 code = ["worldsim/world/mind.py"]
-tests = ["tests/test_body_mind_settlement.py::TestMind::test_relationship_changes_logged_and_promise_counts", "tests/test_body_mind_settlement.py::TestMind::test_resentment_fades_and_increments_diminish"]
+tests = ["tests/test_body_mind_settlement.py::TestMind::test_relationship_changes_logged_and_promise_counts", "tests/test_body_mind_settlement.py::TestMind::test_resentment_fades_and_increments_diminish", "tests/test_body_mind_settlement.py::TestMind::test_affection_fades_without_contact"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1389,17 +1389,17 @@ id = "ENV-CROP-01"
 domain = "environment"
 claim_type = "design"
 status = "implemented"
-claim = "Garden produce grows with temperature above 5 C and soil moisture."
+claim = "Field produce grows with temperature above 5 C and soil moisture and is stored in a granary that feeds the settlement through winter."
 mechanism = "Bucket soil, growth factor."
 scale = "settlement"
-parameters = ["5 C base", "soil 50 mm saturation"]
+parameters = ["5 C base", "soil 50 mm saturation", "FIELD_MAX_KCAL_DAY = 110,000 kcal/day at full growth (design)", "granary capacity 6e6 kcal, loss 0.1 %/day, 3e6 kcal in spring (design)", "12,000 kcal carried to market per 2 h harvest session, topping the market up to 60,000 kcal (design)"]
 sources = []
 evidence_quality = "design"
 population_context = "not applicable"
-uncertainty = "No crop physiology."
-validation = "no growth at or below 5 C"
+uncertainty = "No crop physiology and no source for yields: sized from the settlement energy budget (10 people x 2,000 kcal/day) with the design target that fewer than 2 in 100 three-year weather sequences empty the granary without rationing or trade. Earlier values (600 kcal/day maximum) starved everyone within a week in 90-day smoke runs. Starvation has no physiological consequence yet."
+validation = "no growth at or below 5 C; food budget over 40 three-year weather sequences (median yearly harvest at least 1.1 x need, at most 1 empty granary); the old values fail this test"
 code = ["worldsim/world/settlement.py"]
-tests = ["tests/test_body_mind_settlement.py::TestSettlement::test_weather_season_water_and_crops"]
+tests = ["tests/test_body_mind_settlement.py::TestSettlement::test_weather_season_water_and_crops", "tests/test_body_mind_settlement.py::TestSettlement::test_food_supply_feeds_the_settlement_through_winters"]
 value_check = "not applicable"
 
 [[entry]]

@@ -22,6 +22,10 @@ SOURCES = ("observed", "heard", "inferred", "told", "record", "felt")
 # Design choice (MIND-REL-01), not from a source: time constant for resentment to
 # fade without new grievances. 21 days means a half-life of about 15 days.
 RESENTMENT_TAU_DAYS = 21.0
+# Affection fades much more slowly without contact (design, MIND-REL-01). Found necessary by the
+# 90-day smoke runs: with saturating increments but no fading, affection between people who meet
+# daily reached 0.99+ within five weeks.
+AFFECTION_TAU_DAYS = 90.0
 
 REL_FIELDS = ("familiarity", "affection", "trust_promises", "trust_skill", "resentment",
               "gratitude", "attraction", "dependence", "commitment")
@@ -115,22 +119,23 @@ class Mind:
         self.adjust(t, other, "resentment", delta, event_id, why, saturating=True)
 
     def relax_resentment(self, t: int, days: float):
-        """Resentment relaxes towards zero without new grievances (MIND-REL-01, design).
+        """Resentment and affection relax towards zero without new grievances or contact (MIND-REL-01, design).
 
-        Time constant RESENTMENT_TAU_DAYS. Each change is logged in rel_history; values
+        Time constants RESENTMENT_TAU_DAYS and AFFECTION_TAU_DAYS. Each change is logged in rel_history; values
         below 0.001 are set to zero so the history does not grow forever.
         """
-        f = math.exp(-days / RESENTMENT_TAU_DAYS)
-        for k in sorted(self.rel):
-            old = self.rel[k]["resentment"]
-            if old <= 0.0:
-                continue
-            new = round(old * f, 6)
-            if new < 0.001:
-                new = 0.0
-            self.rel[k]["resentment"] = new
-            self.rel_history.setdefault(k, []).append(
-                {"t": t, "field": "resentment", "from": old, "to": new, "event": None, "why": "time passed"})
+        for field, tau in (("resentment", RESENTMENT_TAU_DAYS), ("affection", AFFECTION_TAU_DAYS)):
+            f = math.exp(-days / tau)
+            for k in sorted(self.rel):
+                old = self.rel[k][field]
+                if old <= 0.0:
+                    continue
+                new = round(old * f, 6)
+                if new < 0.001:
+                    new = 0.0
+                self.rel[k][field] = new
+                self.rel_history.setdefault(k, []).append(
+                    {"t": t, "field": field, "from": old, "to": new, "event": None, "why": "time passed"})
 
     def record_promise(self, t: int, other: int, kept: bool, event_id=None, why: str = ""):
         """trust_promises is a Beta(kept + 1, broken + 1) count pair (MIND-REL-01)."""

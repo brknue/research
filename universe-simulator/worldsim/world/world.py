@@ -1262,7 +1262,8 @@ class World:
         elif k == "work":
             self._work_effects(p, a)
         elif k == "harvest":
-            take = min(self.env["garden_kcal"], 5000.0 * b.hand_dexterity)
+            take = min(self.env["garden_kcal"], S.HARVEST_KCAL_PER_SESSION * b.hand_dexterity,
+                       max(0.0, S.MARKET_STOCK_TARGET_KCAL - self.market_food_kcal))
             self.env["garden_kcal"] -= take
             self.market_food_kcal += take
         elif k == "collect_food":
