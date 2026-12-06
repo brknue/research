@@ -472,10 +472,10 @@ parameters = []
 sources = []
 evidence_quality = "not applicable"
 population_context = "not applicable"
-uncertainty = "Inferred links are heuristics and are marked as incomplete explanations."
+uncertainty = "Inferred links are heuristics and are marked as incomplete explanations. Only the last 14 simulated days of events are kept in memory and in saves (design, EVENT_WINDOW_DAYS); older events are folded into the chain value before the window and stay in the engine's events.jsonl, from which the observatory reads them. World rules read only the in-memory window."
 validation = "tamper test; JSON-native storage test"
 code = ["worldsim/events.py"]
-tests = ["tests/test_core.py::TestEventLog::test_chain_detects_tampering_and_links_resolve", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native"]
+tests = ["tests/test_core.py::TestEventLog::test_chain_detects_tampering_and_links_resolve", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native", "tests/test_core.py::TestEventLog::test_compaction_keeps_chain_verifiable_and_ids_global", "tests/test_persist_time_security.py::TestPersist::test_event_window_bounds_memory_and_saves_continue_identically", "tests/test_persist_time_security.py::TestPersist::test_world_does_not_depend_on_event_window", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window"]
 value_check = "not applicable"
 
 [[entry]]
@@ -565,7 +565,7 @@ population_context = "not applicable"
 uncertainty = "Review cost grows with the distance from the keyframe (at most one day)."
 validation = "integration test; acceptance H"
 code = ["worldsim/engine.py"]
-tests = ["tests/test_persist_time_security.py::TestTime::test_review_and_branches_leave_live_world"]
+tests = ["tests/test_persist_time_security.py::TestTime::test_review_and_branches_leave_live_world", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window"]
 value_check = "not applicable"
 
 [[entry]]
@@ -583,7 +583,7 @@ population_context = "not applicable"
 uncertainty = "Only listed interventions are available (set_edge, infect, give_glasses_off)."
 validation = "integration test; acceptance C"
 code = ["worldsim/engine.py"]
-tests = ["tests/test_persist_time_security.py::TestTime::test_review_and_branches_leave_live_world"]
+tests = ["tests/test_persist_time_security.py::TestTime::test_review_and_branches_leave_live_world", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window"]
 value_check = "not applicable"
 
 [[entry]]
@@ -601,7 +601,7 @@ population_context = "not applicable"
 uncertainty = "Atomicity relies on the filesystem's rename semantics."
 validation = "round-trip, continuation and simulated power-loss tests"
 code = ["worldsim/persist.py"]
-tests = ["tests/test_persist_time_security.py::TestPersist::test_roundtrip_identical_and_continues_identically", "tests/test_persist_time_security.py::TestPersist::test_interrupted_save_keeps_previous_file", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native"]
+tests = ["tests/test_persist_time_security.py::TestPersist::test_roundtrip_identical_and_continues_identically", "tests/test_persist_time_security.py::TestPersist::test_interrupted_save_keeps_previous_file", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native", "tests/test_persist_time_security.py::TestPersist::test_event_window_bounds_memory_and_saves_continue_identically"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1280,17 +1280,17 @@ id = "MIND-BELIEF-01"
 domain = "cognition"
 claim_type = "design"
 status = "implemented"
-claim = "Beliefs have a value, confidence, source (observed, heard, inferred, told, record, felt) and evidence; revisions append versions so the earlier belief stays part of the person's history."
+claim = "Beliefs have a value, confidence, source (observed, heard, inferred, told, record, felt) and evidence; revisions append versions so earlier beliefs stay part of the person's history (the most recent 50 versions per belief are kept; older ones are dropped and counted)."
 mechanism = "Versioned belief lists."
 scale = "person"
 parameters = []
 sources = []
 evidence_quality = "not applicable"
 population_context = "not applicable"
-uncertainty = "No forgetting of beliefs yet."
+uncertainty = "No forgetting of beliefs yet. The 50-version limit is a design bound on stored history; no decision reads versions other than the latest."
 validation = "unit test; acceptance D"
 code = ["worldsim/world/mind.py"]
-tests = ["tests/test_body_mind_settlement.py::TestMind::test_belief_revision_keeps_history"]
+tests = ["tests/test_body_mind_settlement.py::TestMind::test_belief_revision_keeps_history", "tests/test_body_mind_settlement.py::TestMind::test_histories_stay_bounded_and_keep_net_change"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1308,7 +1308,7 @@ population_context = "not applicable"
 uncertainty = "Dimensions are a design choice."
 validation = "unit test"
 code = ["worldsim/world/mind.py"]
-tests = ["tests/test_body_mind_settlement.py::TestMind::test_relationship_changes_logged_and_promise_counts", "tests/test_body_mind_settlement.py::TestMind::test_resentment_fades_and_increments_diminish", "tests/test_body_mind_settlement.py::TestMind::test_affection_fades_without_contact"]
+tests = ["tests/test_body_mind_settlement.py::TestMind::test_relationship_changes_logged_and_promise_counts", "tests/test_body_mind_settlement.py::TestMind::test_resentment_fades_and_increments_diminish", "tests/test_body_mind_settlement.py::TestMind::test_affection_fades_without_contact", "tests/test_body_mind_settlement.py::TestMind::test_histories_stay_bounded_and_keep_net_change"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1435,7 +1435,7 @@ population_context = "not applicable"
 uncertainty = "Relies on code discipline; checked by hash comparison."
 validation = "speed-and-views test; acceptance E"
 code = ["worldsim/views.py"]
-tests = ["tests/test_persist_time_security.py::TestTime::test_speed_independence_and_views"]
+tests = ["tests/test_persist_time_security.py::TestTime::test_speed_independence_and_views", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window"]
 value_check = "not applicable"
 
 [[entry]]

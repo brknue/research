@@ -82,6 +82,7 @@ class Engine:
         self.mode = "live"
         self.review = None
         self.branch = "main"
+        self._offsets = {}
         os.makedirs(self.root, exist_ok=True)
         latest = os.path.join(self.bdir(), "latest.json.gz")
         if os.path.exists(latest):
@@ -101,6 +102,47 @@ class Engine:
         self._events_written = self._count_recorded()
         self._last_keyframe_day = None
         self.keyframe()
+
+    # ---------------------------------------------------------------- world and its archive
+    @property
+    def world(self) -> World:
+        return self._world
+
+    @world.setter
+    def world(self, w: World):
+        self._world = w
+        self._attach_archive(w)
+
+    def _attach_archive(self, w: World):
+        """Events that left the world's memory are read back from this branch's events.jsonl, for the
+        observatory only (EventLog.get). World rules never see them (EventLog.get_live)."""
+        branch = self.branch
+        w.log.archive = lambda eid: self._archived_event(branch, eid)
+
+    def _archived_event(self, branch: str, eid: int):
+        """Read event eid from a branch's events.jsonl. Line offsets are indexed incrementally; the
+        index is dropped whenever the file is rewritten (restore, branch creation)."""
+        path = os.path.join(self.bdir(branch), "events.jsonl")
+        if not os.path.exists(path):
+            return None
+        idx = self._offsets.setdefault(branch, {"offsets": [], "pos": 0})
+        offs = idx["offsets"]
+        if eid >= len(offs):
+            with open(path, "rb") as f:
+                f.seek(idx["pos"])
+                while len(offs) <= eid:
+                    start = f.tell()
+                    line = f.readline()
+                    if not line.endswith(b"\n"):
+                        break
+                    offs.append(start)
+                    idx["pos"] = f.tell()
+        if eid >= len(offs):
+            return None
+        with open(path, "rb") as f:
+            f.seek(offs[eid])
+            ev = json.loads(f.readline())
+        return ev if ev.get("id") == eid else None
 
     # ---------------------------------------------------------------- paths
     def bdir(self, branch=None):
@@ -122,19 +164,50 @@ class Engine:
 
     # ---------------------------------------------------------------- recording
     def flush_events(self):
-        evs = self.world.log.events
-        if self._events_written > len(evs):
-            self._events_written = 0
-            open(os.path.join(self.bdir(), "events.jsonl"), "w", encoding="utf-8").close()
-        if self._events_written < len(evs):
+        """Append events not yet recorded. Line n of events.jsonl is event id n, for the whole
+        history of the branch from event 0."""
+        lg = self.world.log
+        if self._events_written > lg.next_id:
+            self._reset_recording()
+            return
+        if self._events_written < lg.base:
+            raise RuntimeError("events left the world's memory before they were recorded")
+        if self._events_written < lg.next_id:
             with open(os.path.join(self.bdir(), "events.jsonl"), "a", encoding="utf-8") as f:
-                for ev in evs[self._events_written:]:
+                for ev in lg.events[self._events_written - lg.base:]:
                     f.write(canonical(ev) + "\n")
-            self._events_written = len(evs)
+            self._events_written = lg.next_id
+
+    def _reset_recording(self, source: str | None = None):
+        """Make this branch's events.jsonl hold exactly the live world's history: the recorded
+        lines before the world's in-memory window (from `source`, default this branch's own file),
+        then the window itself. Used after a restore and when a branch starts."""
+        lg = self.world.log
+        path = os.path.join(self.bdir(), "events.jsonl")
+        src = source or path
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as out:
+            n = 0
+            if lg.base and os.path.exists(src):
+                with open(src, encoding="utf-8") as f:
+                    for line in f:
+                        if n >= lg.base:
+                            break
+                        out.write(line)
+                        n += 1
+            if n != lg.base:
+                raise RuntimeError(f"recording holds {n} events before the window, expected {lg.base}")
+            for ev in lg.events:
+                out.write(canonical(ev) + "\n")
+        os.replace(tmp, path)
+        self._offsets.pop(self.branch, None)
+        self._events_written = lg.next_id
 
     def keyframe(self):
         d = self.world.to_dict()
-        d["log"] = {"events_n": len(d["log"]["events"]), "chain": d["log"]["chain"], "events": []}
+        lg = d["log"]
+        d["log"] = {"events_n": lg["base"] + len(lg["events"]), "base": lg["base"], "chain_base": lg["chain_base"],
+                    "kind_counts": lg["kind_counts"], "chain": lg["chain"], "events": []}
         path = os.path.join(self.bdir(), "keyframes", f"{self.world.t:012d}.json.gz")
         persist.save(d, path)
         self._last_keyframe_day = self.world.t // self.keyframe_every
@@ -151,16 +224,21 @@ class Engine:
         payload = env["payload"]
         if persist.payload_digest(payload) != env["sha256"]:
             raise persist.SaveError("keyframe checksum mismatch")
-        n = payload["log"]["events_n"]
+        kl = payload["log"]
+        n, base = kl["events_n"], kl.get("base", 0)
         events = []
         with open(os.path.join(self.bdir(branch), "events.jsonl"), encoding="utf-8") as f:
             for i, line in enumerate(f):
                 if i >= n:
                     break
-                events.append(json.loads(line))
-        payload["log"] = {"events": events, "chain": payload["log"]["chain"]}
+                if i >= base:
+                    events.append(json.loads(line))
+        payload["log"] = {"events": events, "chain": kl["chain"], "base": base,
+                          "chain_base": kl.get("chain_base", "0" * 64), "kind_counts": kl.get("kind_counts", {})}
         persist.validate_payload(payload)
-        return World.from_dict(payload)
+        w = World.from_dict(payload)
+        self._attach_archive(w)
+        return w
 
     # ---------------------------------------------------------------- advancing
     def advance_to(self, t_target: int, budget_s: float | None = None) -> int:
@@ -224,10 +302,8 @@ class Engine:
         self.mode = "live"
         self.review = None
         self.playback.paused = True
-        # The recording continues from the restored point: truncate later events of this branch.
-        self._events_written = 0
-        open(os.path.join(self.bdir(), "events.jsonl"), "w", encoding="utf-8").close()
-        self.flush_events()
+        # The recording continues from the restored point: later events of this branch are dropped.
+        self._reset_recording()
         for t_kf in self.keyframes():
             if t_kf > w.t:
                 os.remove(os.path.join(self.bdir(), "keyframes", f"{t_kf:012d}.json.gz"))
@@ -246,12 +322,13 @@ class Engine:
         w.cfg = dict(w.cfg, seeded_interventions=list(w.cfg.get("seeded_interventions", [])) +
                      [{"branch": name, "at_t": w.t, **iv} for iv in interventions])
         parent = self.branch
+        parent_events = os.path.join(self.bdir(parent), "events.jsonl")
+        self.flush_events()
         self.branch = name
         self._write_branch_meta({"name": name, "parent": parent, "from_checkpoint": from_checkpoint, "from_t": w.t,
                                  "interventions": interventions})
         self.world = w
-        self._events_written = 0
-        open(os.path.join(self.bdir(), "events.jsonl"), "w", encoding="utf-8").close()
+        self._reset_recording(source=parent_events)
         self.keyframe()
         self.save_checkpoint("branch_start")
         return {"branch": name, "parent": parent, "t": w.t}
@@ -310,7 +387,7 @@ class Engine:
                 "sim_time": fmt_time(w.t), "elapsed_min": w.t - (w.cfg["start_day"] * 1440 + 360),
                 "live_t": self.world.t, "live_time": fmt_time(self.world.t),
                 "speed_requested": self.playback.requested, "speed_achieved": round(self.playback.achieved, 1),
-                "paused": self.playback.paused, "events": len(w.log.events), "pending_events": len(w.sched.queue),
+                "paused": self.playback.paused, "events": w.log.next_id, "pending_events": len(w.sched.queue),
                 "checkpoints": self.checkpoints(), "branches": [b["name"] for b in self.branches()],
                 "assumptions": {"fidelity": w.cfg["fidelity"], "control": w.cfg["control"],
                                 "weather_pain_hypothesis": w.cfg["weather_pain_hypothesis"],

@@ -51,6 +51,36 @@ class TestUnits(unittest.TestCase):
 
 
 class TestEventLog(unittest.TestCase):
+    def test_compaction_keeps_chain_verifiable_and_ids_global(self):
+        """Rules: SIM-LOG-01. Dropping old events from memory leaves a log whose chain still
+        verifies against the full history's head; ids continue; an edit inside the window is
+        still detected; archived events are reachable only through an attached archive, and
+        get_live (the lookup world rules use) never returns them."""
+        full, win = EventLog(), EventLog()
+        for i in range(50):
+            for lg in (full, win):
+                lg.add(i * 60, "tick", [i % 3], "square", {"i": i}, [cause(i - 1)] if i else [])
+        dropped = win.compact(30 * 60)
+        self.assertEqual(dropped, 30)
+        self.assertEqual((win.base, len(win.events), win.next_id), (30, 20, 50))
+        self.assertEqual(win.chain, full.chain)
+        self.assertEqual(win.recompute_chain(), win.chain)
+        self.assertEqual(win.kind_counts["tick"], 50)
+        self.assertEqual(win.add(9999, "x"), 50)
+        self.assertEqual(EventLog.from_dict(win.to_dict()).chain, win.chain)
+        bad = win.to_dict()
+        bad["events"] = [dict(e) for e in bad["events"]]
+        bad["events"][3] = dict(bad["events"][3], place="river")
+        with self.assertRaises(ValueError):
+            EventLog.from_dict(bad)
+        self.assertIsNone(win.get(10))
+        self.assertIsNone(win.get_live(10))
+        win.archive = lambda eid: full.events[eid]
+        self.assertEqual(win.get(10), full.events[10])
+        self.assertIsNone(win.get_live(10))
+        self.assertTrue(all(e["id"] >= 30 for e in win.for_actor(0, limit=100)))
+        self.assertIn(29, [e["id"] for e in win.upstream(31)])
+
     def test_chain_detects_tampering_and_links_resolve(self):
         """Rules: SIM-LOG-01. Editing any recorded event breaks the hash chain on load;
         causal links are queryable in both directions."""

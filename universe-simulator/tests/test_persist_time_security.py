@@ -37,6 +37,40 @@ class TestPersist(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
 
+    def test_event_window_bounds_memory_and_saves_continue_identically(self):
+        """Rules: SIM-LOG-01, SAVE-FORMAT-01. With a 2-day event window, a 6-day world holds only
+        recent events in memory; its chain still verifies; every event is still counted; a save made
+        after compaction loads and then continues exactly like the world that was never saved."""
+        w = World(5, {"event_window_days": 2})
+        w.run_until(w.t + 3 * 1440)
+        p = os.path.join(self.d, "win.json.gz")
+        persist.save(w.to_dict(), p)
+        w2 = persist.load_world(p)
+        for x in (w, w2):
+            x.run_until(x.t + 3 * 1440)
+        self.assertEqual(persist.state_hash(w2), persist.state_hash(w))
+        lg = w.log
+        self.assertGreater(lg.base, 0)
+        self.assertTrue(all(e["t"] >= w.t - 3 * 1440 for e in lg.events))
+        self.assertEqual(lg.recompute_chain(), lg.chain)
+        self.assertEqual(sum(lg.kind_counts.values()), lg.next_id)
+        self.assertEqual([e["id"] for e in lg.events], list(range(lg.base, lg.next_id)))
+
+    def test_world_does_not_depend_on_event_window(self):
+        """Rules: SIM-LOG-01. World rules read only recent events, so a world that keeps 2 days of
+        events and one that keeps 30 live identical lives: every section except the log is equal."""
+        a, b = World(7, {"event_window_days": 2}), World(7, {"event_window_days": 30})
+        for x in (a, b):
+            x.run_until(x.t + 6 * 1440)
+        ha, hb = persist.section_hashes(a), persist.section_hashes(b)
+        for k in ("people", "sched", "streams", "env", "convs", "expectations", "objects", "households", "orders"):
+            self.assertEqual(ha[k], hb[k], k)
+        # The chains differ only because the first event records a digest of the config, which
+        # differs here in the window length; the recent events themselves are identical.
+        self.assertEqual(ha["events"], hb["events"])
+        self.assertLess(len(a.log.events), len(b.log.events))
+        self.assertEqual(a.log.events, b.log.events[-len(a.log.events):])
+
     def test_roundtrip_identical_and_continues_identically(self):
         """Rules: SAVE-FORMAT-01. Saving and loading gives the same state hash, and both
         copies evolve identically afterwards."""
@@ -73,7 +107,8 @@ class TestPersist(unittest.TestCase):
         """Rules: SAVE-VALIDATE-01. Garbage, truncation, edited payloads, bad types,
         scheduled events in the past, decompression bombs and deep nesting raise SaveError."""
         persist.save(self.w.to_dict(), self.path)
-        raw = open(self.path, "rb").read()
+        with open(self.path, "rb") as f:
+            raw = f.read()
         env = json.loads(gzip.decompress(raw))
 
         def write(obj=None, blob=None):
@@ -108,23 +143,29 @@ class TestPersist(unittest.TestCase):
 
     def test_newer_version_refused_and_v0_migrated(self):
         """Rules: SAVE-MIGRATE-01. A save from a newer schema is refused; a schema-0 save
-        (without workshop_blanks and orders) is migrated and loads."""
+        (without workshop_blanks and orders, and with a whole event log without base, chain_base
+        and kind_counts) is migrated through every step and loads with the same history."""
         d = self.w.to_dict()
         newer = {"format": persist.FORMAT, "schema_version": persist.CURRENT_SCHEMA + 1,
                  "sha256": persist.payload_digest(d), "payload": d}
         p = os.path.join(self.d, "n.json.gz")
-        open(p, "wb").write(gzip.compress(json.dumps(newer).encode()))
+        with open(p, "wb") as f:
+            f.write(gzip.compress(json.dumps(newer).encode()))
         with self.assertRaisesRegex(persist.SaveError, "newer"):
             persist.load_payload(p)
         old = json.loads(canonical(d))
         old.pop("workshop_blanks")
         old.pop("orders")
+        for k in ("base", "chain_base", "kind_counts"):
+            old["log"].pop(k)
         old["schema_version"] = 0
         env0 = {"format": persist.FORMAT, "schema_version": 0, "sha256": persist.payload_digest(old), "payload": old}
-        open(p, "wb").write(gzip.compress(json.dumps(env0).encode()))
+        with open(p, "wb") as f:
+            f.write(gzip.compress(json.dumps(env0).encode()))
         w = persist.load_world(p)
         self.assertEqual(w.t, self.w.t)
         self.assertEqual(w.workshop_blanks, 3)
+        self.assertEqual((w.log.base, w.log.chain, w.log.kind_counts), (0, self.w.log.chain, self.w.log.kind_counts))
 
 
 class TestTime(unittest.TestCase):
@@ -169,6 +210,50 @@ class TestTime(unittest.TestCase):
             eng.tick(10.0)
         self.assertEqual((eng.world.t, persist.state_hash(eng.world)), (t0, h0))
 
+    def test_recording_stays_complete_with_a_small_event_window(self):
+        """Rules: SIM-LOG-01, REC-REVIEW-01, REC-BRANCH-01, OBS-READONLY-01. With a 1-day window the
+        engine still records every event (line n of events.jsonl is event n, from 0); the observatory
+        can open an event that left memory; restore and a new branch keep the history before the
+        window; replay from a keyframe reproduces the world exactly."""
+        from worldsim import views
+
+        def recorded(eng):
+            with open(os.path.join(eng.bdir(), "events.jsonl"), encoding="utf-8") as f:
+                return [json.loads(line)["id"] for line in f]
+
+        eng = Engine(self.d, "win", seed=6, config={"event_window_days": 1})
+        eng.step(2 * 1440)
+        eng.save_checkpoint("c2")
+        t2, n2, h2 = eng.world.t, eng.world.log.next_id, persist.state_hash(eng.world)
+        eng.step(2 * 1440)
+        eng.flush_events()
+        lg = eng.world.log
+        self.assertGreater(lg.base, 100)
+        self.assertEqual(recorded(eng), list(range(lg.next_id)))
+        old = views.event(eng.world, 5)["event"]
+        self.assertEqual(old["id"], 5)
+        self.assertIsNone(lg.get_live(5))
+        # Replay from the latest keyframe up to a time inside the window equals the live history.
+        kf = max(k for k in eng.keyframes() if k < eng.world.t)
+        rw = eng.load_keyframe(kf)
+        self.assertGreater(rw.log.base, 0)
+        self.assertEqual(rw.log.chain, rw.log.recompute_chain())
+        ref = World(6, eng.world.cfg)
+        ref.run_until(kf)
+        self.assertEqual(persist.state_hash(rw), persist.state_hash(ref))
+        # Restore: the recording is cut back to the checkpoint and stays contiguous.
+        eng.restore_checkpoint("c2")
+        self.assertEqual((eng.world.t, persist.state_hash(eng.world)), (t2, h2))
+        self.assertEqual(recorded(eng), list(range(n2)))
+        eng.step(60)
+        eng.flush_events()
+        self.assertEqual(recorded(eng), list(range(eng.world.log.next_id)))
+        # A branch from the checkpoint holds the full history before its window too.
+        eng.create_branch("alt", "c2", [])
+        eng.flush_events()
+        self.assertEqual(recorded(eng), list(range(eng.world.log.next_id)))
+        self.assertEqual(views.event(eng.world, 5)["event"], old)
+
     def test_review_and_branches_leave_live_world(self):
         """Rules: REC-REVIEW-01, REC-BRANCH-01. Reviewing history does not change the live
         world; a branch starts from the checkpoint with its intervention and leaves the
@@ -182,11 +267,13 @@ class TestTime(unittest.TestCase):
         self.assertEqual(eng.view_world().t, cp["t"] - 30)
         self.assertEqual(persist.state_hash(eng.world), live)
         eng.review_exit()
-        parent_cp = open(os.path.join(eng.bdir(), "checkpoints", "c.json.gz"), "rb").read()
+        with open(os.path.join(eng.bdir(), "checkpoints", "c.json.gz"), "rb") as f:
+            parent_cp = f.read()
         eng.create_branch("lvl", "c", [{"kind": "set_edge", "edge": "hall_side_door", "steps": 0}])
         self.assertEqual(eng.world.edges["hall_side_door"]["steps"], 0)
         self.assertEqual(eng.world.t, cp["t"])
-        self.assertEqual(open(os.path.join(eng.bdir("main"), "checkpoints", "c.json.gz"), "rb").read(), parent_cp)
+        with open(os.path.join(eng.bdir("main"), "checkpoints", "c.json.gz"), "rb") as f:
+            self.assertEqual(f.read(), parent_cp)
 
     def test_hash_seed_independence(self):
         """Rules: SIM-RNG-01. Two processes with different PYTHONHASHSEED values produce the
@@ -289,20 +376,25 @@ class TestIsolation(unittest.TestCase):
             def post(headers):
                 req = urllib.request.Request(base + "/api/control", data=b'{"cmd":"pause"}', headers=headers, method="POST")
                 try:
-                    return urllib.request.urlopen(req, timeout=5).status
+                    with urllib.request.urlopen(req, timeout=5) as r:
+                        return r.status
                 except urllib.error.HTTPError as e:
+                    e.close()
                     return e.code
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             urllib.request.install_opener(opener)
-            self.assertEqual(urllib.request.urlopen(base + "/api/status", timeout=5).status, 200)
+            with urllib.request.urlopen(base + "/api/status", timeout=5) as r:
+                self.assertEqual(r.status, 200)
             self.assertEqual(post({}), 403)
             self.assertEqual(post({"X-Control-Token": "nope"}), 403)
             self.assertEqual(post({"X-Control-Token": "tok", "Origin": "http://evil.example"}), 403)
             self.assertEqual(post({"X-Control-Token": "tok"}), 200)
-            with self.assertRaises(urllib.error.HTTPError):
+            with self.assertRaises(urllib.error.HTTPError) as cm:
                 urllib.request.urlopen(base + "/api/shutdown", timeout=5)
+            cm.exception.close()
         finally:
             httpd.shutdown()
+            httpd.server_close()
 
     def test_sandbox_guard_blocks_in_a_child_process(self):
         """Rules: SEC-SANDBOX-01. With the audit guard installed, network, process launch,

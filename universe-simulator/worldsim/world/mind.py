@@ -27,6 +27,13 @@ RESENTMENT_TAU_DAYS = 21.0
 # daily reached 0.99+ within five weeks.
 AFFECTION_TAU_DAYS = 90.0
 
+# Bounded histories (design, MIND-REL-01 / MIND-BELIEF-01), so a mind's record does not grow without
+# limit over years. Consecutive daily fading of one field is merged into one entry (the net change is
+# kept exactly); beyond these limits the oldest entries are dropped and counted. No world rule reads
+# old entries: decisions use only current relationship values and the latest belief version.
+REL_HISTORY_KEEP = 500        # entries per relationship
+BELIEF_VERSIONS_KEEP = 50     # versions per belief
+
 REL_FIELDS = ("familiarity", "affection", "trust_promises", "trust_skill", "resentment",
               "gratitude", "attraction", "dependence", "commitment")
 
@@ -39,6 +46,7 @@ class Mind:
         self.beliefs: dict[str, list[dict]] = {}
         self.rel: dict[str, dict] = {}            # str(other id) -> fields
         self.rel_history: dict[str, list] = {}
+        self.history_dropped: dict[str, int] = {}  # "rel:<other>" or "belief:<key>" -> entries dropped
         self.prefs: dict[str, float] = {}         # learned preferences, e.g. seat_front
         self.skills: dict[str, float] = {}
         self.knowledge: dict[str, dict] = {}      # topic -> {how: source, since: t}
@@ -75,7 +83,12 @@ class Mind:
              "evidence": list(evidence)}
         if note:
             v["note"] = note
-        self.beliefs.setdefault(key, []).append(v)
+        h = self.beliefs.setdefault(key, [])
+        h.append(v)
+        if len(h) > BELIEF_VERSIONS_KEEP:
+            n = len(h) - BELIEF_VERSIONS_KEEP
+            del h[:n]
+            self.history_dropped["belief:" + key] = self.history_dropped.get("belief:" + key, 0) + n
         return v
 
     def belief(self, key: str):
@@ -107,8 +120,24 @@ class Mind:
         if saturating and delta > 0 and old > 0:
             delta *= (hi - old) / hi
         r[fld] = round(max(lo, min(hi, old + delta)), 6)
-        self.rel_history.setdefault(str(other), []).append(
-            {"t": t, "field": fld, "from": old, "to": r[fld], "event": event_id, "why": why})
+        self._log_rel(str(other), {"t": t, "field": fld, "from": old, "to": r[fld], "event": event_id, "why": why})
+
+    def _log_rel(self, k: str, entry: dict):
+        h = self.rel_history.setdefault(k, [])
+        if entry["why"] == "time passed":
+            for prev in reversed(h[-4:]):
+                if prev["field"] != entry["field"]:
+                    continue
+                if prev["why"] == "time passed" and prev["to"] == entry["from"]:
+                    prev["to"] = entry["to"]
+                    prev["t_end"] = entry["t"]
+                    return
+                break
+        h.append(entry)
+        if len(h) > REL_HISTORY_KEEP:
+            n = len(h) - REL_HISTORY_KEEP
+            del h[:n]
+            self.history_dropped["rel:" + k] = self.history_dropped.get("rel:" + k, 0) + n
 
     def add_grievance(self, t: int, other: int, delta: float, event_id=None, why: str = ""):
         """Raise resentment by delta scaled by the room left below the ceiling (MIND-REL-01).
@@ -134,20 +163,20 @@ class Mind:
                 if new < 0.001:
                     new = 0.0
                 self.rel[k][field] = new
-                self.rel_history.setdefault(k, []).append(
-                    {"t": t, "field": field, "from": old, "to": new, "event": None, "why": "time passed"})
+                self._log_rel(k, {"t": t, "field": field, "from": old, "to": new, "event": None, "why": "time passed"})
 
     def record_promise(self, t: int, other: int, kept: bool, event_id=None, why: str = ""):
         """trust_promises is a Beta(kept + 1, broken + 1) count pair (MIND-REL-01)."""
         r = self.r(other)
         old = list(r["trust_promises"])
         r["trust_promises"][0 if kept else 1] += 1.0
-        self.rel_history.setdefault(str(other), []).append(
-            {"t": t, "field": "trust_promises", "from": old, "to": list(r["trust_promises"]), "event": event_id, "why": why})
+        self._log_rel(str(other), {"t": t, "field": "trust_promises", "from": old, "to": list(r["trust_promises"]),
+                                   "event": event_id, "why": why})
 
     def to_dict(self):
         return {"capacity": self.capacity, "memories": self.memories, "next_mem": self.next_mem,
                 "beliefs": self.beliefs, "rel": self.rel, "rel_history": self.rel_history,
+                "history_dropped": self.history_dropped,
                 "prefs": self.prefs, "skills": self.skills, "knowledge": self.knowledge,
                 "goals": self.goals, "working": self.working}
 
@@ -157,4 +186,5 @@ class Mind:
         for k in ("memories", "next_mem", "beliefs", "rel", "rel_history", "prefs", "skills",
                   "knowledge", "goals", "working"):
             setattr(m, k, d[k])
+        m.history_dropped = dict(d.get("history_dropped", {}))
         return m

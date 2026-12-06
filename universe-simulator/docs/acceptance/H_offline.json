@@ -152,7 +152,7 @@
    "detail": {
     "garbage": "SaveError: save could not be parsed safely: SaveError",
     "truncated": "SaveError: save could not be parsed safely: SaveError",
-    "newer_schema": "SaveError: save schema 99 is newer than this program (1); refusing to guess",
+    "newer_schema": "SaveError: save schema 99 is newer than this program (2); refusing to guess",
     "edited_payload": "SaveError: checksum mismatch: the save is damaged or was edited",
     "bomb": "SaveError: save could not be parsed safely: RecursionError"
    }

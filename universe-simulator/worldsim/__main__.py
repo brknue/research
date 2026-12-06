@@ -21,7 +21,7 @@ def cmd_setup(a):
     t0 = time.perf_counter()
     w = World(1)
     w.run_until(w.t + 60)
-    print(f"Smoke run: one simulated hour in {time.perf_counter() - t0:.2f} s, {len(w.log.events)} events. Setup complete.")
+    print(f"Smoke run: one simulated hour in {time.perf_counter() - t0:.2f} s, {w.log.next_id} events. Setup complete.")
     return 0 if ok else 1
 
 
@@ -49,7 +49,7 @@ def cmd_headless(a):
     dt = time.perf_counter() - t0
     print(json.dumps({"seed": a.seed, "simulated_days": a.days, "origins": origin,
                       "year_days": round(w.star.year_days(), 2), "wall_s": round(dt, 2),
-                      "speed_x": round(a.days * 86400 / dt), "events": len(w.log.events),
+                      "speed_x": round(a.days * 86400 / dt), "events": w.log.next_id,
                       "state_hash": persist.state_hash(w)}, indent=1))
 
 

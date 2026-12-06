@@ -1,6 +1,6 @@
 # Long ordinary runs (pre-registered)
 
-Registered in `docs/runs/LONG_preregistration.json` before these runs. Seeds [21, 22, 23, 24, 25, 26, 27, 28], 90 simulated days each. Run on 2026-12-06 (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Python 3.13.18). Total wall time 191.9 s.
+Registered in `docs/runs/LONG_preregistration.json` before these runs. Seeds [21, 22, 23, 24, 25, 26, 27, 28], 90 simulated days each. Run on 2026-12-06 (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Python 3.13.18). Total wall time 195.1 s.
 
 Outcomes are reported whatever they are. *Defect candidate* means the registered decision rule flagged something to investigate; it is not a verdict on its own.
 
@@ -19,14 +19,14 @@ Outcomes are reported whatever they are. *Defect candidate* means the registered
 
 | Seed | Wall s | Events | Max resentment, last week | Well min L | Week 12 / week 4 |
 |---|---|---|---|---|---|
-| 21 | 75.0 | 152976 | 0.589 | 8803 | 0.738 |
-| 22 | 81.1 | 170684 | 0.5 | 8948 | 0.832 |
-| 23 | 82.7 | 166670 | 0.505 | 8701 | 0.774 |
-| 24 | 81.2 | 173549 | 0.549 | 9348 | 1.063 |
-| 25 | 86.4 | 170794 | 0.58 | 8975 | 1.004 |
-| 26 | 69.0 | 155531 | 0.54 | 9924 | 0.877 |
-| 27 | 63.6 | 147868 | 0.635 | 8597 | 0.818 |
-| 28 | 64.9 | 146779 | 0.484 | 8532 | 0.921 |
+| 21 | 76.6 | 152976 | 0.589 | 8803 | 0.738 |
+| 22 | 80.9 | 170684 | 0.5 | 8948 | 0.832 |
+| 23 | 82.2 | 166670 | 0.505 | 8701 | 0.774 |
+| 24 | 89.4 | 173549 | 0.549 | 9348 | 1.063 |
+| 25 | 90.9 | 170794 | 0.58 | 8975 | 1.004 |
+| 26 | 70.2 | 155531 | 0.54 | 9924 | 0.877 |
+| 27 | 70.1 | 147868 | 0.635 | 8597 | 0.818 |
+| 28 | 69.6 | 146779 | 0.484 | 8532 | 0.921 |
 
 ## Emergent event counts per run
 

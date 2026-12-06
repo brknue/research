@@ -179,9 +179,9 @@ def demo_a():
         w._expect(bo, ana, per, None, {"id": 0})
         exp = dict(w.expectations[-1])
         w.t += 9
-        n_ev = len(w.log.events)
+        n_ev = w.log.next_id
         w._resolve_expectations(bo)
-        ev = next(e for e in w.log.events[n_ev:] if e["kind"] == "missed_greeting_interpreted")
+        ev = next(e for e in w.log.events if e["id"] >= n_ev and e["kind"] == "missed_greeting_interpreted")
         new_bo_mem = bo["mind"].memories[n_mem_bo:]
         new_bo_beliefs = set(bo["mind"].beliefs) - beliefs_bo_before
         leaked = [m for m in new_bo_mem if any(k in json.dumps(m["content"]) for k in ("p_face", "mar_arcmin", "defocus"))]
@@ -408,11 +408,11 @@ def demo_d():
     put(w, ELI, "square", 0.0, 38.0)
     terms_h = w.perception_terms(w.people[HANA], w.people[CAI])
     terms_e = w.perception_terms(w.people[ELI], w.people[CAI])
-    n0 = len(w.log.events)
+    n0 = w.log.next_id
     w._glance(w.people[HANA])
     w._glance(w.people[ELI])
     w.emit_sound(w.people[CAI], "cough", "normal")
-    evs = w.log.events[n0:]
+    evs = [e for e in w.log.events if e["id"] >= n0]
     mem = lambda pid: [m for m in w.people[pid]["mind"].memories if m["t"] == w.t]
     hana_mem, eli_mem = mem(HANA), mem(ELI)
     eli_work = [x for x in w.people[ELI]["mind"].working if x["t"] == w.t]
@@ -441,7 +441,7 @@ def demo_d():
               rev[-1]["data"] if rev else None),
         check("earlier memory is preserved after revision", (not eli_work) or len(earlier_kept) >= 1 or eli_before["level"] == "someone",
               {"earlier_working_percept": eli_before, "earlier_memories": earlier_kept}),
-        check("belief history keeps every version", len(w.people[ELI]["mind"].beliefs.get(f"seen:{CAI}", [])) >= 1),
+        check("belief history keeps earlier versions (most recent 50 per belief)", len(w.people[ELI]["mind"].beliefs.get(f"seen:{CAI}", [])) >= 1),
     ]
     return {"label": "CONTROLLED", "positions_m": {"Cai": [0, 0], "Hana": [2.5, 0], "Eli": [0, 38]}, "lux": terms_h["lux"],
             "terms": {"Hana->Cai": {k: terms_h[k] for k in ("p_identify",)} | {"p_detect": terms_h["detect"]["p"]},
@@ -462,7 +462,7 @@ def snapshot(w):
                        for pid in sorted(d["people"])},
             "remaining_activity_min": {pid: (p["act"]["end"] - w.t if p["act"] and p["act"].get("end") is not None else None)
                                        for pid, p in sorted(w.people.items())},
-            "pending_events": len(w.sched.queue), "events": len(w.log.events), "t": w.t}
+            "pending_events": len(w.sched.queue), "events": w.log.next_id, "t": w.t}
 
 
 def demo_e(quick):
@@ -580,7 +580,7 @@ def demo_g(quick):
         t0 = time.perf_counter()
         w = World(s)
         w.run_until(w.t + days * 1440)
-        c = collections.Counter(e["kind"] for e in w.log.events)
+        c = w.log.kind_counts             # counts every event, including those no longer in memory
         rel_moves = []
         for pid, p in w.people.items():
             for k, hist in p["mind"].rel_history.items():
@@ -594,7 +594,8 @@ def demo_g(quick):
                     if h["field"] in ("affection", "resentment") and isinstance(h["to"], float):
                         net[(p["name"], w.people[int(k)]["name"], h["field"])] += h["to"] - h["from"]
         biggest = sorted(net.items(), key=lambda kv: -abs(kv[1]))[:3]
-        runs.append({"seed": s, "wall_s": round(time.perf_counter() - t0, 1), "events": len(w.log.events),
+        assert w.log.base == 0, "G's per-person counts need the whole run in the event window"
+        runs.append({"seed": s, "wall_s": round(time.perf_counter() - t0, 1), "events": w.log.next_id,
                      "counts": {k: c.get(k, 0) for k in NOTABLE},
                      "dara_attended_gatherings": sum(1 for e in w.log.events if e["kind"] == "took_seat" and 4 in e["actors"]),
                      "glasses_in_world": sum(1 for o in w.objects.values() if o["kind"] == "glasses"),

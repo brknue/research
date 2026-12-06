@@ -77,7 +77,7 @@ class TestMind(unittest.TestCase):
         self.assertIn(b, [x["id"] for x in m.memories])
 
     def test_belief_revision_keeps_history(self):
-        """Rules: MIND-BELIEF-01. A revised belief keeps every earlier version with its
+        """Rules: MIND-BELIEF-01. A revised belief keeps earlier versions (up to the limit) with its
         source and evidence."""
         m = Mind()
         m.believe(10, "who:fig1", 6, 0.3, "inferred", [4])
@@ -101,6 +101,32 @@ class TestMind(unittest.TestCase):
         m.record_promise(8, 2, True, 13)
         m.record_promise(9, 2, False, 14)
         self.assertEqual(m.r(2)["trust_promises"], [2.0, 2.0])
+
+    def test_histories_stay_bounded_and_keep_net_change(self):
+        """Rules: MIND-REL-01, MIND-BELIEF-01. Daily fading is merged into one entry per run of days,
+        so the logged net change equals the real change; beyond the limits the oldest relationship
+        entries and belief versions are dropped and counted; the latest belief is unchanged."""
+        from worldsim.world import mind as M
+        m = Mind()
+        m.adjust(0, 2, "resentment", 0.6, 1, "felt ignored")
+        start = m.r(2)["resentment"]
+        for d in range(1, 31):
+            m.relax_resentment(d * 1440, 1.0)
+        hist = m.rel_history["2"]
+        net = sum(h["to"] - h["from"] for h in hist if h["field"] == "resentment")
+        self.assertAlmostEqual(net, m.r(2)["resentment"], places=9)
+        self.assertEqual(sum(1 for h in hist if h["why"] == "time passed" and h["field"] == "resentment"), 1)
+        self.assertLess(m.r(2)["resentment"], start)
+        for i in range(M.REL_HISTORY_KEEP + 30):
+            m.adjust(i, 3, "familiarity", 0.0001, i, "met")
+        self.assertEqual(len(m.rel_history["3"]), M.REL_HISTORY_KEEP)
+        self.assertEqual(m.history_dropped["rel:3"], 30)
+        for i in range(M.BELIEF_VERSIONS_KEEP + 7):
+            m.believe(i, "well_low", i % 2 == 0, 0.6, "observed")
+        self.assertEqual(len(m.beliefs["well_low"]), M.BELIEF_VERSIONS_KEEP)
+        self.assertEqual(m.history_dropped["belief:well_low"], 7)
+        self.assertEqual(m.belief("well_low")["t"], M.BELIEF_VERSIONS_KEEP + 6)
+        self.assertEqual(Mind.from_dict(m.to_dict()).history_dropped, m.history_dropped)
 
     def test_affection_fades_without_contact(self):
         """Rules: MIND-REL-01. Like resentment, affection relaxes towards zero (tau 90 days), so

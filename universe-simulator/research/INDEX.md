@@ -58,7 +58,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
 | `MIND-MEM-01` | simplified | implemented | Memory strength decays as a power function of time, more slowly for salient memories; capacity is finite and the weakest memory is lost first. | SRC-WIXTED-1991 | not yet | `test_power_law_forgetting_and_capacity` |
-| `MIND-BELIEF-01` | design | implemented | Beliefs have a value, confidence, source (observed, heard, inferred, told, record, felt) and evidence; revisions append versions so the earlier belief stays part of the person's history. | - | not applicable | `test_belief_revision_keeps_history` |
+| `MIND-BELIEF-01` | design | implemented | Beliefs have a value, confidence, source (observed, heard, inferred, told, record, felt) and evidence; revisions append versions so earlier beliefs stay part of the person's history (the most recent 50 versions per belief are kept; older ones are dropped and counted). | - | not applicable | `test_belief_revision_keeps_history`<br>`test_histories_stay_bounded_and_keep_net_change` |
 
 ### engineering
 
@@ -66,14 +66,14 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `SIM-UNITS-01` | design | implemented | Quantities crossing module boundaries carry SI dimensions; adding incompatible dimensions raises. | - | not applicable | `test_dimension_errors_and_constants` |
 | `SIM-RNG-01` | design | implemented | Every stochastic draw comes from a named, saved counter-based stream (SplitMix64), keyed by a stable hash; no host randomness and no Python string hash. | - | not applicable | `test_streams_reproducible_independent_and_uniform`<br>`test_key_hash_is_stable_across_processes`<br>`test_hash_seed_independence` |
-| `SIM-LOG-01` | design | implemented | History is an append-only event log with causal links labelled 'recorded' or 'inferred', protected by a SHA-256 hash chain; logged data is JSON-native. | - | not applicable | `test_chain_detects_tampering_and_links_resolve`<br>`test_logged_data_is_json_native` |
+| `SIM-LOG-01` | design | implemented | History is an append-only event log with causal links labelled 'recorded' or 'inferred', protected by a SHA-256 hash chain; logged data is JSON-native. | - | not applicable | `test_chain_detects_tampering_and_links_resolve`<br>`test_logged_data_is_json_native`<br>`test_compaction_keeps_chain_verifiable_and_ids_global`<br>`test_event_window_bounds_memory_and_saves_continue_identically`<br>`test_world_does_not_depend_on_event_window`<br>`test_recording_stays_complete_with_a_small_event_window` |
 | `SIM-CLOCK-01` | design | implemented | The world has one clock in integer simulated minutes, advanced only by the scheduler; world code cannot read host time. | - | not applicable | `test_order_priority_and_integer_time`<br>`test_speed_independence_and_views`<br>`test_world_modules_cannot_reach_host` |
 | `SIM-SCHED-01` | design | implemented | Events execute in (time, priority, insertion) order; environment before body before perception before social before agent. | - | not applicable | `test_order_priority_and_integer_time` |
 | `TIME-PLAYBACK-01` | design | implemented | The observer's playback clock (requested and achieved speed, pause) is separate from the world; pause and wall-clock gaps add no simulated time; a slow host lowers achieved speed instead of skipping events. | - | not applicable | `test_speed_independence_and_views`<br>`test_pause_freezes_world` |
 | `TIME-LOOP-01` | design | implemented | The engine process owns the live world and serves views between bounded advancement slices. | - | not applicable | `test_speed_independence_and_views` |
-| `REC-REVIEW-01` | design | implemented | Review rebuilds a separate read-only world from the nearest daily keyframe plus deterministic re-simulation; the live world is untouched. | - | not applicable | `test_review_and_branches_leave_live_world` |
-| `REC-BRANCH-01` | design | implemented | Changing an earlier condition creates a named branch from a checkpoint with the intervention recorded; parent files are not modified. | - | not applicable | `test_review_and_branches_leave_live_world` |
-| `SAVE-FORMAT-01` | design | implemented | Saves are gzip canonical JSON with a checksum, written atomically; a reloaded world is identical to the live one and evolves identically. | - | not applicable | `test_roundtrip_identical_and_continues_identically`<br>`test_interrupted_save_keeps_previous_file`<br>`test_logged_data_is_json_native` |
+| `REC-REVIEW-01` | design | implemented | Review rebuilds a separate read-only world from the nearest daily keyframe plus deterministic re-simulation; the live world is untouched. | - | not applicable | `test_review_and_branches_leave_live_world`<br>`test_recording_stays_complete_with_a_small_event_window` |
+| `REC-BRANCH-01` | design | implemented | Changing an earlier condition creates a named branch from a checkpoint with the intervention recorded; parent files are not modified. | - | not applicable | `test_review_and_branches_leave_live_world`<br>`test_recording_stays_complete_with_a_small_event_window` |
+| `SAVE-FORMAT-01` | design | implemented | Saves are gzip canonical JSON with a checksum, written atomically; a reloaded world is identical to the live one and evolves identically. | - | not applicable | `test_roundtrip_identical_and_continues_identically`<br>`test_interrupted_save_keeps_previous_file`<br>`test_logged_data_is_json_native`<br>`test_event_window_bounds_memory_and_saves_continue_identically` |
 | `SAVE-MIGRATE-01` | design | implemented | Older save schemas are migrated by registered functions; newer schemas are refused. | - | not applicable | `test_newer_version_refused_and_v0_migrated` |
 
 ### environment
@@ -109,7 +109,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `OBS-READONLY-01` | design | implemented | Views read the world without random draws or state changes; engine-only facts are labelled 'observer only'. | - | not applicable | `test_speed_independence_and_views` |
+| `OBS-READONLY-01` | design | implemented | Views read the world without random draws or state changes; engine-only facts are labelled 'observer only'. | - | not applicable | `test_speed_independence_and_views`<br>`test_recording_stays_complete_with_a_small_event_window` |
 
 ### orbital mechanics
 
@@ -141,7 +141,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `MIND-REL-01` | design | implemented | Relationships are directed and multi-dimensional (familiarity, affection, trust in promises as a kept/broken count pair, resentment, gratitude, dependence, commitment); every change is logged with its cause. | - | not applicable | `test_relationship_changes_logged_and_promise_counts`<br>`test_resentment_fades_and_increments_diminish`<br>`test_affection_fades_without_contact` |
+| `MIND-REL-01` | design | implemented | Relationships are directed and multi-dimensional (familiarity, affection, trust in promises as a kept/broken count pair, resentment, gratitude, dependence, commitment); every change is logged with its cause. | - | not applicable | `test_relationship_changes_logged_and_promise_counts`<br>`test_resentment_fades_and_increments_diminish`<br>`test_affection_fades_without_contact`<br>`test_histories_stay_bounded_and_keep_net_change` |
 
 ### scenario
 

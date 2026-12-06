@@ -550,7 +550,7 @@
    }
   },
   {
-   "check": "belief history keeps every version",
+   "check": "belief history keeps earlier versions (most recent 50 per belief)",
    "pass": true,
    "detail": null
   }

@@ -33,9 +33,9 @@ By default inhabited mode uses a Sun-like star and an Earth-like orbit. With `--
 
 * **Randomness.** All randomness comes from counter-based SplitMix64 streams keyed by `(seed, purpose, entity, time)` with blake2b hashing (SIM-RNG-01). Draws do not depend on call order across subsystems, on `PYTHONHASHSEED`, or on how many steps the observer takes per request.
 * **Ordering.** The event queue is ordered by `(time, priority, sequence)`, and dict iteration is always over sorted keys where order matters.
-* **History.** The event log is hash-chained (SIM-LOG-01). Each event's data and causes are stored JSON-native, so a reload compares bit-for-bit.
+* **History.** The event log is hash-chained (SIM-LOG-01). Each event's data and causes are stored JSON-native, so a reload compares bit-for-bit. Only the last 14 simulated days of events stay in memory and in saves. Older events are folded into a chain value, so the chain still verifies over the full history, and a count of every event kind is kept. World rules read only that window, and a test shows worlds with different windows lead identical lives. The engine writes every event to `events.jsonl` (line n is event n), and the observatory reads older events from there.
 * **State hash.** The state hash is sha256 of canonical JSON of the full world state. It is compared after 1×, accelerated and headless runs, after pause, after restore, and after replay (acceptance E).
-* **Saves.** Saves are gzip canonical JSON with a sha256 checksum, schema version, migrations and atomic writes (SAVE-*).
+* **Saves.** Saves are gzip canonical JSON with a sha256 checksum, schema version (now 2, with a migration from 1), migrations and atomic writes (SAVE-*).
 * **Review.** Review rebuilds a separate world from the nearest keyframe and replays recorded inputs. The live world is never touched (REC-REVIEW-01).
 * **Branches.** A branch copies a checkpoint, applies a declared intervention and records it in the branch manifest (REC-BRANCH-01). Ordinary runs have no interventions; controlled scenarios say so in their manifest and in every report.
 

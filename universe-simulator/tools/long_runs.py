@@ -42,11 +42,11 @@ def run_seed(args):
     hash_day30 = None
     for day in range(1, days + 1):
         w.run_until(w.t + 1440)
-        evs = w.log.events
-        for e in evs[seen:]:
+        lg = w.log
+        for e in lg.events[max(0, seen - lg.base):]:
             week_counts[e["kind"]] += 1
             week_counts["_all"] += 1
-        seen = len(evs)
+        seen = lg.next_id
         rel = {f"{names[pid]}->{names[int(k)]}": [round(r["resentment"], 4), round(r["affection"], 4)]
                for pid, p in w.people.items() for k, r in p["mind"].rel.items()}
         people = {}
@@ -62,8 +62,15 @@ def run_seed(args):
             week_counts = collections.Counter()
         if day == 30:
             hash_day30 = persist.state_hash(w)
-    counts = collections.Counter(e["kind"] for e in w.log.events)
-    return {"seed": seed, "days": days, "wall_s": round(time.perf_counter() - t0, 1), "events": len(w.log.events),
+    counts = w.log.kind_counts
+    rss = None
+    try:
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+    except ImportError:          # not on Windows
+        pass
+    return {"seed": seed, "days": days, "wall_s": round(time.perf_counter() - t0, 1), "events": w.log.next_id,
+            "peak_rss_mb": rss, "events_in_memory_at_end": len(w.log.events),
             "counts": {k: counts.get(k, 0) for k in NOTABLE}, "weekly": weekly, "daily": daily,
             "hash_day30": hash_day30, "state_hash": persist.state_hash(w)}
 
@@ -220,7 +227,7 @@ def main(argv=None):
     report = {"preregistration": prereg, "seeds": prereg["seeds"], "days": days, "as_registered": days == prereg["days"] and not a.seeds,
               "date": time.strftime("%Y-%m-%d"), "env": f"{env_info()['cpu']}, {env_info()['cores']} cores, Python {env_info()['python']}",
               "wall_s": round(time.perf_counter() - t0, 1),
-              "runs": [{k: r[k] for k in ("seed", "wall_s", "events", "counts", "state_hash", "hash_day30")} for r in runs],
+              "runs": [{k: r.get(k) for k in ("seed", "wall_s", "events", "peak_rss_mb", "events_in_memory_at_end", "counts", "state_hash", "hash_day30")} for r in runs],
               "measures": evaluate(prereg, runs, det)}
     os.makedirs(os.path.join(a.out, "long"), exist_ok=True)
     for r in runs:

@@ -25,7 +25,7 @@ import tempfile
 from .events import canonical
 
 FORMAT = "worldsim-save"
-CURRENT_SCHEMA = 1
+CURRENT_SCHEMA = 2
 MAX_COMPRESSED = 256 * 1024 * 1024
 MAX_DECOMPRESSED = 1024 * 1024 * 1024
 
@@ -48,7 +48,7 @@ def section_hashes(world) -> dict:
     for k in ("people", "sched", "streams", "env", "convs", "expectations", "objects", "households", "orders"):
         out[k] = payload_digest(d[k])
     out["log_chain"] = d["log"]["chain"]
-    out["events"] = len(d["log"]["events"])
+    out["events"] = d["log"].get("base", 0) + len(d["log"]["events"])
     out["t"] = d["t"]
     return out
 
@@ -128,8 +128,17 @@ def validate_payload(p: dict) -> None:
     for name, st in p["streams"].items():
         if not isinstance(st, int) or st < 0 or st >= 1 << 64:
             raise SaveError(f"bad random stream state {name}")
-    if not isinstance(p["log"].get("events"), list) or not isinstance(p["log"].get("chain"), str):
+    lg = p["log"]
+    if not isinstance(lg.get("events"), list) or not isinstance(lg.get("chain"), str):
         raise SaveError("malformed event log")
+    if not isinstance(lg.get("base", 0), int) or isinstance(lg.get("base", 0), bool) or lg.get("base", 0) < 0:
+        raise SaveError("malformed event log base")
+    cb = lg.get("chain_base", "0" * 64)
+    if not isinstance(cb, str) or len(cb) != 64 or any(ch not in "0123456789abcdef" for ch in cb):
+        raise SaveError("malformed event log chain base")
+    kc = lg.get("kind_counts", {})
+    if not isinstance(kc, dict) or not all(isinstance(k, str) and isinstance(v, int) and v >= 0 for k, v in kc.items()):
+        raise SaveError("malformed event counts")
 
 
 # --- migrations: from_version -> function(payload) -> payload -----------------------
@@ -142,7 +151,25 @@ def _migrate_0_to_1(p: dict) -> dict:
     return p
 
 
-MIGRATIONS = {0: _migrate_0_to_1}
+def _migrate_1_to_2(p: dict) -> dict:
+    """Schema 1 kept the whole event log in every save; schema 2 keeps a recent window with the
+    chain value before it (base, chain_base) and a count of every event kind. A schema-1 log is a
+    window that starts at event 0."""
+    p = dict(p)
+    lg = dict(p["log"])
+    lg.setdefault("base", 0)
+    lg.setdefault("chain_base", "0" * 64)
+    if "kind_counts" not in lg:
+        kc = {}
+        for ev in lg.get("events", []):
+            kc[ev["kind"]] = kc.get(ev["kind"], 0) + 1
+        lg["kind_counts"] = kc
+    p["log"] = lg
+    p["schema_version"] = 2
+    return p
+
+
+MIGRATIONS = {0: _migrate_0_to_1, 1: _migrate_1_to_2}
 
 
 def migrate(p: dict, from_version: int) -> dict:

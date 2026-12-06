@@ -27,7 +27,7 @@ from .mind import Mind
 from .vision import Eye, Lens, binocular_task, FACE_DETAIL_M, FACE_CONTRAST, BODY_DETAIL_M, APPEARANCE_DETAIL_M
 from . import actions as A
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 GLANCE_MIN = 2
 BODY_TICK_MIN = 15
 PUBLIC = {"square", "well", "river", "garden", "workshop", "hall", "hall_front", "hill_road"}
@@ -44,6 +44,9 @@ def _pair(a, b):
 def _logit_softmax(utils, temp=0.15):
     m = max(utils)
     return [math.exp((u - m) / temp) for u in utils]
+
+
+EVENT_WINDOW_DAYS = 14   # days of events kept in memory (design; older events live in the engine's events.jsonl)
 
 
 class World:
@@ -296,6 +299,10 @@ class World:
                 c["fluct"] = round(0.7 * c["fluct"] + self._draw(f"body{pid}", lambda s: s.gauss(0, 0.8)), 4)
             p["body"].age_years += 1 / 365.0
             p["mind"].relax_resentment(self.t, 1.0)
+        # Rules: SIM-LOG-01. Keep only a recent window of events in memory, so memory and save size
+        # stay bounded however long the world runs. On a fixed simulated-time schedule, so the world's
+        # state never depends on when it is observed or saved.
+        self.log.compact(self.t - int(self.cfg.get("event_window_days", EVENT_WINDOW_DAYS) * 1440))
         imp = self.cfg["infection_import_per_day"]
         if imp > 0 and self._draw("import", lambda s: s.chance(imp)):
             cands = [q for q in sorted(self.people) if not self._immune_or_ill(q)]
@@ -804,7 +811,9 @@ class World:
             m.add_grievance(self.t, q["id"], 0.25 * p_snub, eid, "felt ignored")
             m.adjust(self.t, q["id"], "affection", -0.05 * p_snub, eid, "felt ignored")
         if p_snub > 0.35:
-            m.goals.append({"kind": "raise_grievance", "with": q["id"], "about_event": eid, "since": self.t})
+            ev = self.log.get_live(eid)
+            m.goals.append({"kind": "raise_grievance", "with": q["id"], "about_event": eid, "since": self.t,
+                            "event_t": ev["t"], "event_place": ev["place"]})
 
     # ------------------------------------------------------------------ conversation
     def _maybe_converse(self, p, q, cause_eid):
@@ -887,7 +896,8 @@ class World:
         cands = []
         for g in m.goals:
             if g["kind"] == "raise_grievance" and g["with"] == li["id"] and not g.get("done"):
-                cands.append(("grievance", 0.5 + 0.5 * sp["traits"]["assertiveness"], {"about_event": g["about_event"]}))
+                cands.append(("grievance", 0.5 + 0.5 * sp["traits"]["assertiveness"],
+                              {k: g[k] for k in ("about_event", "event_t", "event_place") if k in g}))
         if (m.belief(f"health:{li['id']}") or {}).get("value") == "coughing":
             cands.append(("ask_health", 0.6, {}))
         if sp["felt"]["unwell"] > 0.3:
@@ -998,10 +1008,16 @@ class World:
 
     def _resolve_grievance(self, sp, li, content, eid, c):
         """sp says li walked past them. li answers from li's own memory, not from world truth."""
-        ev = self.log.get(content["about_event"])
-        t0 = ev["t"]
-        mems = li["mind"].recall(self.t, lambda m: m["kind"] in ("saw", "walked_past", "recognised") and abs(m["t"] - t0) <= 20
-                                 and m["content"].get("place", ev["place"]) == ev["place"], min_strength=0.2)
+        # The grievance carries when and where it happened, so no old event is looked up. Goals from
+        # saves made before this field existed fall back to the in-memory log (never the disk archive).
+        ev = {"t": content["event_t"], "place": content["event_place"]} if "event_t" in content \
+            else self.log.get_live(content["about_event"])
+        if ev is None:
+            mems = []
+        else:
+            t0 = ev["t"]
+            mems = li["mind"].recall(self.t, lambda m: m["kind"] in ("saw", "walked_past", "recognised") and abs(m["t"] - t0) <= 20
+                                     and m["content"].get("place", ev["place"]) == ev["place"], min_strength=0.2)
         saw_unclear = [m for m in mems if m["kind"] in ("saw", "walked_past") and m["content"].get("id_guess") != sp["id"]
                        or (m["kind"] == "walked_past")]
         saw_clear = [m for m in mems if m["kind"] == "saw" and m["content"].get("id_guess") == sp["id"] and m["confidence"] >= ID_CONFIDENCE]

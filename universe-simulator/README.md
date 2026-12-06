@@ -59,7 +59,7 @@ This runs the world with rendering disabled and prints the speed and state hash.
 python3 tools/long_runs.py --jobs 4
 ```
 
-This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `docs/runs/LONG_REPORT.md`. It takes about 3.5 minutes on 4 cores, with each process peaking near 1 GB, because the event history is kept in memory (about 12 MB per simulated day).
+This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `docs/runs/LONG_REPORT.md`. It takes about 3.5 minutes on 4 cores. Each worker peaks at about 230 MB, because only the last 14 simulated days of events are kept in memory; the engine records all of them to disk. A simulated year of one world takes about 5 minutes and stays near 210 MB.
 
 ```bash
 python3 -m worldsim origins --seed 1 --myr 1000
@@ -81,8 +81,8 @@ Measured on 2026-12-04:
 * **Windows:** a user reported `verify` on Windows with Python 3.14 (2026-12-06). The tests and the reference case passed; the link check failed on file encoding, which is now fixed. Every text file is opened as UTF-8, and the engine reads its input on a thread instead of `select()` on a pipe, which is POSIX-only. The OS isolation layers (network namespace, unprivileged user, resource limits) are Linux-only. On Windows only the in-process audit guard applies, so acceptance H's check "engine started under OS isolation layers" is expected to fail there, correctly.
 * Software: Linux 6.18, Python 3.13.18. The UI checks used Playwright 1.63 with Chromium on Node 22.
 * Inhabited mode, headless, 10 people at full fidelity, seed 1:
-  * The first simulated week takes 6.2–6.7 s (about 90,000–97,000× real time, 13,833 events, peak RSS 94 MB). The state hash was identical in all three runs.
-  * Weeks 2–4 take 15–16 s each, about 40,000× real time, with 21,000–24,000 events per week. Thirty days take 57 s.
+  * The first simulated week takes 5.5–5.9 s (about 100,000× real time, 13,894 events, peak RSS 94 MB). The state hash was identical in all runs.
+  * A simulated year takes about 5 minutes (297 s), with 21,000–28,000 events per week. Memory levels off at about 206 MB because only 14 days of events stay in memory.
   * One steady-state week of history is 10.5 MB as JSON lines, or 0.74 MB gzipped.
   * The observatory reports achieved speed separately from requested speed. A slower host lowers the achieved speed; it never drops events.
 * Origins mode, default region, seed 1: 2.1 s for 300 simulated million years and 11.6 s for 1,000 million years (cost grows with the number of stars). Mass-budget relative error stayed at or below 4.3e-15.

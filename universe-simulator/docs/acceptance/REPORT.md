@@ -7,10 +7,10 @@ Environment: `{"python": "3.13.18", "platform": "Linux-6.18.44-fc-v1252-x86_64-w
 | Demo | Title | Kind | Checks passed | Wall time (s) | Failed checks |
 |---|---|---|---|---|---|
 | A | Vision and knowledge | CONTROLLED | 15/15 | 0.2 | none |
-| B | Accessibility | CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted) | 8/8 | 11.1 | none |
-| C | Illness and ordinary life | ORDINARY runs; the infection itself is a CONTROLLED intervention in branch 'ill' | 6/6 | 16.2 | none |
+| B | Accessibility | CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted) | 8/8 | 11.4 | none |
+| C | Illness and ordinary life | ORDINARY runs; the infection itself is a CONTROLLED intervention in branch 'ill' | 6/6 | 15.5 | none |
 | D | Private memory | CONTROLLED | 7/7 | 0.0 | none |
-| E | Time integrity | CONTROLLED (save point chosen when a conversation is under way) | 6/6 | 181.4 | none |
+| E | Time integrity | CONTROLLED (save point chosen when a conversation is under way) | 6/6 | 181.5 | none |
 | F | Scientific calibration | REFERENCE CASE | 4/4 | 0.1 | none |
-| G | Emergence | ORDINARY (seeds fixed in G_preregistered_seeds.json before any of these runs were viewed) | 2/2 | 60.2 | none |
+| G | Emergence | ORDINARY (seeds fixed in G_preregistered_seeds.json before any of these runs were viewed) | 2/2 | 63.0 | none |
 | H | Offline and isolation | CONTROLLED | 12/12 | 0.4 | none |

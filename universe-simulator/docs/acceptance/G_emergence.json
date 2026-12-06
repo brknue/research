@@ -17,7 +17,7 @@
  "runs": [
   {
    "seed": 11,
-   "wall_s": 10.8,
+   "wall_s": 12.1,
    "events": 26493,
    "counts": {
     "missed_greeting_interpreted": 14,
@@ -66,7 +66,7 @@
      "net": 0.291
     }
    ],
-   "state_hash": "4e54ac150bdcd2a59168fb624bc1b1e4b3f576be9b4089bf6f3151f9cccec16b",
+   "state_hash": "0334a11e43dfe6f872a07a3beb055229089d6bc55965781fcaabf5a2cc91ea83",
    "surprising": [
     "preference_changed"
    ],
@@ -74,7 +74,7 @@
   },
   {
    "seed": 12,
-   "wall_s": 12.4,
+   "wall_s": 13.0,
    "events": 26166,
    "counts": {
     "missed_greeting_interpreted": 14,
@@ -123,13 +123,13 @@
      "net": 0.273
     }
    ],
-   "state_hash": "12e26e54d346eaf699730447991ac3061a8221360b875906955f126a98c8a942",
+   "state_hash": "64fa37f9193991ca998856361a824db9b387b847d474f8439207e2e52c1b79af",
    "surprising": [],
    "little_happened": false
   },
   {
    "seed": 13,
-   "wall_s": 12.4,
+   "wall_s": 12.5,
    "events": 25439,
    "counts": {
     "missed_greeting_interpreted": 18,
@@ -178,13 +178,13 @@
      "net": 0.358
     }
    ],
-   "state_hash": "5ecd8fe6e87c1031080df744c8050ac1a0c16b5d6fd41305c1f326a5b7fccb9e",
+   "state_hash": "0e2882eb7062b482aef4a5a831b6ca78b43c666da0bdbccc9e98a7715e9ba448",
    "surprising": [],
    "little_happened": false
   },
   {
    "seed": 14,
-   "wall_s": 11.6,
+   "wall_s": 12.0,
    "events": 24895,
    "counts": {
     "missed_greeting_interpreted": 15,
@@ -215,12 +215,6 @@
    "final_resentment_pairs_over_0_5": 0,
    "largest_relationship_changes": [
     {
-     "from": "Gus",
-     "to": "Cai",
-     "field": "affection",
-     "net": 0.446
-    },
-    {
      "from": "Cai",
      "to": "Gus",
      "field": "affection",
@@ -231,15 +225,21 @@
      "to": "Fen",
      "field": "resentment",
      "net": 0.394
+    },
+    {
+     "from": "Gus",
+     "to": "Cai",
+     "field": "affection",
+     "net": 0.393
     }
    ],
-   "state_hash": "2d9919d66758841ad553dc810bcea3a5204be946fd9bcc539d534156cbd8d216",
+   "state_hash": "116d25c18e49fb1d64e9ada55bfe72ad03489f0c75ad96a1806a6f806d63bcb1",
    "surprising": [],
    "little_happened": false
   },
   {
    "seed": 15,
-   "wall_s": 11.6,
+   "wall_s": 12.0,
    "events": 25818,
    "counts": {
     "missed_greeting_interpreted": 41,
@@ -288,7 +288,7 @@
      "net": 0.58
     }
    ],
-   "state_hash": "1bfdb8bfef2a82c08abb83ebf938f479e718134faae20ec3186b199e6db69442",
+   "state_hash": "cd809f5cdf692a77ff35f5edd25a83d6c8fd1cecad0b8cd1a42ef232b6b3251b",
    "surprising": [
     "missed_greeting_interpreted",
     "grievance_answered",
@@ -431,6 +431,6 @@
    "detail": null
   }
  ],
- "wall_s": 60.2,
+ "wall_s": 63.0,
  "mode": "full"
 }

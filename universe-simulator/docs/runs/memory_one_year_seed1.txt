@@ -1,0 +1,17 @@
+# One simulated year, development seed 1, after bounding memory (2026-12-06).
+# Columns: simulated day, wall seconds, process RSS, saved-state size, events held in memory,
+# relationship-history entries and belief versions summed over all minds, distinct belief keys.
+
+30 27 s | rss 147 MB | state 15.9 MB json, 1.56 MB gz | events in memory 26065 | rel entries 16408 | belief versions 4491 keys 493
+60 59 s | rss 175 MB | state 18.3 MB json, 1.8 MB gz | events in memory 28808 | rel entries 27369 | belief versions 4642 keys 578
+90 89 s | rss 180 MB | state 17.2 MB json, 1.74 MB gz | events in memory 25629 | rel entries 33227 | belief versions 4933 keys 725
+120 121 s | rss 199 MB | state 18.8 MB json, 1.91 MB gz | events in memory 27405 | rel entries 36820 | belief versions 5145 keys 827
+150 145 s | rss 199 MB | state 16.0 MB json, 1.7 MB gz | events in memory 21500 | rel entries 38238 | belief versions 5676 keys 903
+180 168 s | rss 199 MB | state 16.2 MB json, 1.74 MB gz | events in memory 21768 | rel entries 38998 | belief versions 5739 keys 930
+210 190 s | rss 205 MB | state 16.2 MB json, 1.75 MB gz | events in memory 21230 | rel entries 39390 | belief versions 5842 keys 975
+240 210 s | rss 205 MB | state 16.0 MB json, 1.77 MB gz | events in memory 20065 | rel entries 39709 | belief versions 5928 keys 1015
+270 231 s | rss 206 MB | state 16.3 MB json, 1.81 MB gz | events in memory 20252 | rel entries 39943 | belief versions 6181 keys 1067
+300 251 s | rss 206 MB | state 16.6 MB json, 1.86 MB gz | events in memory 20915 | rel entries 40193 | belief versions 6450 keys 1105
+330 272 s | rss 206 MB | state 16.6 MB json, 1.88 MB gz | events in memory 20815 | rel entries 40451 | belief versions 6515 keys 1137
+360 292 s | rss 206 MB | state 17.1 MB json, 1.95 MB gz | events in memory 21249 | rel entries 40683 | belief versions 6574 keys 1165
+365 297 s | rss 206 MB | state 17.6 MB json, 2.0 MB gz | events in memory 22241 | rel entries 40742 | belief versions 6596 keys 1177

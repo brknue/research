@@ -23,8 +23,8 @@ All eight acceptance demonstrations pass: **60/60 checks** in `docs/acceptance/R
 
 Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
-* **Headless, seed 1, 7 days:** 6.2–6.7 s, 13,833 events, peak RSS 94 MB. The state hash was identical in all three runs.
-* **Steady state (weeks 2–4):** 15–16 s per week, about 40,000× real time. 30 days take 57 s.
+* **Headless, seed 1, 7 days:** 5.5–5.9 s, 13,894 events, peak RSS 94 MB. The state hash was identical in all three runs (`90508f55…`).
+* **One simulated year, seed 1:** 297 s, with process memory flat at about 206 MB after day 150 (`docs/runs/memory_one_year_seed1.txt`). Earlier, with the whole history in memory, weeks 2–4 took 15–16 s each.
 * **History:** about 10.5 MB per steady-state week as JSON lines, or 0.74 MB gzipped.
 * **Origins mode** (after the mass-luminosity correction): 300 Myr in 2.1 s and 1,000 Myr in 11.6 s. The mass budget error stayed at or below 4.3e-15.
 
@@ -45,6 +45,21 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * repeated help offers;
   * promise trust stored as a count pair;
   * decision records lost to the per-person cap (now kept in the event log).
+
+## Memory and save size bounded for long runs (2026-12-06)
+
+* **Event log.** Only the last 14 simulated days of events stay in memory and in saves (SIM-LOG-01). Older events are folded into a chain value, so the hash chain still verifies against the full history. A count of every event kind is kept.
+  * The engine still records every event to `events.jsonl` (line n is event n). Restores and new branches keep the part of the history before the window.
+  * The observatory reads old events back from disk, so an old decision can still be inspected. The `events` list and the person-to-person "why" view cover the last 14 days only.
+* **Minds.** Daily fading is merged into one relationship-log entry, and the net change stays exact. At most 500 entries per relationship and 50 versions per belief are kept; older ones are dropped and counted.
+* **Saves.** The save schema went from 1 to 2, with a migration; old saves load.
+* **Behaviour is unchanged, and this was checked, not assumed:**
+  * World rules read only the in-memory window, and worlds with 2-day and 30-day windows lead identical lives (test).
+  * Development seed 1 over 60 days matches the previous commit in every event count, relationship and latest belief.
+  * The registered 90-day runs give identical M1–M7 results.
+* **Effect.** A simulated year of seed 1 runs in 297 s. Process memory flattens at 206 MB, and the saved state stays at 16–18 MB of JSON (2.0 MB compressed). Before, the projection was 4.5 GB. Log: `docs/runs/memory_one_year_seed1.txt`. The registered 90-day runs peak at 166–233 MB per worker.
+* **Remaining growth:** the number of distinct belief keys rises by about 3 a day (1,177 after a year), for example one per interpreted missed greeting. It is small, but unbounded.
+* All of this is covered by mutation-checked tests: chain folding, lookup isolation, the archive, history kept across restores and branches, and merging of history entries. Acceptance A–H passes 60/60. The new seed-1 7-day hash is `90508f55…`; it changed only because the saved format did.
 
 ## Long pre-registered runs found the settlement starving (2026-12-06)
 
@@ -67,7 +82,7 @@ The 14-day acceptance runs were too short to show it. Eight seeds (21–28) were
   * Max resentment at the end is 0.48–0.64.
   * Infections occurred in 6 of 8 runs (5.1 expected). Help was given in 6 runs and habits changed in 7.
   * Lens-making, route surprises and near-work difficulty never occurred.
-* **Found while doing this: memory grows by about 12 MB per simulated day,** because the full event history is kept in memory (743 MB at 60 days). A year would need about 4.5 GB. This limits long runs and is now the main engineering gap.
+* **Found while doing this: memory grew by about 12 MB per simulated day,** because the full event history was kept in memory (743 MB at 60 days). Fixed the same day; see the next section.
 * **Still missing: starvation has no effect on bodies or behaviour.** It is recorded in the register.
 * **Effect on everything else:** the food change alters every default run. The seed-1 7-day hash is now `12a5c9f0…` (5.6 s, 13,894 events), and acceptance A–H still passes 60/60 (2026-12-06).
 
@@ -122,11 +137,11 @@ Together these decide dusk recognition. Candidate open papers on PMC were found 
 
 After that:
 
-1. Keep memory bounded on long runs: move old events out of memory (they are already written to disk by the engine) so a simulated year fits in a fixed budget.
-2. Physiological consequences of hunger and thirst, so a food shortage changes what people feel and do.
-3. Culture and technology: lens-making as a learned and taught skill.
-4. Obtain participatory review of the disability scenarios.
-5. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
+1. Physiological consequences of hunger and thirst, so a food shortage changes what people feel and do.
+2. Culture and technology: lens-making as a learned and taught skill.
+3. Obtain participatory review of the disability scenarios.
+4. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
+5. Forget stale beliefs (the only remaining slow growth in a mind).
 
 ## Resume notes
 
