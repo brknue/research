@@ -29,7 +29,7 @@ def test_index():
     """{'tests/f.py::Class::method': docstring}"""
     out = {}
     for path in glob.glob(os.path.join(ROOT, "tests", "test_*.py")):
-        rel = os.path.relpath(path, ROOT)
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")  # register uses "/" on every OS
         with open(path, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
         for cls in tree.body:
@@ -53,7 +53,7 @@ def main():
     code_ids = {}
     for pat in ("worldsim/**/*.py", "tools/*.py", "observatory/*.js"):
         for path in glob.glob(os.path.join(ROOT, pat), recursive=True):
-            rel = os.path.relpath(path, ROOT)
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")  # register uses "/" on every OS
             if rel in ("tools/check_links.py",):
                 continue
             for rid in set(RULE_RE.findall(open(path, encoding="utf-8").read())):
