@@ -14,7 +14,7 @@ import sys
 import threading
 import time
 
-READ_CMDS = {"status", "universe", "settlement", "person", "relationship", "perspective", "event", "events", "why",
+READ_CMDS = {"status", "universe", "settlement", "map", "person", "relationship", "perspective", "event", "events", "why",
              "manifest", "selftest", "branches"}
 CONTROL_CMDS = {"pause", "resume", "set_speed", "step", "save", "restore", "branch_create", "branch_switch",
                 "review_seek", "review_exit", "shutdown"}
@@ -47,6 +47,8 @@ def handle(engine, views, req, selftest_result):
         return views.universe(w)
     if cmd == "settlement":
         return views.settlement(w)
+    if cmd == "map":
+        return views.living_map(w)
     if cmd == "person":
         return views.person(w, pid_ok("id"))
     if cmd == "relationship":

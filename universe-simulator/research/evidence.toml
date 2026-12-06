@@ -1451,7 +1451,7 @@ population_context = "not applicable"
 uncertainty = "Relies on code discipline; checked by hash comparison."
 validation = "speed-and-views test; acceptance E"
 code = ["worldsim/views.py"]
-tests = ["tests/test_persist_time_security.py::TestTime::test_speed_independence_and_views", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window"]
+tests = ["tests/test_persist_time_security.py::TestTime::test_speed_independence_and_views", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1597,3 +1597,22 @@ validation = "unit tests at 1.9 %, 4 % and 5 % (threshold mutation to 1 % caught
 code = ["worldsim/world/body.py", "worldsim/world/world.py"]
 tests = ["tests/test_body_mind_settlement.py::TestBody::test_dehydration_above_two_percent_adds_fatigue"]
 value_check = "not yet (full text not read)"
+
+[[entry]]
+id = "OBS-MAP-01"
+domain = "observatory"
+claim_type = "design"
+status = "implemented"
+claim = "The living map draws the settlement to scale from model state: places at their true size, paths at their true width, each person at their position in a place or along the path they are walking, with daylight, lamps and rain. It is an observer view; inhabitants cannot see it."
+mechanism = "views.living_map returns one read-only snapshot; the browser polls it twice a second and glides people between snapshots (no gliding when the system asks for reduced motion). A walker is drawn on the straight line between the two places of the current leg at the fraction of the leg's time already elapsed."
+scale = "observer"
+parameters = ["poll interval 500 ms", "daylight shading on log10 lux from 0.001 to about 3000 lx (design)"]
+sources = []
+evidence_quality = "not applicable"
+population_context = "not applicable"
+uncertainty = "Paths are drawn straight, though their true lengths differ from the straight-line distance. Walking position is an approximation: the engine only records when a leg ends. The engine can place a conversation partner up to 1.2 m outside a small house's footprint."
+validation = "unit tests (positions inside places at the engine's offsets, walkers on their segment with rising progress, partners point at each other, state hash unchanged when the map is read every minute; each mutation-checked); browser check tools/ui_check.js, 20 checks including keyboard selection and zoom (needs Node and Playwright)"
+code = ["worldsim/views.py", "observatory/map.js"]
+tests = ["tests/test_living_map.py::TestLivingMap::test_people_stand_inside_their_place_and_walkers_lie_on_their_path", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world"]
+value_check = "not applicable"
+

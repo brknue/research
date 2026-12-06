@@ -25,7 +25,9 @@ python3 -m worldsim setup
 python3 -m worldsim run --seed 1 --port 8765
 ```
 
-Then open http://127.0.0.1:8765/ in a browser on the same machine. Stop the server with Ctrl+C.
+Then open http://127.0.0.1:8765/ in a browser on the same machine. The page opens on the **living map**. Press **Resume** and pick a speed (for example 600x or 3600x) to watch people go about their day. Stop the server with Ctrl+C.
+
+If an old run will not start (for example "checksum mismatch" from a save made by a pre-release version), start a new run with `--run <new name>`. The old files stay in `data/` untouched.
 
 The engine runs in a separate process with no network namespace access, as an unprivileged user. If you are not root, it uses a user namespace where available. `--no-sandbox` disables the OS layers, for debugging only.
 
@@ -33,6 +35,12 @@ The engine runs in a separate process with no network namespace access, as an un
 
 ```bash
 python3 -m worldsim verify
+```
+
+Optional browser check of the observatory, with the server from above running (needs Node and Playwright):
+
+```bash
+node tools/ui_check.js
 ```
 
 This runs 72 unit, statistical and integration tests, the astrophysical reference case, and the research link check.
@@ -89,6 +97,13 @@ Measured on 2026-12-04:
 
 ## Using the observatory
 
+* **Living map** (opening view). The settlement drawn to scale in metres:
+  * Buildings are filled squares and open places are pale areas. Paths are drawn at their true width, and dashed paths have steps.
+  * People are circles coloured by household, with their initial. They walk along the path they are on, fade when asleep, get a red ring when they feel unwell, and are joined by a line while talking.
+  * The ground darkens at night and lit buildings glow. Rain shows as streaks.
+  * To move around: drag to pan, use the mouse wheel or the + and − buttons to zoom, and **Fit** to see everything. With the map focused, arrow keys pan and + and − zoom.
+  * The list beside the map works from the keyboard. Selecting a person shows what they are doing and where they are going, what they feel (unwell, pain, tired, hungry, thirsty), and their last decision with the options they weighed. From there, links lead to their full record and to what they can perceive.
+  * The map is an observer view of model state. Positions on a path are drawn on a straight line between the two places.
 * **Clock bar.** Shows simulated date and time, requested and achieved speed, pause, ±1 minute or hour steps, and the speed choice. Speed is what *you* see. Inside the world every process uses simulated minutes; nobody in the world can read the speed, the pause, or which page you have open.
 * **Settlement.** Map, paths with steps (dashed), light and noise per place, and who is where. Values marked *model state* are the simulation's own numbers; inhabitants do not know them.
 * **People → person.** Body record (model state), what they feel, what others have observed, their aids, recent decisions with every option and its utility terms, memories and versioned beliefs.
@@ -105,10 +120,11 @@ worldsim/           engine (stdlib only)
   rng.py events.py clock.py units.py persist.py engine.py engine_main.py server.py sandbox.py views.py
   astro/            orbits, stars, climate, sky light, origins region
   world/            vision, hearing, body, mind, settlement, scenarios, actions, world
-observatory/        index.html, app.js, app.css (no external resources; strict CSP)
+observatory/        index.html, app.js, map.js (living map), app.css (no external resources; strict CSP)
 research/           evidence.toml (register), verification.json, INDEX.md (generated)
 tests/              unittest suites; every test names the rules it checks
-tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report
+tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs,
+                    ui_check.js (optional browser check; needs Node and Playwright)
 docs/               ARCHITECTURE, COVERAGE, PHYSICS_COVERAGE, THREAT_MODEL, acceptance/
 STATUS.md           what works, what is partial, unknowns, next milestones, resume notes
 ```

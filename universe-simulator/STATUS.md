@@ -14,7 +14,7 @@ This is the first release. Section 14 of the brief has ten items; each is listed
 | 6 | Second disability interacting with the environment (mobility aid, two routes) | done | Acceptance B, 8/8 checks. |
 | 7 | Illness with a course and a measurable effect on an activity | done | Acceptance C, 6/6 checks. Cai's work blocks in the illness window: 3 (ill) vs 10 (control). Rest: 60 vs 30. |
 | 8 | Different information leads to different memories | done | Acceptance D, 7/7 checks. |
-| 9 | Observatory, offline runtime, save/restore, deterministic replay, speed independence | done | Acceptance E 6/6 (including 3 real minutes at 1×) and H 12/12. Playwright UI check: 11 views, no console errors. |
+| 9 | Observatory, offline runtime, save/restore, deterministic replay, speed independence | done | Acceptance E 6/6 (including 3 real minutes at 1×) and H 12/12. Browser check `tools/ui_check.js`: 20/20, including the living map (2026-12-06). |
 | 10 | Setup, run and verify commands, with tested versions, hardware and measured performance | done | README.md; numbers below. |
 
 All eight acceptance demonstrations pass: **60/60 checks** in `docs/acceptance/REPORT.md`, in full mode.
@@ -45,6 +45,23 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * repeated help offers;
   * promise trust stored as a count pair;
   * decision records lost to the per-person cap (now kept in the event log).
+
+## Living map in the observatory (2026-12-06)
+
+* **What it is.** The observatory now opens on a living map (OBS-MAP-01). It shows:
+  * the settlement to scale, with places at their true size and paths at their true width (dashed where there are steps);
+  * people moving along the path they are walking, coloured by household;
+  * daylight from the sky model, lit buildings at night, and rain.
+* **Selecting someone,** on the map or in the keyboard-accessible list, shows what they are doing and where they are going, what they feel, and their last decision with the options they weighed.
+* **Checks:**
+  * Engine-side unit tests: people stand inside their place at the engine's offsets; walkers lie on their path with rising progress; conversation partners point at each other; reading the map every minute leaves the state hash unchanged. Three mutations were caught.
+  * Browser check `tools/ui_check.js`: 20/20, with no console errors. It covers movement over time, keyboard selection, and that zoom keeps people readable (a fixed-size mutation was caught). The other ten views still load.
+  * Quick acceptance passes A–H.
+* **Limits:**
+  * Paths are drawn straight, though their true lengths are often longer.
+  * A walker's position is interpolated from the time left on the current leg.
+  * Houses are small at full view (8 m across in a 500 m settlement), so zoom in to separate people inside one.
+* **Found while checking:** a run saved by a pre-release build (before commit `32bb9d1` fixed the save checksum) is refused with "checksum mismatch". That is the intended refusal of a save that does not verify. README now says to start a new run with `--run`.
 
 ## Hunger and thirst now change what people feel and do (2026-12-06)
 

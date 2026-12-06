@@ -111,7 +111,8 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `OBS-READONLY-01` | design | implemented | Views read the world without random draws or state changes; engine-only facts are labelled 'observer only'. | - | not applicable | `test_speed_independence_and_views`<br>`test_recording_stays_complete_with_a_small_event_window` |
+| `OBS-READONLY-01` | design | implemented | Views read the world without random draws or state changes; engine-only facts are labelled 'observer only'. | - | not applicable | `test_speed_independence_and_views`<br>`test_recording_stays_complete_with_a_small_event_window`<br>`test_map_reads_without_changing_the_world` |
+| `OBS-MAP-01` | design | implemented | The living map draws the settlement to scale from model state: places at their true size, paths at their true width, each person at their position in a place or along the path they are walking, with daylight, lamps and rain. It is an observer view; inhabitants cannot see it. | - | not applicable | `test_people_stand_inside_their_place_and_walkers_lie_on_their_path`<br>`test_map_reads_without_changing_the_world` |
 
 ### orbital mechanics
 

@@ -38,5 +38,6 @@ The basis column gives rule IDs from `research/evidence.toml`. Tests named here 
 | Evolution, ecology beyond crops | — | **deferred** | — | — | Thin coverage |
 | Playback independent of world | TIME-PLAYBACK-01 | implemented | Same hash at 1×, 600×, headless, after pause | acceptance E; `test_persist_time_security.py` | — |
 | Save / restore / replay / review / branch | SAVE-*, REC-* | implemented | Checkpoints, review mode, branches | acceptance E, H | — |
+| Living map (observer view of the settlement to scale, people moving, daylight, rain, per-person explanation) | OBS-MAP-01, OBS-READONLY-01 | implemented | Watch lives unfold; select a person to see activity, feelings and last decision | `test_living_map.py`, `tools/ui_check.js` | Paths drawn straight; walking position interpolated |
 | Isolation | SEC-* | implemented (host-dependent layers) | Network-less engine as uid 65534 | acceptance H; `docs/THREAT_MODEL.md` | Not unbreakable; see gaps |
 | Emergence reporting | G pre-registered seeds | implemented | Patterns vs anecdotes over 5 seeds | acceptance G | 5 seeds × 14 days is a small sample |

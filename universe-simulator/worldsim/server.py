@@ -26,7 +26,7 @@ from .engine_main import READ_CMDS, CONTROL_CMDS
 
 PKG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-          "/app.css": ("app.css", "text/css; charset=utf-8")}
+          "/app.css": ("app.css", "text/css; charset=utf-8"), "/map.js": ("map.js", "text/javascript; charset=utf-8")}
 
 
 class EngineClient:

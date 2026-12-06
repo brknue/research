@@ -187,6 +187,7 @@ class TestTime(unittest.TestCase):
                     views.person(eng.world, pid)
                     views.perspective(eng.world, pid)
                 views.settlement(eng.world)
+                views.living_map(eng.world)
                 views.universe(eng.world)
         return persist.state_hash(eng.world), eng.world.t
 

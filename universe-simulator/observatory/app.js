@@ -318,8 +318,11 @@ async function viewResearch(rule) {
 }
 
 async function route() {
+  main.classList.remove("wide");
   const h = location.hash.replace(/^#\//, "").split("?")[0].split("/");
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", location.hash.startsWith(a.getAttribute("href")) ? "page" : "false"));
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current",
+    (location.hash || "#/map").startsWith(a.getAttribute("href")) ? "page" : "false"));
+  if (h[0] !== "map" && h[0] !== "" && typeof LivingMap !== "undefined") LivingMap.close();
   try {
     if (!Object.keys(people).length) { const s = await get("settlement"); s.people.forEach(p => people[p.id] = p.name); }
     switch (h[0]) {
@@ -333,7 +336,8 @@ async function route() {
       case "universe": return await viewUniverse();
       case "time": return await viewTime();
       case "research": return await viewResearch(h[1]);
-      default: return await viewSettlement();
+      case "settlement": return await viewSettlement();
+      default: main.classList.add("wide"); return LivingMap.open(main);
     }
   } catch (e) {
     main.replaceChildren(el("h1", {}, "Could not load this view"), el("p", {}, e.message));

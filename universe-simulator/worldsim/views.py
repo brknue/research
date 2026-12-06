@@ -209,3 +209,71 @@ def why(w, a: int, b: int, since_t: int | None = None) -> dict:
     revised = [e for e in w.log.for_actor(a, limit=20000) if e["kind"] == "identity_revised"]
     return {"a": a, "b": b, "rows": sorted(rows, key=lambda r: r["event"]["id"]),
             "learned": learned, "identity_revisions_by_a": revised[-10:]}
+
+
+ACTIVITY_WORDS = {
+    "sleep": "sleeping", "eat": "eating", "drink": "drinking", "travel": "walking", "fetch_water": "fetching water",
+    "draw_water": "drawing water", "work": "working", "rest": "resting", "conversation": "talking",
+    "collect_food": "collecting food", "attend_gathering": "at the gathering", "help_water": "helping carry water",
+    "visit": "visiting", "harvest": "harvesting", "market": "at the market", "idle": "idle",
+}
+
+
+def _leg_position(w, p) -> dict | None:
+    """Where a walking person is along the current path: an observer approximation (straight line between the two
+    places, progress from the time left on the leg). Read-only; draws nothing."""
+    a = p["act"]
+    leg = a["legs"][a["leg"]]
+    edge = w.edges[leg["edge"]]
+    tr = S.edge_traverse(p["body"].mobility.to_dict(), edge, w.env["rain_24h"] > 3.0, p["felt"]["pain"],
+                         p["body"].fatigue_multiplier())
+    total = max(1, math.ceil((tr or leg)["time_s"] / 60))
+    frac = max(0.0, min(1.0, 1.0 - (a["end"] - w.t) / total))
+    src, dst = w.places[p["place"]], w.places[leg["to"]]
+    return {"x": src["x"] + (dst["x"] - src["x"]) * frac, "y": src["y"] + (dst["y"] - src["y"]) * frac,
+            "edge": leg["edge"], "from": p["place"], "to": leg["to"], "progress": round(frac, 3),
+            "leg_end_t": a["end"], "destination": a["then"]["place"], "purpose": a["then"]["kind"]}
+
+
+def living_map(w) -> dict:
+    """Everything the living map draws, in one read (rules OBS-MAP-01, OBS-READONLY-01). Positions are in metres on the
+    settlement plane; all values are model state."""
+    light = sky.outdoor_lux(w.star, w.t, w.env["cloud"])
+    places = []
+    for pid, p in w.places.items():
+        places.append({"id": pid, "label": p["label"], "x": p["x"], "y": p["y"], "half": p["half"],
+                       "indoor": p["indoor"], "lux": round(S.place_lux(w.places, pid, w.star, w.env, w.t, w.lamps), 3)})
+    edges = [{"id": k, "a": e["a"], "b": e["b"], "steps": e["steps"], "surface": e["surface"], "width_m": e["width_m"], "length_m": e["length_m"],
+              "open": e["open"], "slope_pct": e["slope_pct"]} for k, e in w.edges.items()]
+    people = []
+    for qid in sorted(w.people):
+        q = w.people[qid]
+        act = q["act"]
+        kind = act["kind"] if act else "idle"
+        if q["body"].asleep:
+            kind = "sleep"
+        rec = {"id": qid, "name": q["name"], "role": q["role"], "household": q["household"], "place": q["place"],
+               "activity": kind, "activity_words": ACTIVITY_WORDS.get(kind, kind.replace("_", " ")),
+               "asleep": q["body"].asleep, "mobility": q["body"].mobility.mode,
+               "felt": {k: q["felt"].get(k, 0.0) for k in ("unwell", "pain", "fatigue", "hunger", "thirst")},
+               "walking": None, "talking_with": [], "last_decision": None}
+        place = w.places[q["place"]]
+        rec["x"], rec["y"] = place["x"] + q["pos"][0], place["y"] + q["pos"][1]
+        if act and act["kind"] == "travel":
+            rec["walking"] = _leg_position(w, q)
+            rec["x"], rec["y"] = rec["walking"]["x"], rec["walking"]["y"]
+        if act and act["kind"] == "conversation" and act.get("conv") in w.convs:
+            rec["talking_with"] = [m for m in w.convs[act["conv"]]["members"] if m != qid]
+        if q["decisions"]:
+            d = q["decisions"][-1]
+            rec["last_decision"] = {"t": d["t"], "time": fmt_time(d["t"]), "situation": d["situation"],
+                                    "chosen": d["chosen"],
+                                    "options": sorted(({"action": o["action"], "utility": o["utility"]} for o in d["options"]),
+                                                      key=lambda o: -o["utility"])[:5]}
+        people.append(rec)
+    return {"label": "model state", "t": w.t, "time": fmt_time(w.t),
+            "light": {"outdoor_lux": round(light["lux"], 3), "sun_elevation_deg": round(light["elev_deg"], 2)},
+            "weather": {k: w.env[k] for k in ("wet", "rain_mm", "cloud", "temp_mean_c")},
+            "temperature_c": round(S.temperature_c(w.env, w.t), 1),
+            "places": places, "edges": edges, "people": people,
+            "households": sorted(w.households)}
