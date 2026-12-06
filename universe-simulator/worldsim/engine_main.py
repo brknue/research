@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import signal
 import sys
 import threading
 import time
@@ -131,6 +132,10 @@ def main(argv=None):
     ap.add_argument("--from-origins-myr", type=float, default=None)
     ap.add_argument("--origins-seed", type=int, default=None)
     a = ap.parse_args(argv)
+    # Ctrl+C in the terminal reaches every process in it, this one included (on Windows always). The server
+    # owns the lifecycle: on Ctrl+C it sends "shutdown", and this process saves and exits. Ignoring SIGINT
+    # here means the save is never cut off halfway.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     from . import sandbox
     os_layer = sandbox.os_probe()
     if not a.no_guard:
@@ -147,7 +152,7 @@ def main(argv=None):
                                      a.from_origins_myr, a.seed)
     eng = Engine(a.data, a.run, a.seed, config)
     out = sys.stdout
-    out.write(json.dumps({"ready": True, "selftest": st}) + "\n")
+    out.write(json.dumps({"ready": True, "selftest": st, "recovered": eng.recovered}) + "\n")
     out.flush()
     last = time.monotonic()
     buf = b""
@@ -169,6 +174,11 @@ def main(argv=None):
             chunk = inbox.get(timeout=0.02)
         except queue.Empty:
             chunk = None
+        except KeyboardInterrupt:
+            # Only if the platform delivered Ctrl+C despite SIG_IGN: save rather than lose the run.
+            eng.flush_events()
+            eng.save_checkpoint("autosave")
+            return
         now = time.monotonic()
         dt, last = now - last, now
         eng.tick(dt, budget_s=0.04)

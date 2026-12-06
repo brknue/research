@@ -191,6 +191,47 @@ class TestTime(unittest.TestCase):
                 views.universe(eng.world)
         return persist.state_hash(eng.world), eng.world.t
 
+    def test_unsaved_run_resumes_from_keyframe_and_replays_identically(self):
+        """Rules: SAVE-FORMAT-01, REC-REVIEW-01. A run killed without saving (no latest.json.gz) resumes from its
+        newest keyframe, reports that it did, and reaches the same state hash and the same recorded history as a
+        run that never stopped. If the newest keyframe does not verify (its events were never recorded), an
+        earlier one is used."""
+        ref = Engine(self.d, "ref", seed=4, keyframe_every_min=360)
+        t0 = ref.world.t
+        ref.advance_to(t0 + 900)
+        ref.flush_events()
+        with open(os.path.join(ref.bdir(), "events.jsonl"), encoding="utf-8") as f:
+            ref_lines = f.read().splitlines()
+        for damage in (False, True):
+            run = f"crash{int(damage)}"
+            a = Engine(self.d, run, seed=4, keyframe_every_min=360)
+            a.advance_to(t0 + 700)          # keyframes at 360-minute marks; no checkpoint, so no latest.json.gz
+            a.flush_events()
+            self.assertFalse(os.path.exists(os.path.join(a.bdir(), "latest.json.gz")))
+            kfs = a.keyframes()
+            if damage:
+                # Simulate a crash between writing the newest keyframe and recording its events.
+                newest = kfs[-1]
+                with open(os.path.join(a.bdir(), "keyframes", f"{newest:012d}.json.gz"), "rb") as f:
+                    d = json.loads(gzip.decompress(f.read()))
+                n_before = d["payload"]["log"]["events_n"] - 5
+                path = os.path.join(a.bdir(), "events.jsonl")
+                with open(path, encoding="utf-8") as f:
+                    lines = f.read().splitlines()[:n_before]
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("".join(x + "\n" for x in lines))
+            del a
+            b = Engine(self.d, run, seed=4, keyframe_every_min=360)
+            self.assertIsNotNone(b.recovered)
+            self.assertEqual(b.recovered["from_keyframe_t"], kfs[-2] if damage else kfs[-1])
+            self.assertEqual(len(b.recovered["skipped_keyframes"]), 1 if damage else 0)
+            self.assertEqual(b.status()["recovered"], b.recovered)
+            b.advance_to(t0 + 900)
+            b.flush_events()
+            self.assertEqual(persist.state_hash(b.world), persist.state_hash(ref.world))
+            with open(os.path.join(b.bdir(), "events.jsonl"), encoding="utf-8") as f:
+                self.assertEqual(f.read().splitlines(), ref_lines)
+
     def test_speed_independence_and_views(self):
         """Rules: TIME-PLAYBACK-01, TIME-LOOP-01, SIM-CLOCK-01, OBS-READONLY-01. Simulated wall
         clocks at 1x, 60x and 3600x (with every view requested at each tick in one run) reach

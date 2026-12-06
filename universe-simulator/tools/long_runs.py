@@ -212,7 +212,8 @@ def main(argv=None):
     ap.add_argument("--days", type=int, default=None)
     ap.add_argument("--seeds", type=lambda v: [int(x) for x in v.split(",")], default=None,
                     help="smoke tests only (e.g. development seeds 1,2); the report is marked as not registered")
-    ap.add_argument("--out", default=os.path.join(ROOT, "docs", "runs"))
+    # Default is outside the committed record so a local run never blocks git pull; --out docs/runs publishes.
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "reports", "runs"))
     a = ap.parse_args(argv)
     with open(PREREG, encoding="utf-8") as f:
         prereg = json.load(f)

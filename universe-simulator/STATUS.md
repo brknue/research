@@ -46,6 +46,23 @@ Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
   * promise trust stored as a count pair;
   * decision records lost to the per-person cap (now kept in the event log).
 
+## Second Windows report: Ctrl+C, blocked pull, cross-platform hash (2026-12-06)
+
+The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
+
+* **Passed on Windows:** all 72 tests, the reference case, the research links, and acceptance A–G. H passed 11 of 12: the OS isolation layers are Linux-only, as documented.
+* **Ctrl+C lost the run.**
+  * Cause: Ctrl+C reaches every process in the terminal, the engine included. The engine died before saving, and the next start refused the run as "not shut down cleanly".
+  * Reproduced on Linux by sending SIGINT to the process group; it was not Windows-specific.
+  * Fixed: the engine now ignores SIGINT, and the server's shutdown saves the run. If an interrupt still arrives, the engine saves before exiting. Checked on Linux: the run is saved without the fix → not saved; with it → saved. Not yet re-checked on Windows.
+* **A run that stopped without saving** now resumes from its newest keyframe that verifies. The world is deterministic, so this loses nothing. The test kills a run and resumes it, including with a damaged newest keyframe; the history and state hash match a run that never stopped. A run with no usable keyframe is still refused, never replaced.
+* **`git pull` was blocked** because running acceptance rewrites the committed reports. Acceptance and long runs now write to `data/reports/` by default; `--publish` / `--out docs/...` write the committed record.
+* **Cross-platform determinism: not yet established.**
+  * At `2ec1e1e`, seed 1 for 7 days gives the same event count on Windows and Linux (14,062). The state hash differs: `7fd6acce…` on Windows, `d42cf728…` on Linux.
+  * The likely cause is last-bit differences in the platforms' maths libraries (exp, log, pow, trigonometry), but this is not confirmed.
+  * `tools/determinism_probe.py` prints per-function maths fingerprints and per-section state hashes every 6 simulated hours. `--compare docs/runs/determinism_probe_linux.txt` reports where a machine diverges. Waiting for the Windows output.
+  * Until then, replay and hashes are reproducible on one platform; matching across operating systems is not claimed.
+
 ## Living map in the observatory (2026-12-06)
 
 * **What it is.** The observatory now opens on a living map (OBS-MAP-01). It shows:

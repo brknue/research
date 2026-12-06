@@ -1,5 +1,6 @@
 """Origins -> inhabited bridge: the settlement's star and planet come from an origins run."""
 import math
+import os
 import unittest
 
 from worldsim import persist
@@ -85,7 +86,8 @@ class TestBridge(unittest.TestCase):
 
     def test_engine_resumes_a_bridged_run_and_refuses_a_different_star(self):
         """Rules: ORIG-BRIDGE-01. A saved run keeps its star; asking for a different star under the
-        same run name is refused instead of overwriting the run's history."""
+        same run name is refused instead of overwriting the run's history, also when the run is recovered
+        from a keyframe after stopping without a save."""
         import tempfile
         from worldsim.engine import Engine
         r = region()
@@ -99,10 +101,23 @@ class TestBridge(unittest.TestCase):
             self.assertEqual(Engine(d, "o", seed=3).world.star.to_dict(), a[0].to_dict())
             with self.assertRaises(ValueError):
                 Engine(d, "o", seed=3, config={"star_system": b[0].to_dict(), "origins": b[1]})
-            # A run that stopped without saving is not silently replaced by a new world.
-            Engine(d, "u", seed=3)
+            # A run that stopped without saving is not silently replaced by a new world: it resumes from its own
+            # keyframe, keeps its star, refuses a different one, and is refused outright if no keyframe is usable.
+            u = Engine(d, "u", seed=3, config={"star_system": a[0].to_dict(), "origins": a[1]})
+            u.world.run_until(u.world.t + 30)
+            del u
             with self.assertRaises(ValueError):
-                Engine(d, "u", seed=3)
+                Engine(d, "u", seed=3, config={"star_system": b[0].to_dict(), "origins": b[1]})
+            v = Engine(d, "u", seed=3)
+            self.assertIsNotNone(v.recovered)
+            self.assertEqual(v.world.star.to_dict(), a[0].to_dict())
+            del v
+            Engine(d, "k", seed=3)
+            kdir = os.path.join(d, "k", "branches", "main", "keyframes")
+            for n in os.listdir(kdir):
+                os.remove(os.path.join(kdir, n))
+            with self.assertRaises(ValueError):
+                Engine(d, "k", seed=3)
 
     def test_insolation_scales_with_luminosity_and_distance(self):
         """Rules: ORIG-BRIDGE-01. Daily insolation at the site scales as L / a^2 (same

@@ -83,6 +83,7 @@ class Engine:
         self.review = None
         self.branch = "main"
         self._offsets = {}
+        self.recovered = None
         os.makedirs(self.root, exist_ok=True)
         latest = os.path.join(self.bdir(), "latest.json.gz")
         if os.path.exists(latest):
@@ -92,16 +93,43 @@ class Engine:
                 if config and k in config and self.world.cfg.get(k) != config[k]:
                     raise ValueError(f"run {run!r} already exists with a different {k}; choose another --run name")
         elif os.path.exists(os.path.join(self.bdir(), "branch.json")):
-            raise ValueError(f"run {run!r} exists but has no saved state (it was not shut down cleanly); "
-                             "its keyframes and events are kept, choose another --run name")
+            # The run stopped without saving (for example the process was killed). The world is deterministic,
+            # so resuming from the newest keyframe that verifies loses nothing: the minutes after it are
+            # simulated again exactly as before. Events recorded after that keyframe are dropped and re-recorded.
+            self.world = self._recover_from_keyframe(run)
+            for k in ("star_system", "origins"):
+                if config and k in config and self.world.cfg.get(k) != config[k]:
+                    raise ValueError(f"run {run!r} already exists with a different {k}; choose another --run name")
         else:
             self.world = World(seed, config)
             self._write_branch_meta({"name": "main", "parent": None, "from_t": self.world.t, "interventions": []})
             with open(os.path.join(self.root, "manifest.json"), "w", encoding="utf-8") as f:
                 json.dump(self.world.manifest, f, indent=1, sort_keys=True, default=str)
+        if self.recovered:
+            self._reset_recording()
+            for t_kf in self.keyframes():
+                if t_kf > self.world.t:
+                    os.remove(os.path.join(self.bdir(), "keyframes", f"{t_kf:012d}.json.gz"))
         self._events_written = self._count_recorded()
         self._last_keyframe_day = None
         self.keyframe()
+
+    def _recover_from_keyframe(self, run: str) -> World:
+        """Newest keyframe that loads and verifies against the recorded events; refuse if none does."""
+        kdir = os.path.join(self.bdir(), "keyframes")
+        kfs = sorted(int(n.split(".")[0]) for n in os.listdir(kdir) if n.endswith(".json.gz")) if os.path.isdir(kdir) else []
+        problems = []
+        for t_kf in reversed(kfs):
+            try:
+                w = self.load_keyframe(t_kf)
+            except (persist.SaveError, ValueError, KeyError, OSError) as e:
+                problems.append(f"{t_kf}: {e}")
+                continue
+            self.recovered = {"from_keyframe_t": t_kf, "skipped_keyframes": problems,
+                              "note": "the run had stopped without saving; resumed from its newest valid keyframe"}
+            return w
+        raise ValueError(f"run {run!r} exists but has no saved state and no usable keyframe; "
+                         "its files are kept, choose another --run name")
 
     # ---------------------------------------------------------------- world and its archive
     @property
@@ -393,4 +421,4 @@ class Engine:
                                 "weather_pain_hypothesis": w.cfg["weather_pain_hypothesis"],
                                 "infection_import_per_day": w.cfg["infection_import_per_day"],
                                 "interventions": w.cfg.get("seeded_interventions", [])},
-                "keyframes": len(self.keyframes())}
+                "keyframes": len(self.keyframes()), "recovered": self.recovered}

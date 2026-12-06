@@ -160,6 +160,10 @@ def serve(data="data", run="default", seed=1, port=8765, use_sandbox=True, origi
     st = client.ready.get("selftest", {})
     print(f"Observatory: http://127.0.0.1:{port}/   (engine isolation layers: {', '.join(client.layers) or 'none'})")
     print("Engine self-test (observed):", json.dumps({k: v for k, v in st.items() if k != 'rlimits'}))
+    if client.ready.get("recovered"):
+        r = client.ready["recovered"]
+        print(f"Note: run {run!r} had stopped without saving. Resumed from its newest valid keyframe "
+              f"(simulated minute {r['from_keyframe_t']}); the world replays the minutes after it exactly as before.")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

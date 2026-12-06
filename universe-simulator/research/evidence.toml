@@ -581,7 +581,7 @@ population_context = "not applicable"
 uncertainty = "Review cost grows with the distance from the keyframe (at most one day)."
 validation = "integration test; acceptance H"
 code = ["worldsim/engine.py"]
-tests = ["tests/test_persist_time_security.py::TestTime::test_review_and_branches_leave_live_world", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window"]
+tests = ["tests/test_persist_time_security.py::TestTime::test_review_and_branches_leave_live_world", "tests/test_persist_time_security.py::TestTime::test_recording_stays_complete_with_a_small_event_window", "tests/test_persist_time_security.py::TestTime::test_unsaved_run_resumes_from_keyframe_and_replays_identically"]
 value_check = "not applicable"
 
 [[entry]]
@@ -617,7 +617,7 @@ population_context = "not applicable"
 uncertainty = "Atomicity relies on the filesystem's rename semantics."
 validation = "round-trip, continuation and simulated power-loss tests"
 code = ["worldsim/persist.py"]
-tests = ["tests/test_persist_time_security.py::TestPersist::test_roundtrip_identical_and_continues_identically", "tests/test_persist_time_security.py::TestPersist::test_interrupted_save_keeps_previous_file", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native", "tests/test_persist_time_security.py::TestPersist::test_event_window_bounds_memory_and_saves_continue_identically"]
+tests = ["tests/test_persist_time_security.py::TestPersist::test_roundtrip_identical_and_continues_identically", "tests/test_persist_time_security.py::TestPersist::test_interrupted_save_keeps_previous_file", "tests/test_core.py::TestEventLog::test_logged_data_is_json_native", "tests/test_persist_time_security.py::TestPersist::test_event_window_bounds_memory_and_saves_continue_identically", "tests/test_persist_time_security.py::TestTime::test_unsaved_run_resumes_from_keyframe_and_replays_identically"]
 value_check = "not applicable"
 
 [[entry]]

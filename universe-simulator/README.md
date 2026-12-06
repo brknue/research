@@ -25,11 +25,12 @@ python3 -m worldsim setup
 python3 -m worldsim run --seed 1 --port 8765
 ```
 
-Then open http://127.0.0.1:8765/ in a browser on the same machine. The page opens on the **living map**. Press **Resume** and pick a speed (for example 600x or 3600x) to watch people go about their day. Stop the server with Ctrl+C.
+Then open http://127.0.0.1:8765/ in a browser on the same machine. The page opens on the **living map**. Press **Resume** and pick a speed (for example 600x or 3600x) to watch people go about their day. Stop the server with Ctrl+C; the run is saved and continues where it left off next time.
 
-If an old run will not start (for example "checksum mismatch" from a save made by a pre-release version), start a new run with `--run <new name>`. The old files stay in `data/` untouched.
+* **A run that stopped without saving** (killed, crashed, or stopped with Ctrl+C before this was fixed on 2026-12-06) resumes from its newest keyframe. The server prints a note when it does. The world is deterministic, so the minutes after the keyframe replay exactly as before.
+* **A run that cannot be resumed** (no usable keyframe, or "checksum mismatch" from a save made by a pre-release version) is refused, never overwritten. Start a new run with `--run <new name>`; the old files stay in `data/` untouched.
 
-The engine runs in a separate process with no network namespace access, as an unprivileged user. If you are not root, it uses a user namespace where available. `--no-sandbox` disables the OS layers, for debugging only.
+The engine runs in a separate process with no network namespace access, as an unprivileged user. If you are not root, it uses a user namespace where available. `--no-sandbox` disables both the OS layers and the in-process audit guard, for debugging only.
 
 ## Verification commands
 
@@ -49,7 +50,7 @@ This runs 72 unit, statistical and integration tests, the astrophysical referenc
 python3 -m worldsim acceptance
 ```
 
-This runs acceptance demonstrations A–H and writes `docs/acceptance/REPORT.md` plus one JSON record per demonstration. The full run takes about 6 minutes (333 s measured), because E includes 3 real minutes at 1× and G runs 5 seeds for 14 simulated days each. Add `--quick` for a short version; it simulates the 1× wall clock in E and runs G for 3 days.
+This runs acceptance demonstrations A–H and writes `data/reports/acceptance/REPORT.md` plus one JSON record per demonstration. Reports stay out of the tracked files, so a local run never blocks `git pull`. `--publish` writes the committed record in `docs/acceptance/` instead. The full run takes about 6 minutes (333 s measured), because E includes 3 real minutes at 1× and G runs 5 seeds for 14 simulated days each. Add `--quick` for a short version; it simulates the 1× wall clock in E and runs G for 3 days.
 
 ```bash
 python3 tools/verify_refs.py
@@ -67,7 +68,13 @@ This runs the world with rendering disabled and prints the speed and state hash.
 python3 tools/long_runs.py --jobs 4
 ```
 
-This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `docs/runs/LONG_REPORT.md`. It takes about 3.5 minutes on 4 cores. Each worker peaks at about 230 MB, because only the last 14 simulated days of events are kept in memory; the engine records all of them to disk. A simulated year of one world takes about 5 minutes and stays near 210 MB.
+```bash
+python3 tools/determinism_probe.py --compare docs/runs/determinism_probe_linux.txt
+```
+
+This checks that this machine computes exactly the same world as the reference machine. It prints a fingerprint of the maths library and of the world every 6 simulated hours, then lists any lines that differ from the reference. It takes about 6 seconds.
+
+This runs the pre-registered 90-day ordinary runs (8 seeds; `docs/runs/LONG_preregistration.json`) and writes `data/reports/runs/LONG_REPORT.md` (`--out docs/runs` writes the committed record). It takes about 3.5 minutes on 4 cores. Each worker peaks at about 230 MB, because only the last 14 simulated days of events are kept in memory; the engine records all of them to disk. A simulated year of one world takes about 5 minutes and stays near 210 MB.
 
 ```bash
 python3 -m worldsim origins --seed 1 --myr 1000
@@ -123,7 +130,7 @@ worldsim/           engine (stdlib only)
 observatory/        index.html, app.js, map.js (living map), app.css (no external resources; strict CSP)
 research/           evidence.toml (register), verification.json, INDEX.md (generated)
 tests/              unittest suites; every test names the rules it checks
-tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs,
+tools/              reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs, determinism_probe,
                     ui_check.js (optional browser check; needs Node and Playwright)
 docs/               ARCHITECTURE, COVERAGE, PHYSICS_COVERAGE, THREAT_MODEL, acceptance/
 STATUS.md           what works, what is partial, unknowns, next milestones, resume notes
