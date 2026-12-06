@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import json
 import os
-import select
+import queue
 import sys
+import threading
 import time
 
 READ_CMDS = {"status", "universe", "settlement", "person", "relationship", "perspective", "event", "events", "why",
@@ -148,15 +149,29 @@ def main(argv=None):
     out.flush()
     last = time.monotonic()
     buf = b""
+    # stdin is read on a thread: select() on a pipe works only on POSIX, a blocking read in a
+    # thread works on Windows too. The queue is bounded so a flood of input cannot grow memory.
     fd = sys.stdin.fileno()
+    inbox: queue.Queue = queue.Queue(maxsize=64)
+
+    def _reader():
+        while True:
+            chunk = os.read(fd, 65536)
+            inbox.put(chunk)
+            if not chunk:
+                return
+
+    threading.Thread(target=_reader, name="stdin-reader", daemon=True).start()
     while True:
-        r, _, _ = select.select([fd], [], [], 0.02)
+        try:
+            chunk = inbox.get(timeout=0.02)
+        except queue.Empty:
+            chunk = None
         now = time.monotonic()
         dt, last = now - last, now
         eng.tick(dt, budget_s=0.04)
-        if not r:
+        if chunk is None:
             continue
-        chunk = os.read(fd, 65536)
         if not chunk:
             eng.flush_events()
             eng.save_checkpoint("autosave")

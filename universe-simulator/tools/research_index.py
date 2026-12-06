@@ -28,7 +28,7 @@ REQUESTED_DOMAINS = [
 
 def main():
     reg = tomllib.load(open(os.path.join(ROOT, "research", "evidence.toml"), "rb"))
-    ver = json.load(open(os.path.join(ROOT, "research", "verification.json")))
+    ver = json.load(open(os.path.join(ROOT, "research", "verification.json"), encoding="utf-8"))
     srcs = {s["id"]: s for s in reg["source"]}
     by_dom = collections.defaultdict(list)
     for e in reg["entry"]:
@@ -64,7 +64,7 @@ def main():
     L += ["- All entries with value_check 'not yet': compare the numbers in code with the cited text.",
           "- Participatory research: no disabled person has reviewed the disability models; the cited first-person "
           "studies (Hammel 2008, Rosenberg 2012, Meyers 2002) inform which features exist, not their parameters.", ""]
-    open(os.path.join(ROOT, "research", "INDEX.md"), "w").write("\n".join(L))
+    open(os.path.join(ROOT, "research", "INDEX.md"), "w", encoding="utf-8").write("\n".join(L))
     print("wrote research/INDEX.md:", len(reg["entry"]), "entries,", len(srcs), "sources,", len(gaps), "explicit gaps")
 
 

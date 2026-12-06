@@ -30,7 +30,7 @@ def test_index():
     out = {}
     for path in glob.glob(os.path.join(ROOT, "tests", "test_*.py")):
         rel = os.path.relpath(path, ROOT)
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
         for cls in tree.body:
             if isinstance(cls, ast.ClassDef):
@@ -46,7 +46,7 @@ def main():
     entries = {e["id"]: e for e in reg["entry"]}
     sources = {s["id"]: s for s in reg["source"]}
     ver_path = os.path.join(ROOT, "research", "verification.json")
-    ver = json.load(open(ver_path))["sources"] if os.path.exists(ver_path) else {}
+    ver = json.load(open(ver_path, encoding="utf-8"))["sources"] if os.path.exists(ver_path) else {}
     problems = []
     if len(entries) != len(reg["entry"]):
         problems.append("duplicate entry ids")
@@ -56,7 +56,7 @@ def main():
             rel = os.path.relpath(path, ROOT)
             if rel in ("tools/check_links.py",):
                 continue
-            for rid in set(RULE_RE.findall(open(path).read())):
+            for rid in set(RULE_RE.findall(open(path, encoding="utf-8").read())):
                 code_ids.setdefault(rid, set()).add(rel)
     for rid, files in sorted(code_ids.items()):
         if rid not in entries:
@@ -86,7 +86,7 @@ def main():
             p = os.path.join(ROOT, f)
             if not os.path.exists(p):
                 problems.append(f"{rid}: code file {f} does not exist")
-            elif rid not in open(p).read():
+            elif rid not in open(p, encoding="utf-8").read():
                 problems.append(f"{rid}: code file {f} does not mention the id")
         if not e.get("tests") and e.get("status") != "deferred":
             problems.append(f"{rid}: implemented rule with no test")

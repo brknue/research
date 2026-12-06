@@ -55,7 +55,7 @@ def main():
     print(json.dumps(out, indent=1))
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "acceptance", "F_reference_case.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     return 0 if all(r["pass"] for r in rows) else 1
 

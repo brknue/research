@@ -196,7 +196,7 @@ class TestTime(unittest.TestCase):
         outs = []
         for seed in ("0", "4242"):
             env = dict(os.environ, PYTHONHASHSEED=seed)
-            outs.append(subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout)
+            outs.append(subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
         self.assertEqual(outs[0], outs[1])
 
 
@@ -213,7 +213,7 @@ class TestIsolation(unittest.TestCase):
         import none of the host-facing modules (clocks, files, network, processes, randomness
         from the host). Inhabitants therefore cannot read host time or speed."""
         for rel in WORLD_MODULES:
-            with open(os.path.join(ROOT, rel)) as fh:
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
                 tree = ast.parse(fh.read())
             for node in ast.walk(tree):
                 names = []
@@ -312,7 +312,7 @@ class TestIsolation(unittest.TestCase):
         try:
             code = ("import sys, json; sys.path.insert(0, %r); from worldsim import sandbox;"
                     "sandbox.install_guard(%r, %r); print(json.dumps(sandbox.self_test(%r)))") % (ROOT, d, ROOT, d)
-            out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=60)
+            out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=60)
             st = json.loads(out.stdout.strip().splitlines()[-1])
             for k in ("outbound_network", "dns_lookup", "process_launch", "write_outside_data", "read_host_file"):
                 self.assertTrue(st[k]["blocked"], k)

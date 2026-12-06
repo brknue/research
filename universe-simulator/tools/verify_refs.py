@@ -92,7 +92,7 @@ def main():
         out["sources"][s["id"]] = rec
         time.sleep(1.0)
     path = os.path.join(ROOT, "research", "verification.json")
-    json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
+    json.dump(out, open(path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     bad = {k: v["status"] for k, v in out["sources"].items() if v["status"] not in ("ok", "no_doi")}
     print(json.dumps({"ok": sum(v["status"] == "ok" for v in out["sources"].values()),
                       "no_doi": sum(v["status"] == "no_doi" for v in out["sources"].values()), "problems": bad}, indent=1))

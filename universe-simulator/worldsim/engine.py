@@ -96,7 +96,7 @@ class Engine:
         else:
             self.world = World(seed, config)
             self._write_branch_meta({"name": "main", "parent": None, "from_t": self.world.t, "interventions": []})
-            with open(os.path.join(self.root, "manifest.json"), "w") as f:
+            with open(os.path.join(self.root, "manifest.json"), "w", encoding="utf-8") as f:
                 json.dump(self.world.manifest, f, indent=1, sort_keys=True, default=str)
         self._events_written = self._count_recorded()
         self._last_keyframe_day = None
@@ -110,7 +110,7 @@ class Engine:
         return d
 
     def _write_branch_meta(self, meta):
-        with open(os.path.join(self.bdir(meta["name"]), "branch.json"), "w") as f:
+        with open(os.path.join(self.bdir(meta["name"]), "branch.json"), "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=1, sort_keys=True)
 
     def _count_recorded(self):
@@ -125,9 +125,9 @@ class Engine:
         evs = self.world.log.events
         if self._events_written > len(evs):
             self._events_written = 0
-            open(os.path.join(self.bdir(), "events.jsonl"), "w").close()
+            open(os.path.join(self.bdir(), "events.jsonl"), "w", encoding="utf-8").close()
         if self._events_written < len(evs):
-            with open(os.path.join(self.bdir(), "events.jsonl"), "a") as f:
+            with open(os.path.join(self.bdir(), "events.jsonl"), "a", encoding="utf-8") as f:
                 for ev in evs[self._events_written:]:
                     f.write(canonical(ev) + "\n")
             self._events_written = len(evs)
@@ -153,7 +153,7 @@ class Engine:
             raise persist.SaveError("keyframe checksum mismatch")
         n = payload["log"]["events_n"]
         events = []
-        with open(os.path.join(self.bdir(branch), "events.jsonl")) as f:
+        with open(os.path.join(self.bdir(branch), "events.jsonl"), encoding="utf-8") as f:
             for i, line in enumerate(f):
                 if i >= n:
                     break
@@ -226,7 +226,7 @@ class Engine:
         self.playback.paused = True
         # The recording continues from the restored point: truncate later events of this branch.
         self._events_written = 0
-        open(os.path.join(self.bdir(), "events.jsonl"), "w").close()
+        open(os.path.join(self.bdir(), "events.jsonl"), "w", encoding="utf-8").close()
         self.flush_events()
         for t_kf in self.keyframes():
             if t_kf > w.t:
@@ -251,7 +251,7 @@ class Engine:
                                  "interventions": interventions})
         self.world = w
         self._events_written = 0
-        open(os.path.join(self.bdir(), "events.jsonl"), "w").close()
+        open(os.path.join(self.bdir(), "events.jsonl"), "w", encoding="utf-8").close()
         self.keyframe()
         self.save_checkpoint("branch_start")
         return {"branch": name, "parent": parent, "t": w.t}
@@ -274,7 +274,7 @@ class Engine:
         out = []
         for n in sorted(os.listdir(d)):
             try:
-                with open(os.path.join(d, n, "branch.json")) as f:
+                with open(os.path.join(d, n, "branch.json"), encoding="utf-8") as f:
                     out.append(json.load(f))
             except OSError:
                 pass

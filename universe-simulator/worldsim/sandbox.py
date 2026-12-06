@@ -108,7 +108,7 @@ def self_test(data_dir: str) -> dict:
     attempt("read_host_file", lambda: open("/etc/passwd").read(10))
     probe = os.path.join(data_dir, ".sandbox-probe")
     try:
-        with open(probe, "w") as f:
+        with open(probe, "w", encoding="utf-8") as f:
             f.write("ok")
         os.remove(probe)
         res["write_inside_data"] = {"allowed": True}
@@ -123,7 +123,7 @@ def self_test(data_dir: str) -> dict:
     except Exception:  # noqa: BLE001
         res["rlimits"] = None
     try:
-        with open("/proc/self/status") as f:
+        with open("/proc/self/status", encoding="utf-8") as f:
             pass
     except Exception:  # noqa: BLE001
         pass
@@ -173,7 +173,7 @@ def os_probe() -> dict:
     except OSError as e:
         out["dns_lookup"] = {"blocked": True, "detail": f"{type(e).__name__}: {e}"}
     try:
-        with open("/proc/self/status") as f:
+        with open("/proc/self/status", encoding="utf-8") as f:
             caps = [ln.split()[1] for ln in f if ln.startswith(("CapEff", "NoNewPrivs"))]
         out["CapEff_NoNewPrivs"] = caps
     except OSError:

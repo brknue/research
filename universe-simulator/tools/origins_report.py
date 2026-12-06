@@ -40,7 +40,7 @@ def main(seed=1, myr=1000.0, rate=0.0):
     d = os.path.join(ROOT, "data", "origins")
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"seed{seed}.json")
-    json.dump(out, open(path, "w"), indent=1, default=str)
+    json.dump(out, open(path, "w", encoding="utf-8"), indent=1, default=str)
     print(json.dumps({k: out[k] for k in ("seed", "simulated_myr", "timeline", "wall_s")}, indent=1, default=str))
     print(f"mass budget max relative error {s['budget']['max_rel_mass_error']:.2e}; full report: {path}")
     return 0

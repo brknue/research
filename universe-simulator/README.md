@@ -72,6 +72,7 @@ This places the settlement on a planet taken from an origins run of 300 Myr (ori
 Measured on 2026-12-04:
 
 * Hardware: Intel Xeon @ 2.30 GHz, 4 cores, 15 GB RAM.
+* **Windows:** a user reported `verify` on Windows with Python 3.14 (2026-12-06). The tests and the reference case passed; the link check failed on file encoding, which is now fixed. Every text file is opened as UTF-8, and the engine reads its input on a thread instead of `select()` on a pipe, which is POSIX-only. The OS isolation layers (network namespace, unprivileged user, resource limits) are Linux-only. On Windows only the in-process audit guard applies, so acceptance H's check "engine started under OS isolation layers" is expected to fail there, correctly.
 * Software: Linux 6.18, Python 3.13.18. The UI checks used Playwright 1.63 with Chromium on Node 22.
 * Inhabited mode, headless, 10 people at full fidelity, seed 1:
   * The first simulated week takes 6.2–6.7 s (about 90,000–97,000× real time, 13,833 events, peak RSS 94 MB). The state hash was identical in all three runs.
