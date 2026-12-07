@@ -1,31 +1,31 @@
 # Newcomers scenario, seed 1, 90 days
 day | names known across families (right / believed / possible) | pairs with affection >= 0.3 across families
-10 | 54 / 57 / 78 | 0
-20 | 71 / 72 / 78 | 11
-30 | 74 / 74 / 78 | 32
-40 | 76 / 76 / 78 | 52
-50 | 76 / 76 / 78 | 66
-60 | 76 / 76 / 78 | 70
-70 | 77 / 77 / 78 | 70
-80 | 77 / 77 / 78 | 72
-90 | 77 / 77 / 78 | 72
+10 | 57 / 60 / 78 | 0
+20 | 72 / 72 / 78 | 10
+30 | 76 / 76 / 78 | 33
+40 | 78 / 78 / 78 | 58
+50 | 78 / 78 / 78 | 66
+60 | 78 / 78 / 78 | 70
+70 | 78 / 78 / 78 | 74
+80 | 78 / 78 / 78 | 74
+90 | 78 / 78 / 78 | 74
 
 Wrong names still believed at the end:
 
-Cross-family affection >= 0.3: Ana->Bo 0.36, Ana->Cai 0.88, Ana->Dara 0.73, Ana->Eli 0.35, Ana->Fen 0.85, Ana->Gus 0.83, Ana->Hana 0.79, Ana->Ivo 0.35, Ana->Juno 0.36, Bo->Ana 0.38, Bo->Cai 0.38, Bo->Dara 0.33, Bo->Eli 0.87, Bo->Fen 0.85, Bo->Ivo 0.33, Bo->Juno 0.81, Cai->Ana 0.87, Cai->Bo 0.35, Cai->Dara 0.8, Cai->Fen 0.82, Cai->Gus 0.83, Cai->Hana 0.36, Cai->Ivo 0.31, Cai->Juno 0.88, Dara->Ana 0.7, Dara->Bo 0.35, Dara->Cai 0.83, Dara->Eli 0.73, Dara->Fen 0.35, Dara->Gus 0.84, Dara->Ivo 0.35, Eli->Ana 0.33, Eli->Bo 0.86, Eli->Dara 0.7, Eli->Fen 0.77, Eli->Gus 0.82, Eli->Hana 0.34, Eli->Ivo 0.68, Eli->Juno 0.83, Fen->Ana 0.88, Fen->Bo 0.87, Fen->Cai 0.86, Fen->Dara 0.36, Fen->Eli 0.79, Fen->Gus 0.79, Fen->Juno 0.76, Gus->Ana 0.85, Gus->Cai 0.87, Gus->Dara 0.87, Gus->Eli 0.82, Gus->Fen 0.8, Gus->Ivo 0.87, Gus->Juno 0.87, Hana->Ana 0.81, Hana->Cai 0.36, Hana->Eli 0.37, Hana->Juno 0.37, Ivo->Ana 0.37, Ivo->Bo 0.33, Ivo->Cai 0.35, Ivo->Dara 0.34, Ivo->Eli 0.64, Ivo->Gus 0.83, Ivo->Juno 0.3, Juno->Ana 0.35, Juno->Bo 0.82, Juno->Cai 0.89, Juno->Eli 0.83, Juno->Fen 0.74, Juno->Gus 0.86, Juno->Hana 0.51, Juno->Ivo 0.31
+Cross-family affection >= 0.3: Ana->Bo 0.88, Ana->Cai 0.89, Ana->Dara 0.36, Ana->Eli 0.84, Ana->Fen 0.79, Ana->Gus 0.36, Ana->Hana 0.41, Ana->Ivo 0.33, Ana->Juno 0.33, Bo->Ana 0.88, Bo->Cai 0.83, Bo->Dara 0.39, Bo->Eli 0.83, Bo->Fen 0.75, Bo->Juno 0.34, Cai->Ana 0.88, Cai->Bo 0.82, Cai->Dara 0.83, Cai->Fen 0.83, Cai->Gus 0.79, Cai->Hana 0.78, Cai->Ivo 0.36, Cai->Juno 0.87, Dara->Ana 0.34, Dara->Bo 0.35, Dara->Cai 0.85, Dara->Eli 0.71, Dara->Fen 0.56, Dara->Gus 0.91, Dara->Ivo 0.31, Eli->Ana 0.84, Eli->Bo 0.83, Eli->Dara 0.74, Eli->Fen 0.77, Eli->Gus 0.9, Eli->Hana 0.33, Eli->Ivo 0.38, Eli->Juno 0.84, Fen->Ana 0.83, Fen->Bo 0.74, Fen->Cai 0.85, Fen->Dara 0.55, Fen->Eli 0.78, Fen->Gus 0.78, Fen->Hana 0.73, Fen->Juno 0.63, Gus->Ana 0.37, Gus->Cai 0.84, Gus->Dara 0.92, Gus->Eli 0.91, Gus->Fen 0.81, Gus->Ivo 0.88, Gus->Juno 0.82, Hana->Ana 0.41, Hana->Cai 0.82, Hana->Eli 0.34, Hana->Fen 0.71, Hana->Ivo 0.36, Hana->Juno 0.71, Ivo->Ana 0.34, Ivo->Cai 0.4, Ivo->Dara 0.32, Ivo->Eli 0.35, Ivo->Gus 0.88, Ivo->Hana 0.33, Ivo->Juno 0.38, Juno->Ana 0.33, Juno->Bo 0.34, Juno->Cai 0.88, Juno->Eli 0.83, Juno->Fen 0.68, Juno->Gus 0.82, Juno->Hana 0.68, Juno->Ivo 0.38
 
 Work sessions by person and craft:
-  Ana: pottery 71, carpentry 40, storytelling 37, trading 31, gardening 22, music 19
-  Bo: gardening 202, music 5, storytelling 2, pottery 2, trading 1
-  Cai: storytelling 191, pottery 2, trading 2, carpentry 2
-  Dara: lens_grinding 261, storytelling 2, trading 1, gardening 1, carpentry 1, pottery 1
-  Eli: trading 197, music 4, pottery 1, gardening 1, carpentry 1
-  Fen: music 185, trading 9, storytelling 7, gardening 5, carpentry 2, pottery 1
-  Gus: carpentry 57, gardening 42, pottery 28, storytelling 21, trading 18, music 15
-  Hana: gardening 225, carpentry 6, storytelling 5, music 3, trading 1, pottery 1
-  Ivo: gardening 63, carpentry 57, trading 43, music 37, storytelling 35, pottery 23
-  Juno: storytelling 24, trading 21, pottery 13, gardening 13, carpentry 12, music 11
+  Ana: pottery 64, gardening 48, storytelling 42, carpentry 31, music 26, trading 24
+  Bo: gardening 214, pottery 6, trading 2, storytelling 1
+  Cai: storytelling 181, music 5, trading 4, pottery 3, gardening 3, carpentry 1
+  Dara: lens_grinding 243, trading 3, carpentry 2, storytelling 1
+  Eli: trading 176, music 8, carpentry 4, pottery 3, gardening 1, storytelling 1
+  Fen: music 203, storytelling 6, pottery 4, trading 4, gardening 3, carpentry 1
+  Gus: carpentry 57, gardening 35, music 26, storytelling 21, trading 14, pottery 11
+  Hana: gardening 228, carpentry 3, music 3, storytelling 3, trading 3, pottery 2
+  Ivo: carpentry 61, trading 51, gardening 48, storytelling 38, pottery 32, music 25
+  Juno: carpentry 19, gardening 18, storytelling 14, pottery 13, music 8, trading 5
 
-What others call them at the end: {'Ana': 'carpenter', 'Bo': 'gardener', 'Cai': 'storyteller', 'Dara': 'lens maker', 'Eli': 'trader', 'Fen': 'musician', 'Gus': 'carpenter', 'Hana': 'gardener', 'Ivo': 'gardener', 'Juno': 'storyteller'}
+What others call them at the end: {'Ana': 'gardener', 'Bo': 'gardener', 'Cai': 'storyteller', 'Dara': 'lens maker', 'Eli': 'trader', 'Fen': 'musician', 'Gus': 'carpenter', 'Hana': 'gardener', 'Ivo': 'trader', 'Juno': 'gardener'}
 
-Event counts: {'approached_stranger': 107, 'learned_name': 110, 'told_name': 22, 'said_who': 19, 'could_not_say_who': 189, 'name_corrected': 5, 'conversation_started': 3113, 'declined_talk': 1176, 'visited': 316, 'made_item': 37, 'role_label_changed': 20}
+Event counts: {'approached_stranger': 118, 'learned_name': 113, 'told_name': 37, 'said_who': 16, 'could_not_say_who': 184, 'name_corrected': 1, 'conversation_started': 3209, 'declined_talk': 1076, 'visited': 402, 'made_item': 35, 'role_label_changed': 18}

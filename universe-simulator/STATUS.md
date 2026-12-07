@@ -136,6 +136,20 @@ The newcomers run above found that nobody outside his family became fond of Fen.
 * Registered 90-day runs (8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism rerun equal; max resentment in the last week 0.50–0.65; week 12 / week 4 activity 0.86–1.06. Linux determinism reference regenerated (the Windows one again needs a fresh Windows run).
 * **A registered flag on the way, reported as it came out:** the first set of runs after the cane and returned-greeting changes (before the walk-up fix) flagged M2, resentment rising over weeks 9–12 in 5 of 8 runs (the rule flags more than half). Looking at the weekly series, the flag came from the 4-point slope of a noisy weekly maximum: over weeks 4–12 no run's slope reached 0.02 (largest 0.0096). The rule was not changed. In the final runs, 3 of 8 are rising and the rule does not flag; one run (seed 28) has a weeks 4–12 slope of 0.06, which is worth watching.
 
+## Names can be forgotten (2026-12-07)
+
+Before, a name was learned at one hearing and kept for ever. Now (SOC-NAME-02, design values; direction from McWeeny et al. 1987, not read in full):
+* When someone needs a name (to greet, to call out, to tell someone who a person is), it comes to mind with probability exp(−days since last heard or recalled ÷ (3 × (1 + times rehearsed))). Hearing it again or recalling it counts as a rehearsal.
+* Drawing a blank: the belief stays (it may come back), the greeting has no name in it, calling out is not an option, and for an hour the person may ask for the name again, at a small cost for the embarrassment.
+* Names of people one has lived with, and of people one knows well (familiarity ≥ 0.6), do not fade.
+
+**Checks:** 5 new tests (`test_name_forgetting.py`); 14 mutations, all caught (two at first survived: the rule that names from living together never fade, and that calling out needs a name that comes to mind; tests added for both).
+
+**Results:**
+* Village (riverbend): every name there is from living together, so nothing changes: the 8 registered 90-day runs have the same event counts and measures as before; the determinism probe's events and hash chain are identical at all 28 checkpoints (only the state hash differs, by the new field). Linux reference regenerated.
+* Newcomers, seed 1, 90 days (`docs/runs/newcomers_seed1_90d.txt`): 137 blanks; a few lead to asking again (3 in the first 30 days). All 78 possible cross-family names known and right from day 40 on; 74 cross-family pairs with affection ≥ 0.3 by day 90.
+* Gap: no source on how fast names are forgotten over days was consulted; the curve and its numbers are design.
+
 ## Sharing food in a shortage (2026-12-07)
 
 * **Rule (SOC-SHARE-01).** A person whose household store is low, and who believes the market is empty or is going hungry, can ask someone of another household for food.
@@ -445,7 +459,7 @@ After that:
 3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
 4. ~~Forget stale beliefs~~ (done 2026-12-07, MIND-BELIEF-02, for beliefs about single episodes). Beliefs about people and places are bounded by the number of people and paths, and are not forgotten.
 5. Sharing in a shortage: ~~asking neighbours for food~~ (done 2026-12-07, SOC-SHARE-01). Still open: the longer-term consequences of starvation (weight loss, illness, lower energy use); read the two hunger and dehydration sources in full.
-6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01, SOC-BLIND-01). Still open: forgetting names, giving goods a use, asking for things and trade, naming places and children, births and newcomers arriving, and any source on how people choose work.
+6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01, SOC-BLIND-01, SOC-NAME-02). Still open: giving goods a use, asking for things and trade, naming places and children, births and newcomers arriving, and any source on how people choose work.
 
 ## Resume notes
 

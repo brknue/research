@@ -66,13 +66,13 @@
  "as_registered": true,
  "date": "2026-12-07",
  "env": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Python 3.13.18",
- "wall_s": 309.1,
+ "wall_s": 304.2,
  "runs": [
   {
    "seed": 21,
-   "wall_s": 88.2,
+   "wall_s": 88.0,
    "events": 180620,
-   "peak_rss_mb": 176,
+   "peak_rss_mb": 177,
    "events_in_memory_at_end": 26507,
    "counts": {
     "missed_greeting_interpreted": 198,
@@ -97,12 +97,12 @@
     "asked_companion": 72,
     "declined_talk": 1117
    },
-   "state_hash": "95a46b51b29025ffa2dccebae1d6b08e0e7ec47301f04875bad077a5e85a72fd",
-   "hash_day30": "aeba0ff2590cacceac666f3fd779a8769f4756b9868bb1455eb7687b125da743"
+   "state_hash": "80ce73b648787c9d669d423ca64f4e679812f13e955cc822afa1d276a2ad02e1",
+   "hash_day30": "b79be689ec386c801fa7aafa68c31853def775be8daee61a89f768425c123ed6"
   },
   {
    "seed": 22,
-   "wall_s": 99.6,
+   "wall_s": 101.0,
    "events": 194282,
    "peak_rss_mb": 179,
    "events_in_memory_at_end": 29101,
@@ -129,12 +129,12 @@
     "asked_companion": 108,
     "declined_talk": 1463
    },
-   "state_hash": "e9d7fabd9d71d52b02e7783870c3cc4c0368597d8b205dc0f5e97286ceea63e8",
-   "hash_day30": "a130a995f9ef2e99273d8aaf131ceed07ec8e51e522e90bd8793789d4ebd56d5"
+   "state_hash": "0207f8005ead166b056db7db6517cea4377f82a664d525da351d5cad4226bf25",
+   "hash_day30": "3651552d147f177405f5587c22de9f498dd98b02fa4991751024aa85a72ad1d3"
   },
   {
    "seed": 23,
-   "wall_s": 104.4,
+   "wall_s": 101.9,
    "events": 200192,
    "peak_rss_mb": 179,
    "events_in_memory_at_end": 30023,
@@ -161,12 +161,12 @@
     "asked_companion": 136,
     "declined_talk": 1259
    },
-   "state_hash": "76a6e35fc1d76bd0d373c0360fc45225047ed3202ae40d1ebd9cd5e276488ed0",
-   "hash_day30": "6626bc2c71c3cefff037bfa094ddda20851f7281e174f85523060fe54633579d"
+   "state_hash": "c7b639abe0e64478ba8213dda3e5e78c6c482d9a603f399baa7a1265de181d53",
+   "hash_day30": "748320a197d7517ef65468c18c4fa0f0a67936d00a14717c27845668aa2c2059"
   },
   {
    "seed": 24,
-   "wall_s": 104.8,
+   "wall_s": 101.1,
    "events": 198130,
    "peak_rss_mb": 205,
    "events_in_memory_at_end": 31259,
@@ -193,12 +193,12 @@
     "asked_companion": 129,
     "declined_talk": 1488
    },
-   "state_hash": "77eacc8d29e6e9149bd485d77cd06223607bcc7e6657803983c185440960a3b2",
-   "hash_day30": "7af2ee58716dc580f42f0b8e215375038eb2f8e7b4a4f3da8878603e32cf2e16"
+   "state_hash": "3cb62fdb8d44086fead40271ea99678b93546334ec457138e288815abba933ff",
+   "hash_day30": "c620fbcb82f15cc480483f31a1709dd0c8595d0da47ff4570c901186fd2ab963"
   },
   {
    "seed": 25,
-   "wall_s": 104.8,
+   "wall_s": 101.8,
    "events": 201532,
    "peak_rss_mb": 192,
    "events_in_memory_at_end": 31954,
@@ -225,12 +225,12 @@
     "asked_companion": 124,
     "declined_talk": 1129
    },
-   "state_hash": "254f644b4810763c524b2302ad51bfdeb3672b0cd91f9cd1321f429086943463",
-   "hash_day30": "5c0891a8c9feed2ccbc30d3a8a5d8c0918c27c03104f2b16be005a572e189c8e"
+   "state_hash": "a0540a2f957fad58e96ddce7d8ee89a321e77842fa4c8ff78937c9cbfe6d3937",
+   "hash_day30": "a0c4a278e60e35c2dc3b5b201f77741675f2588b030dd36d13915fa126400edd"
   },
   {
    "seed": 26,
-   "wall_s": 88.1,
+   "wall_s": 85.1,
    "events": 177610,
    "peak_rss_mb": 195,
    "events_in_memory_at_end": 26332,
@@ -257,12 +257,12 @@
     "asked_companion": 81,
     "declined_talk": 1213
    },
-   "state_hash": "9448693afccbb2e21863d9dd49012feaa82b83260770940885efe9608ce5b311",
-   "hash_day30": "394f812ea0f4d7a1bb244facd96c909b7d71cdc668ef9b1fa8780bb1dc42e2ae"
+   "state_hash": "9922b3e335a52ecb19d8e82dff7396e8bb046c89e93584f7a87d8574e1f191c4",
+   "hash_day30": "4781f4f32f91eefeb109c39c73de0d4bb2ac826abdac5c8aa4d840b711e2dcfc"
   },
   {
    "seed": 27,
-   "wall_s": 85.5,
+   "wall_s": 84.7,
    "events": 176804,
    "peak_rss_mb": 195,
    "events_in_memory_at_end": 27270,
@@ -289,14 +289,14 @@
     "asked_companion": 104,
     "declined_talk": 1017
    },
-   "state_hash": "02f8c1ea3590d0d88a6072e7d5726423cb7e73eff040861c0a5356256213d6f6",
-   "hash_day30": "37aea11dfc2e49b05224dec9d1eb535297fb1b2f6e9f44b8bf8c8b0de5824294"
+   "state_hash": "9515b792461d2403192ddbdc740fe6edaf0748f484e59bf2e041d602982a9821",
+   "hash_day30": "5bf44fefeb2620c8d8968e2ca0a2a1bf85657babcce13270c177ad22f977f0e8"
   },
   {
    "seed": 28,
-   "wall_s": 67.8,
+   "wall_s": 67.7,
    "events": 155939,
-   "peak_rss_mb": 209,
+   "peak_rss_mb": 210,
    "events_in_memory_at_end": 25871,
    "counts": {
     "missed_greeting_interpreted": 178,
@@ -321,8 +321,8 @@
     "asked_companion": 43,
     "declined_talk": 1121
    },
-   "state_hash": "949e6ebc4c3b83805a2ac59e8664dc0e702019374e91d9d6638d094069628c77",
-   "hash_day30": "212c71f66beb06bf984b45fa3fa9c75f466119affbcdefc0868dabea87e7ad2e"
+   "state_hash": "2fdc652a0da0548bb08b442bfe8a22017758dbca9efcf3ace456a8344779668d",
+   "hash_day30": "5325a2e25a1a6651c70912bed66a30f757b86937d31742703829808aed78f631"
   }
  ],
  "measures": {
@@ -1014,8 +1014,8 @@
   },
   "M8_determinism": {
    "seed": 21,
-   "hash_day30_first_run": "aeba0ff2590cacceac666f3fd779a8769f4756b9868bb1455eb7687b125da743",
-   "hash_day30_rerun": "aeba0ff2590cacceac666f3fd779a8769f4756b9868bb1455eb7687b125da743",
+   "hash_day30_first_run": "b79be689ec386c801fa7aafa68c31853def775be8daee61a89f768425c123ed6",
+   "hash_day30_rerun": "b79be689ec386c801fa7aafa68c31853def775be8daee61a89f768425c123ed6",
    "pass": true
   }
  }
