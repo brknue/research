@@ -1,0 +1,31 @@
+# Newcomers scenario, seed 1, 90 days
+day | names known across families (right / believed / possible) | pairs with affection >= 0.3 across families
+10 | 50 / 56 / 78 | 0
+20 | 69 / 72 / 78 | 0
+30 | 76 / 77 / 78 | 4
+40 | 76 / 77 / 78 | 13
+50 | 77 / 77 / 78 | 25
+60 | 77 / 77 / 78 | 33
+70 | 77 / 77 / 78 | 40
+80 | 77 / 77 / 78 | 46
+90 | 77 / 77 / 78 | 49
+
+Wrong names still believed at the end:
+
+Cross-family affection >= 0.3: Ana->Bo 0.75, Ana->Cai 0.4, Ana->Dara 0.75, Ana->Eli 0.51, Ana->Gus 0.34, Ana->Hana 0.3, Ana->Ivo 0.37, Ana->Juno 0.38, Bo->Ana 0.76, Bo->Cai 0.74, Bo->Eli 0.75, Bo->Juno 0.39, Cai->Ana 0.39, Cai->Bo 0.8, Cai->Dara 0.32, Cai->Gus 0.91, Cai->Hana 0.35, Cai->Ivo 0.31, Cai->Juno 0.77, Dara->Ana 0.8, Dara->Cai 0.39, Dara->Gus 0.38, Eli->Ana 0.52, Eli->Bo 0.72, Eli->Gus 0.82, Eli->Hana 0.32, Eli->Juno 0.84, Gus->Ana 0.34, Gus->Cai 0.92, Gus->Dara 0.35, Gus->Eli 0.83, Gus->Juno 0.81, Hana->Ana 0.4, Hana->Cai 0.42, Hana->Eli 0.33, Hana->Juno 0.35, Ivo->Ana 0.41, Ivo->Cai 0.39, Ivo->Eli 0.35, Ivo->Gus 0.39, Ivo->Hana 0.3, Ivo->Juno 0.68, Juno->Ana 0.38, Juno->Bo 0.4, Juno->Cai 0.82, Juno->Eli 0.85, Juno->Gus 0.8, Juno->Hana 0.37, Juno->Ivo 0.6
+
+Work sessions by person and craft:
+  Ana: pottery 52, carpentry 52, storytelling 45, gardening 35, music 33, trading 26
+  Bo: gardening 222, carpentry 2, pottery 2, trading 2, storytelling 1, music 1
+  Cai: storytelling 194, music 4, carpentry 3, trading 3, pottery 1
+  Dara: lens_grinding 256, storytelling 3, pottery 2, carpentry 2, trading 2, gardening 1
+  Eli: trading 201, storytelling 6, carpentry 4, music 4, gardening 3, pottery 2
+  Fen: music 198, carpentry 6, gardening 5, storytelling 4, trading 4, pottery 3
+  Gus: gardening 58, trading 28, music 26, carpentry 25, pottery 17, storytelling 16
+  Hana: gardening 231, carpentry 4, storytelling 3, pottery 3, trading 1, music 1
+  Ivo: gardening 85, carpentry 53, trading 52, storytelling 45, pottery 22, music 18
+  Juno: carpentry 17, storytelling 12, gardening 11, music 11, trading 9, pottery 7
+
+What others call them at the end: {'Ana': 'carpenter', 'Bo': 'gardener', 'Cai': 'storyteller', 'Dara': 'lens maker', 'Eli': 'trader', 'Fen': 'musician', 'Gus': 'gardener', 'Hana': 'gardener', 'Ivo': 'gardener', 'Juno': 'carpenter'}
+
+Event counts: {'approached_stranger': 114, 'learned_name': 115, 'told_name': 27, 'said_who': 22, 'could_not_say_who': 174, 'name_corrected': 6, 'conversation_started': 2291, 'declined_talk': 982, 'visited': 96, 'made_item': 30, 'role_label_changed': 20}

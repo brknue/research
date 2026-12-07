@@ -102,7 +102,19 @@ Asked for: people who find out each other's names, give each other things, and a
   * Acceptance demo B ("the gathering option is offered only when she believes a route exists") failed. In its "not told" run, Bo noticed the levelled side door and told Dara that afternoon, so she rightly believed a route existed. The check now compares the option with what she believes, whoever told her, and gains a third run in which the door was never levelled; it catches offering the gathering without a route.
   * The first registered long runs reported a determinism failure. The cause was editing the code while they ran: the re-run process loaded newer code. Re-checked directly: equal. The runs were then repeated with the code frozen.
 * **Village behaviour:** names do not change the riverbend scenario (seed 1's 3-week event sequence is identical apart from the name now recorded in greetings). Free work and gifts do change it, so the Linux determinism reference (`docs/runs/determinism_probe_linux.txt`) was regenerated; the maths fingerprint is unchanged. The Windows reference was made with the earlier code and needs a fresh run on Windows.
-* **Registered 90-day runs and newcomers runs:** results follow in the next commit.
+* **Registered 90-day runs** (8 seeds, code frozen; `docs/runs/LONG_REPORT.md`), before → after:
+  * every registered measure gives no defect candidate, and the determinism rerun is equal;
+  * maximum resentment in the last week: 0.54–0.61 → 0.44–0.73; runs with resentment rising over weeks 9–12: 1 → 4 of 8 (the registered rule does not flag this);
+  * week 12 / week 4 activity: 0.86–1.05 → 0.75–1.00;
+  * close work is now sometimes difficult (`near_work_difficult` in every run, never before): people other than the old craftsmen try pottery and carpentry, including Cai (68, cataract, presbyopic);
+  * people mostly keep the crafts of their past, because skill weighs in the choice; those who make goods move partly to gardening once they hold enough, and giving goods away keeps them at their craft (seed 1, 60 days: Ana is still a potter with gifts, a gardener without);
+  * no starvation, and the well never runs low.
+* **Newcomers, seed 1, 90 days** (`docs/runs/newcomers_seed1_90d.txt`):
+  * names known across families: 50 right of 56 believed by day 10, 76 of 77 by day 30, 77 of 77 (of 78 possible) by day 90; no wrong name is still believed at the end;
+  * one-way fondness (affection ≥ 0.3) across families: none by day 20, 4 by day 30, 49 by day 90;
+  * 114 approaches to strangers, 115 names learned, 6 corrections;
+  * Bo, Cai, Dara, Eli, Fen and Hana stay with their past crafts; Ana, Gus, Ivo and Juno try everything.
+  * **Finding: nobody became fond of Fen, who is blind** (affection toward him 0.00–0.03 from everyone outside his family). Investigated below.
 
 ## Sharing food in a shortage (2026-12-07)
 
