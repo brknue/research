@@ -106,7 +106,7 @@ class TestNames(unittest.TestCase):
         ana["mind"].believe(w.t, "name:2", "Ba", 0.4, "heard")
         heard = [{"listener": 2, **HEARD}, {"listener": 8, **HEARD}]
         w.greeted[_pair(1, 2)] = w.greeted[_pair(1, 8)] = w.greeted[_pair(2, 8)] = w.t     # as greet() does
-        w._name_in_greeting(ana, bo, heard, 0)
+        w._name_in_greeting(ana, bo, heard, 0, "Ba")
         self.assertEqual(w.log.kind_counts.get("name_corrected"), 1)
         self.assertEqual(hana["mind"].belief("name:2")["value"], "Ba")          # overheard the wrong name
         self.assertEqual(hana["mind"].belief("name:2")["confidence"], SC.NAME_CONF_OVERHEARD)
@@ -114,7 +114,7 @@ class TestNames(unittest.TestCase):
             self.assertEqual(ana["mind"].belief("name:2")["confidence"], SC.NAME_CONF_SELF)
         hana["mind"].beliefs.pop("name:2")
         hana["pos"] = [SC.OVERHEAR_SEE_M + 1, 0.0]
-        w._name_in_greeting(w.people[1], bo, heard, 0)
+        w._name_in_greeting(w.people[1], bo, heard, 0, "Ba")
         self.assertIsNone(w.known_name(hana, 2))                                  # too far to see whom it was for
 
     def test_calling_out_needs_the_name(self):

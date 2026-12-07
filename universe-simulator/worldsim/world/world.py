@@ -753,7 +753,7 @@ class World:
                               self.dist(p, self.people[c]) < 4 and p["mind"].r(c)["affection"] > 0.2), None)
             opts = [("approach", 0.2 + 0.6 * r["affection"] - self._busy(p), {"candidate_affection": r["affection"]}),
                     ("walk_past", 0.35 + self._busy(p) + 0.2 * (1 - tr["extraversion"]), {"busy": self._busy(p)})]
-            if self.known_name(p, cand["id"]):     # calling out means calling their name (SOC-NAME-01)
+            if self.recall_name(p, cand["id"]):    # calling out means calling their name (SOC-NAME-01, -02)
                 opts.insert(1, ("call_out", 0.05 + 0.4 * r["affection"] + 0.3 * tr["extraversion"] - 0.2,
                                 {"extraversion": tr["extraversion"]}))
             if companion is not None:
@@ -788,7 +788,7 @@ class World:
             p["pos"] = self._beside(q["pos"], SC.GREET_BLIND_GAP_M, p["place"])
         eff = "normal" if self.dist(p, q) < 8 else "raised"
         self.greeted[_pair(p["id"], q["id"])] = self.t
-        name_used = self.known_name(p, q["id"])
+        name_used = self.recall_name(p, q["id"])       # SOC-NAME-02: only a name that comes to mind is used
         content = {k: v for k, v in (("name_used", name_used), ("self_name", p["name"] if says_who else None)) if v}
         heard = self.emit_sound(p, "greeting", eff, content or None, to=None)
         hq = next((h for h in heard if h["listener"] == q["id"]), None)
@@ -804,7 +804,7 @@ class World:
                              [cause(percept_eid, "recorded", "greeter recognised the other")] if percept_eid is not None else [],
                              place=p["place"])
         p["mind"].adjust(self.t, q["id"], "familiarity", 0.01, eid, "greeted")
-        self._name_in_greeting(p, q, heard, eid)
+        self._name_in_greeting(p, q, heard, eid, name_used)
         if says_who:
             self._hear_name(q, p["id"], p["name"], hq, eid, "self")
         if q_knows:
@@ -940,6 +940,40 @@ class World:
         n = self.known_name(p, q["id"])
         return n if n else f"a stranger in a {q['coat']} coat"
 
+    def _rehearse_name(self, p, qid, fresh=False):
+        """SOC-NAME-02: hearing or recalling a name strengthens it; a newly learned name starts unrehearsed."""
+        rec = p.setdefault("name_memory", {}).setdefault(str(qid), {"last": self.t, "n": 0})
+        rec["n"] = 0 if fresh else rec["n"] + 1
+        rec["last"] = self.t
+
+    def name_retention(self, p, qid) -> float:
+        """SOC-NAME-02: chance of recalling the name p believes qid has, now. 1 for names never at risk."""
+        b = p["mind"].belief(f"name:{qid}")
+        if not b:
+            return 0.0
+        rec = p.get("name_memory", {}).get(str(qid))
+        if rec is None or b.get("note") == "seeded" or p["mind"].r(qid)["familiarity"] >= SC.NAME_SECURE_FAMILIARITY:
+            return 1.0
+        return math.exp(-(self.t - rec["last"]) / 1440.0 / (SC.NAME_TAU_DAYS * (1 + rec["n"])))
+
+    def recall_name(self, p, qid):
+        """SOC-NAME-02: try to recall the name of qid when it is needed. Success rehearses it; failure leaves the
+        belief in place (it may come back) and is remembered for a while, so the person may ask again."""
+        name = self.known_name(p, qid)
+        if name is None:
+            return None
+        r = self.name_retention(p, qid)
+        if r >= 1.0:
+            return name
+        if self._draw(f"names{p['id']}", lambda st: st.random()) < r:
+            self._rehearse_name(p, qid)
+            return name
+        p.setdefault("name_blank", {})[str(qid)] = self.t
+        self.add_event("could_not_recall_name", [p["id"], qid], {"retention": round(r, 4),
+                                                                 "engine_truth": {"believed": name, "visibility": "observer only"}},
+                       place=p["place"])
+        return None
+
     @staticmethod
     def _near_miss(name, st) -> str:
         """A name heard but not understood: one vowel taken for another (design)."""
@@ -967,6 +1001,7 @@ class World:
             value = self._draw(f"perc{li['id']}", lambda st: self._near_miss(said, st))
             conf = SC.NAME_CONF_MISHEARD
         if old and old["value"] == value:
+            self._rehearse_name(li, who)            # SOC-NAME-02: hearing it again
             if conf <= old["confidence"]:
                 return None
         elif old and conf <= old["confidence"]:
@@ -975,6 +1010,8 @@ class World:
                                                             "engine_truth": {"correct": value == self.people[who]["name"],
                                                                              "visibility": "observer only"}},
                             [cause(eid)], place=li["place"])
+        if not (old and old["value"] == value):
+            self._rehearse_name(li, who, fresh=True)
         li["mind"].believe(self.t, f"name:{who}", value, conf, "heard" if how == "overheard" else "told", [ev],
                            note={"self": "said by its owner", "told": "told by someone else", "overheard": "overheard"}[how])
         return ev
@@ -986,8 +1023,11 @@ class World:
         if li["id"] not in told and m.r(li["id"])["familiarity"] < 0.3:
             out.append(("introduce_self", 0.6 + 0.3 * tr["extraversion"], {"name": sp["name"]}))
         nb = m.belief(f"name:{li['id']}")
-        if (not nb or nb["confidence"] < 0.6) and not c.setdefault("asked_name", {}).get(str(sp["id"])):
-            out.append(("ask_name", 0.5 + 0.2 * tr["extraversion"] + (0.2 if nb else 0.0), {}))
+        blank = sp.get("name_blank", {}).get(str(li["id"]))
+        forgot = nb is not None and blank is not None and self.t - blank <= SC.NAME_BLANK_MIN    # SOC-NAME-02
+        if (not nb or nb["confidence"] < 0.6 or forgot) and not c.setdefault("asked_name", {}).get(str(sp["id"])):
+            out.append(("ask_name", 0.5 + 0.2 * tr["extraversion"] + (0.2 if nb else 0.0) - (SC.NAME_ASK_AGAIN_COST if forgot else 0.0),
+                        {"again": True} if forgot else {}))
         for x in self.at(c["place"]):
             if x in (sp["id"], li["id"]) or self.known_name(sp, x):
                 continue
@@ -1023,7 +1063,7 @@ class World:
             if not (h and h.get("understood")):
                 return
             q = self.people[x]
-            answer = self.known_name(li, x) if self.perceive(li, q)["identified"] else None
+            answer = self.recall_name(li, x) if self.perceive(li, q)["identified"] else None
             if answer is None:
                 self.add_event("could_not_say_who", [li["id"], sp["id"]], {"about": content.get("about")}, [cause(eid)],
                                place=c["place"])
@@ -1033,10 +1073,9 @@ class World:
             reid = self.add_event("said_who", [li["id"], sp["id"], x], {"name": answer}, [cause(eid)], place=c["place"])
             self._hear_name(sp, x, answer, hs, reid, "told")
 
-    def _name_in_greeting(self, p, q, heard, eid):
+    def _name_in_greeting(self, p, q, heard, eid, used):
         """A greeting that uses a name: the person addressed corrects a wrong one, and bystanders who understood it
         and can see whom it was for learn the name (right or wrong) as overheard."""
-        used = self.known_name(p, q["id"])
         if not used:
             return
         hq = next((h for h in heard if h["listener"] == q["id"]), None)

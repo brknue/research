@@ -192,6 +192,15 @@ BLIND_BELIEF = "blind (uses a long cane)"
 RETURN_GREETING_MAX_RESENTMENT = 0.5   # a greeting is returned unless the person greeted resents the greeter this much
 GREET_BLIND_GAP_M = 1.0                 # someone believed blind is greeted from beside them, not across the room (design)
 
+# Forgetting names (SOC-NAME-02). A name heard but rarely used fades: the chance of recalling it when needed is
+# exp(-days since last heard or recalled / (NAME_TAU_DAYS x (1 + times rehearsed))). Names of people one has lived
+# with (seeded) or knows well never fade. Direction: names are harder to recall than other facts about a person
+# (McWeeny et al. 1987); the numbers are design.
+NAME_TAU_DAYS = 3.0
+NAME_SECURE_FAMILIARITY = 0.6
+NAME_BLANK_MIN = 60                     # a name one could not recall can be asked for again within this time
+NAME_ASK_AGAIN_COST = 0.2               # asking again is a little embarrassing (design)
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,

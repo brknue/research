@@ -74,7 +74,7 @@ id = "SRC-MCWEENY-1987"
 citation = "McWeeny, K. H., Young, A. W., Hay, D. C. & Ellis, A. W. (1987). Putting names to faces. British Journal of Psychology 78, 143-149."
 doi = "10.1111/j.2044-8295.1987.tb02235.x"
 kind = "experiment (learning names and occupations for faces)"
-supports = "People find it harder to learn a word as a person's name than the same word as their occupation. Cited only for a limitation: the model learns a name at one hearing and never forgets it."
+supports = "People find it harder to learn a word as a person's name than the same word as their occupation. Cited for the direction of SOC-NAME-02 (a name heard once is easily lost) and for no number."
 support_check = "Crossref metadata matches (2026-12-07). The full text was not read; the finding is stated from prior knowledge and used for no number."
 
 [[source]]
@@ -1941,10 +1941,10 @@ parameters = ["confidences 0.9 / 0.7 / 0.5 / 0.35 (design)", "introduction famil
 sources = ["SRC-MCWEENY-1987"]
 evidence_quality = "none for the values (design); the one source is cited for a limitation only"
 population_context = "a small settlement; names are single given names, all different"
-uncertainty = "Names are learned at one understood hearing and never forgotten, whereas people often fail to learn new names (McWeeny et al. 1987). A near miss changes one vowel; real mishearings are more varied. Blind people do not learn names by overhearing (it needs sight of the person addressed), though they do by being told. People cannot yet name places, children or things; every person arrives with a name."
+uncertainty = "A name is believed after one understood hearing; whether it can be recalled later is SOC-NAME-02. A near miss changes one vowel; real mishearings are more varied. Blind people do not learn names by overhearing (it needs sight of the person addressed), though they do by being told. People cannot yet name places, children or things; every person arrives with a name."
 validation = "unit tests (who knows which names at the start in both scenarios; hearing a name understood, misunderstood or not at all, and when a belief is replaced; introductions, asking and asking who, including passing on a wrong name; correction of a wrong name and overhearing within sight; calling out needs the name; in a week of the newcomers scenario strangers approach by recorded choice and learn names across families, and all of it survives a save); mutations recorded in STATUS. In the village scenario the 3-week event sequence of seed 1 is unchanged except for the name used in greetings."
 code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py", "worldsim/views.py"]
-tests = ["tests/test_names.py::TestNames::test_who_knows_whose_name_at_the_start", "tests/test_names.py::TestNames::test_hearing_a_name", "tests/test_names.py::TestNames::test_introductions_and_asking", "tests/test_names.py::TestNames::test_a_wrong_name_is_corrected_and_names_are_overheard", "tests/test_names.py::TestNames::test_calling_out_needs_the_name", "tests/test_names.py::TestNames::test_strangers_meet_and_learn_names", "tests/test_blindness_known.py::TestBlindnessKnown::test_saying_who_you_are_and_greeting_back"]
+tests = ["tests/test_names.py::TestNames::test_who_knows_whose_name_at_the_start", "tests/test_names.py::TestNames::test_hearing_a_name", "tests/test_names.py::TestNames::test_introductions_and_asking", "tests/test_names.py::TestNames::test_a_wrong_name_is_corrected_and_names_are_overheard", "tests/test_names.py::TestNames::test_calling_out_needs_the_name", "tests/test_names.py::TestNames::test_strangers_meet_and_learn_names", "tests/test_blindness_known.py::TestBlindnessKnown::test_saying_who_you_are_and_greeting_back", "tests/test_name_forgetting.py::TestNameForgetting::test_asking_again_after_a_blank", "tests/test_name_forgetting.py::TestNameForgetting::test_names_from_living_together_survive_disuse_and_a_forgotten_name_is_not_called"]
 value_check = "not applicable (design values)"
 
 [[entry]]
@@ -1999,6 +1999,24 @@ uncertainty = "Only total blindness is believed; partial sight is not inferred. 
 validation = "unit tests (who knows at the start in each scenario; the cane teaches strangers, once, and a sighted person's appearance does not; in a running newcomers world most people learn within two days; the snub estimate is 0 with the belief and not without it; the wait option differs by exactly the penalty; the greeting says the greeter's name, makes it known and is noticed, and without the belief it is not; across the square the greeter walks up only with the belief; a returned greeting warms the greeter and is withheld under resentment; in three weeks of the village nobody reads Fen's missed greetings as snubs or holds a grievance against him); eleven mutations caught. Runs recorded in STATUS."
 code = ["worldsim/world/world.py", "worldsim/world/scenarios.py"]
 tests = ["tests/test_blindness_known.py::TestBlindnessKnown::test_who_knows_and_noticing_the_cane", "tests/test_blindness_known.py::TestBlindnessKnown::test_no_snub_from_someone_who_cannot_see", "tests/test_blindness_known.py::TestBlindnessKnown::test_saying_who_you_are_and_greeting_back", "tests/test_blindness_known.py::TestBlindnessKnown::test_in_the_village_his_missed_greetings_are_not_snubs"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "SOC-NAME-02"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "A name heard but rarely used fades: when someone needs it (to greet, call out, or say who someone is) it may not come to mind. Hearing or recalling it again makes it last longer. Someone who draws a blank leaves the name out and may ask for it again, a little embarrassed. Names of people one has lived with or knows well do not fade."
+mechanism = "Each learned name has a record of when it was last heard or recalled and how often. When it is needed, it comes to mind with probability exp(-days since then / (3 x (1 + times rehearsed))); success counts as a rehearsal, as does hearing the same name again. A name learned anew starts at zero rehearsals. Failure records a blank (event could_not_recall_name): the belief stays, the greeting carries no name, calling out is not an option, and for 60 minutes the topic ask_name is available again with 0.2 less utility. Names seeded from living together, and names of people with familiarity >= 0.6, are always recalled."
+scale = "individual"
+parameters = ["time constant 3 days, growing by 3 days per rehearsal (design)", "secure at familiarity 0.6 (design)", "asking again possible for 60 minutes after a blank, cost 0.2 (design)"]
+sources = ["SRC-MCWEENY-1987"]
+evidence_quality = "low: direction from one experiment not read in full; the forgetting curve and all numbers are design. No source on name forgetting over days was consulted (gap)."
+population_context = "adults meeting people of other families in a small settlement"
+uncertainty = "Forgetting is exponential with a simple spacing rule; real forgetting curves and spacing effects were not checked against data. A blank is all-or-nothing (no tip-of-the-tongue, no wrong recall). The way people describe someone in their own decision records still uses the believed name even when it would not come to mind. Faces, occupations and other facts about people do not fade."
+validation = "unit tests (no name, retention 0; the stated curve after one hearing and after a rehearsal; family and seeded names never fade, even after disuse at low familiarity; familiarity 0.6 secures a name; recall rehearses; a blank is recorded, keeps the belief and leaves the greeting without a name; asking again is offered with the stated cost only within the window; calling out needs a name that comes to mind; in two weeks newcomers draw blanks and villagers never do; name memory survives a save); 14 mutations caught. The village run is event-for-event identical to the reference (only the people hash differs, by the new field)."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py"]
+tests = ["tests/test_name_forgetting.py::TestNameForgetting::test_retention_fades_and_rehearsal_slows_it", "tests/test_name_forgetting.py::TestNameForgetting::test_recalling_or_drawing_a_blank", "tests/test_name_forgetting.py::TestNameForgetting::test_asking_again_after_a_blank", "tests/test_name_forgetting.py::TestNameForgetting::test_names_from_living_together_survive_disuse_and_a_forgotten_name_is_not_called", "tests/test_name_forgetting.py::TestNameForgetting::test_in_a_running_world_newcomers_forget_and_villagers_do_not"]
 value_check = "not applicable (design values)"
 
 [[entry]]
