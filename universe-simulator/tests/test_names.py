@@ -140,7 +140,7 @@ class TestNames(unittest.TestCase):
         w.run_until(w.t + 7 * 1440)
         self.assertFalse([d for p in w.people.values() for d in p["decisions"]
                           if "attend_gathering" in {o["action"] for o in d["options"]}])   # no custom to attend
-        recs = [d for p in w.people.values() for d in p["decisions"] if d["situation"].endswith("is nearby")]
+        recs = [d for p in w.people.values() for d in p["decisions"] if d["situation"].endswith(" is nearby")]   # not "recognised Gis nearby"
         self.assertTrue(recs)
         self.assertTrue(all({o["action"] for o in r["options"]} == {"approach_stranger", "keep_to_self"} for r in recs))
         learned = [e for e in w.log.events if e["kind"] == "learned_name"]

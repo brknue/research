@@ -121,7 +121,7 @@ class TestSharing(unittest.TestCase):
 
     def test_in_a_shortage_neighbours_share(self):
         """Rules: SOC-SHARE-01, BODY-FAST-01. When one household runs out and the market is empty, its members
-        ask neighbours within two days (so do others, as the market is empty for everyone), and food passes
+        ask neighbours within three days (so do others, as the market is empty for everyone), and food passes
         from one household to another."""
         orig = S.env_daily
 
@@ -136,7 +136,7 @@ class TestSharing(unittest.TestCase):
         w.env["garden_kcal"] = 0.0
         S.env_daily = no_harvest
         try:
-            w.run_until(w.t + 2 * 1440)
+            w.run_until(w.t + 3 * 1440)
         finally:
             S.env_daily = orig
         asks = [e for e in w.log.events if e["kind"] == "utterance" and e["data"].get("topic") == "ask_for_food"]

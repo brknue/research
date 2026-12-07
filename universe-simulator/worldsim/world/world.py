@@ -169,6 +169,11 @@ class World:
             m.believe(self.t, "well_low", False, 0.7, "observed", note="seeded")
             if not self.newcomers or self.households[p["household"]]["id"] == "h4":
                 m.knowledge["lens_making_exists"] = {"how": "seeded", "since": self.t}
+        for qid, q in self.people.items():          # SOC-BLIND-01: people who know someone well know they are blind
+            if not any(e.functional for e in q["body"].eyes):
+                for pid, p in self.people.items():
+                    if pid != qid and p["mind"].r(qid)["familiarity"] >= 0.6:
+                        p["mind"].believe(self.t, f"eyesight:{qid}", SC.BLIND_BELIEF, 0.95, "observed", note="seeded")
         for pid in (1,):
             for q in self.people:
                 if q != pid and self.people[q]["mind"].r(pid)["familiarity"] >= 0.6:
@@ -625,6 +630,8 @@ class World:
             if changed and place not in PUBLIC and w["level"] == "identified":
                 p["last_seen"][str(best)] = self.t
                 changed = False
+            if (per["appearance"] or per["identified"]) and per["dist_m"] <= SC.CANE_NOTICE_M:
+                self._notice_cane(p, q)
             if w["level"] != "identified" and per["appearance"] and place in PUBLIC and \
                     p["mind"].r(qid)["familiarity"] < SC.STRANGER_FAMILIARITY and per["dist_m"] <= SC.STRANGER_NOTICE_M:
                 self._meet_stranger(p, q, w, per)
@@ -662,6 +669,16 @@ class World:
                 self._social_after_percept(p, q, w, per, w.get("event"))
         if place in PUBLIC:
             self._resolve_expectations(p)
+
+    def believes_blind(self, p, qid) -> bool:
+        return "blind" in str((p["mind"].belief(f"eyesight:{qid}") or {}).get("value", ""))
+
+    def _notice_cane(self, p, q):
+        """SOC-BLIND-01: a long cane seen is taken as a sign the person is blind or nearly so."""
+        if not q["body"].mobility.uses_cane_tactile or self.believes_blind(p, q["id"]):
+            return
+        eid = self.add_event("noticed_cane", [p["id"], q["id"]], {"dist_m": round(self.dist(p, q), 1)}, place=p["place"])
+        p["mind"].believe(self.t, f"eyesight:{q['id']}", SC.BLIND_BELIEF, 0.8, "inferred", [eid], note="saw a long cane")
 
     def _observe_work(self, p, q, eid):
         """Seeing someone at a craft is how others come to think of them as its maker (SOC-WORK-01)."""
@@ -715,9 +732,10 @@ class World:
             r = p["mind"].r(q["id"])
             tr = p["traits"]
             u_greet = 0.25 + r["affection"] + 0.3 * tr["extraversion"] - 0.8 * r["resentment"] - self._busy(p)
-            u_wait = 0.35 + 0.25 * (1 - tr["extraversion"]) + 0.5 * r["resentment"]
+            blind = self.believes_blind(p, q["id"])
+            u_wait = 0.35 + 0.25 * (1 - tr["extraversion"]) + 0.5 * r["resentment"] - (SC.WAIT_IF_BLIND if blind else 0.0)
             opts = [("greet", u_greet, {"affection": r["affection"], "resentment": r["resentment"], "busy": self._busy(p)}),
-                    ("wait_to_be_greeted", u_wait, {"shyness": 1 - tr["extraversion"]})]
+                    ("wait_to_be_greeted", u_wait, {"shyness": 1 - tr["extraversion"], **({"they_cannot_see_me": True} if blind else {})})]
             i, rec = self.choose(p, f"recognised {self.called(p, q)} nearby", opts, {"percept_event": percept_eid}, temp=0.12)
             if opts[i][0] == "greet":
                 self.greet(p, q, percept_eid, rec)
@@ -767,24 +785,43 @@ class World:
         eff = "normal" if self.dist(p, q) < 8 else "raised"
         self.greeted[_pair(p["id"], q["id"])] = self.t
         name_used = self.known_name(p, q["id"])
-        heard = self.emit_sound(p, "greeting", eff, {"name_used": name_used} if name_used else None, to=None)
+        says_who = self.believes_blind(p, q["id"])      # SOC-BLIND-01: "hello, it's Ana"
+        content = {k: v for k, v in (("name_used", name_used), ("self_name", p["name"] if says_who else None)) if v}
+        heard = self.emit_sound(p, "greeting", eff, content or None, to=None)
         hq = next((h for h in heard if h["listener"] == q["id"]), None)
         q_knows = bool(hq and (hq["voice_identified"] or self._sees_identity(q, p))) or \
             (any(e.functional for e in q["body"].eyes) and self.perceive(q, p)["identified"])
+        if says_who and hq and hq.get("understood") and not q_knows:
+            q_knows = True                               # told who it is: no need to see or know the voice
         self.greeted[_pair(p["id"], q["id"])] = self.t
         eid = self.add_event("greeted", [p["id"], q["id"]], {"by": p["id"], "to": q["id"], "effort": eff, "name_used": name_used,
+                                                            "said_own_name": says_who,
                                                             "recipient_noticed": q_knows,
                                                             "hearing": hq["terms"] if hq else None},
                              [cause(percept_eid, "recorded", "greeter recognised the other")] if percept_eid is not None else [],
                              place=p["place"])
         p["mind"].adjust(self.t, q["id"], "familiarity", 0.01, eid, "greeted")
         self._name_in_greeting(p, q, heard, eid)
+        if says_who:
+            self._hear_name(q, p["id"], p["name"], hq, eid, "self")
         if q_knows:
             q["mind"].adjust(self.t, p["id"], "affection", 0.01, eid, "was greeted", saturating=True)
+            self._return_greeting(q, p, eid)
             q["mind"].remember(self.t, "greeted_by", {"who": p["id"]}, "observed", 0.9, event_id=eid, about=[p["id"]])
             self.expectations = [e for e in self.expectations if not (e["observer"] == q["id"] and e["target"] == p["id"])]
             self._maybe_converse(p, q, eid)
         return eid
+
+    def _return_greeting(self, q, p, eid):
+        """SOC-BLIND-01: the person greeted greets back (unless they resent the greeter), so a greeting is an exchange;
+        the first greeter warms to them if they hear it. Someone who cannot start greetings by sight still returns them."""
+        if q["mind"].r(p["id"])["resentment"] >= SC.RETURN_GREETING_MAX_RESENTMENT or q["body"].asleep:
+            return
+        back = self.emit_sound(q, "reply", "normal", to=p["id"])
+        hp = next((h for h in back if h["listener"] == p["id"]), None)
+        if hp and hp["heard"]:
+            reid = self.add_event("greeted_back", [q["id"], p["id"]], {}, [cause(eid)], place=q["place"])
+            p["mind"].adjust(self.t, q["id"], "affection", 0.01, reid, "was greeted back", saturating=True)
 
     def call_out(self, p, q, cause_eid):
         heard = self.emit_sound(p, "call", "raised")
@@ -837,6 +874,8 @@ class World:
         lux = per["lux"]
         est = binocular_task(imagined, None, age_years=35, detail_m=FACE_DETAIL_M, dist_m=per["dist_m"],
                              contrast=FACE_CONTRAST, lum_cd_m2=S.sky.surface_luminance_cd_m2(lux, SKIN_REFLECTANCE))
+        if self.believes_blind(p, q["id"]):
+            est = {"p": 0.0}        # SOC-BLIND-01: they cannot have seen me
         self.expectations.append({"observer": p["id"], "target": q["id"], "since": self.t, "place": p["place"],
                                   "p_saw_est": round(est["p"], 4), "percept_event": percept_eid,
                                   "assumed_refraction": refr, "decision": rec["id"]})

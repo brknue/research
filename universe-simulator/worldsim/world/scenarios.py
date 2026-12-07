@@ -184,6 +184,13 @@ DECLINE_W_HOLDING = 0.3             # per item of that kind the recipient alread
 GIFT_GRATITUDE = 0.15               # on receiving the gift
 GIFT_AFFECTION = 0.03
 
+# Knowing someone is blind (SOC-BLIND-01). Familiar people know; others may notice a long cane. Someone believed blind
+# cannot have seen me, so not being greeted by them is no snub; I greet them rather than wait, and say who I am.
+CANE_NOTICE_M = 15.0                # a long cane is noticed within this distance when the person's appearance is seen
+WAIT_IF_BLIND = 0.5                 # less reason to wait to be greeted by someone believed blind (design)
+BLIND_BELIEF = "blind (uses a long cane)"
+RETURN_GREETING_MAX_RESENTMENT = 0.5   # a greeting is returned unless the person greeted resents the greeter this much
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,

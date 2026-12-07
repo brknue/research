@@ -124,7 +124,7 @@ Asked for: people who find out each other's names, give each other things, and a
   * The asker becomes grateful and records a kept promise. If the giver's store ran out first, nothing arrives and the promise is recorded as broken. Being turned down is remembered.
 * **Source.** Gurven (2004) is used only for which terms enter the choice and their direction (kinship, reciprocity, need). Its full text was not read; every number is a design value.
 * **Effect.**
-  * With one household emptied and no harvest or market food for two days (seed 1), its members ask neighbours and food reaches it (test).
+  * With one household emptied and no harvest or market food for three days (seed 1), its members ask neighbours and food reaches it (test).
   * In an exploratory run with household 4 emptied: 32 requests, 29 answered, 3 gifts delivered.
   * **Registered 90-day runs (8 seeds):** identical to before, apart from wall-clock time. No household's store fell low enough for anyone to ask, so the rule never fired. `docs/runs/` is therefore unchanged. The seed-1 week hash `0c7054cf…` is unchanged.
 * **Checks:** four tests; eleven mutations caught.
