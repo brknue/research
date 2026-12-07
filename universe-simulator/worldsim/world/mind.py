@@ -1,5 +1,5 @@
 """Minds: memory, beliefs and relationships from one person's point of view
-(rules MIND-MEM-01, MIND-BELIEF-01, MIND-REL-01).
+(rules MIND-MEM-01, MIND-BELIEF-01, MIND-BELIEF-02, MIND-REL-01).
 
 * Memories are records of what *this* person perceived, inferred, was told or
   read. Each has a source type, a confidence and a strength that decays as a
@@ -34,6 +34,11 @@ AFFECTION_TAU_DAYS = 90.0
 REL_HISTORY_KEEP = 500        # entries per relationship
 BELIEF_VERSIONS_KEEP = 50     # versions per belief
 
+# Beliefs about one episode, keyed "<prefix><event id>" (MIND-BELIEF-02). Such a belief is forgotten when the
+# person's last memory of that episode is forgotten: an interpretation does not outlive the memory it is about.
+# Beliefs about people, places and things (kin:, seen:, edge:, health:, ...) are not episode beliefs.
+EPISODE_BELIEF_PREFIXES = ("snub:",)
+
 REL_FIELDS = ("familiarity", "affection", "trust_promises", "trust_skill", "resentment",
               "gratitude", "attraction", "dependence", "commitment")
 
@@ -65,9 +70,24 @@ class Mind:
                               "event": event_id, "about": list(about), "rehearsed": 0})
         if len(self.memories) > self.capacity:
             self.memories.sort(key=lambda m: (self.strength(m, t), m["id"]))
-            self.memories.pop(0)
+            gone = self.memories.pop(0)
             self.memories.sort(key=lambda m: m["id"])
+            self._forget_episode(gone["event"])
         return mid
+
+    def _forget_episode(self, event_id) -> None:
+        """MIND-BELIEF-02: once no remaining memory is of an episode, the beliefs about that episode and any
+        intention to bring it up are forgotten too."""
+        if event_id is None or any(m["event"] == event_id for m in self.memories):
+            return
+        dropped = self.history_dropped
+        for prefix in EPISODE_BELIEF_PREFIXES:
+            if self.beliefs.pop(f"{prefix}{event_id}", None) is not None:
+                dropped["forgotten_episode_beliefs"] = dropped.get("forgotten_episode_beliefs", 0) + 1
+        keep = [g for g in self.goals if g.get("about_event") != event_id]
+        if len(keep) != len(self.goals):
+            dropped["forgotten_episode_goals"] = dropped.get("forgotten_episode_goals", 0) + len(self.goals) - len(keep)
+            self.goals[:] = keep
 
     def strength(self, m: dict, now: int) -> float:
         age_d = max(0.0, (now - m["t"]) / 1440.0)

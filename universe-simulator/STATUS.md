@@ -77,6 +77,29 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
+## Forgetting what a person no longer remembers (2026-12-07)
+
+* **Rule (MIND-BELIEF-02).** Some beliefs are about a single episode, such as "she probably ignored me" about one missed greeting (key `snub:<event>`). Such a belief, and any intention to bring the episode up, is now forgotten when the person's last memory of that episode is forgotten.
+  * Which memories are forgotten is still decided by the existing memory-strength rule (MIND-MEM-01).
+  * The relationship values (resentment, affection) keep the residue of the episode; the episode itself can no longer be discussed.
+* **Why it was needed.** At 60 days, 85 of 104 such beliefs were about episodes their holder no longer remembered. Finished grievance goals also stayed forever and still counted as "something to talk about" with that person.
+* **Effect over one year (seed 1):**
+  * snub beliefs stay between 7 and 52;
+  * distinct belief keys reach 616, against 1,177 before. The remaining keys are about people and paths (`seen:`, `health:`, `edge:` and so on), so they are bounded by 10 people × 9 others and the number of paths;
+  * the saved state stays at 17–20 MB of JSON (1.5–1.9 MB compressed), and memory peaks at 214 MB.
+  * Log: `docs/runs/memory_one_year_seed1_forgetting.txt`.
+* **Behaviour.** This is a model change, so runs diverge after the first forgotten episode. In the first week nothing is forgotten: the seed-1 week hash `0c7054cf…` and all 28 determinism-probe checkpoints are unchanged.
+  * **Registered 90-day runs**, before → after (8 seeds, the same code otherwise). All eight measures give the same verdicts: no defect candidate, and the determinism rerun is equal. `docs/runs/LONG_REPORT.md` now holds the new run.
+    * Grievances answered per run: mean 108 → 100.
+    * Missed greetings interpreted: mean 197 → 201.
+    * Maximum resentment in the last week: 0.41–0.69 → 0.54–0.61.
+    * Week 12 / week 4 activity: 0.77–1.03 → 0.86–1.05.
+    * Help was given in 4 runs instead of 5.
+  * These shifts are within the seed-to-seed spread, so no systematic effect is claimed.
+* **Checks:** three tests, including a world invariant after three weeks: every snub belief and pending grievance names an episode the person still remembers. Five mutations caught.
+  * One mutation (also forgetting `seen:` beliefs) at first survived. A person whose id equals the episode's event id is exactly the hazard, so the test now checks that case.
+* **Limitation:** saves made before this rule keep their already-orphaned episode beliefs, because those episodes will never be forgotten again. They are inert records.
+
 ## Tidal locking and surface gravity carried across from origins (2026-12-07)
 
 * **Tidal locking (ASTRO-TIDE-01).** Barnes (2017, *Celestial Mechanics and Dynamical Astronomy*; full text on arXiv) gives the constant-phase-lag equations. Only the planet's spin is evolved; the orbit and obliquity are held fixed. Between the spin rates where the torque changes sign the torque is constant, so the locking time is summed exactly.
@@ -265,7 +288,7 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * Development seed 1 over 60 days matches the previous commit in every event count, relationship and latest belief.
   * The registered 90-day runs give identical M1–M7 results.
 * **Effect.** A simulated year of seed 1 runs in 297 s. Process memory flattens at 206 MB, and the saved state stays at 16–18 MB of JSON (2.0 MB compressed). Before, the projection was 4.5 GB. Log: `docs/runs/memory_one_year_seed1.txt`. The registered 90-day runs peak at 166–233 MB per worker.
-* **Remaining growth:** the number of distinct belief keys rises by about 3 a day (1,177 after a year), for example one per interpreted missed greeting. It is small, but unbounded.
+* **Remaining growth:** the number of distinct belief keys rose by about 3 a day (1,177 after a year), for example one per interpreted missed greeting. It is small, but was unbounded. Fixed 2026-12-07 by MIND-BELIEF-02: 616 after a year, see below.
 * All of this is covered by mutation-checked tests: chain folding, lookup isolation, the archive, history kept across restores and branches, and merging of history entries. Acceptance A–H passes 60/60. The new seed-1 7-day hash is `90508f55…`; it changed only because the saved format did.
 
 ## Long pre-registered runs found the settlement starving (2026-12-06)
@@ -347,7 +370,7 @@ After that:
 1. ~~Culture and technology: lens-making as a learned and taught skill.~~ Done 2026-12-07 (SKILL-LEARN-01). Still open: aptitude differences, forgetting a skill, and teaching other crafts.
 2. Obtain participatory review of the disability scenarios.
 3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
-4. Forget stale beliefs (the only remaining slow growth in a mind).
+4. ~~Forget stale beliefs~~ (done 2026-12-07, MIND-BELIEF-02, for beliefs about single episodes). Beliefs about people and places are bounded by the number of people and paths, and are not forgotten.
 5. Sharing in a shortage: asking neighbours for food, and the longer-term consequences of starvation (weight loss, illness, lower energy use). Read the two hunger and dehydration sources in full.
 
 ## Resume notes

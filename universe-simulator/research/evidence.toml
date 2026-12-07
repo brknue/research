@@ -1385,10 +1385,28 @@ parameters = []
 sources = []
 evidence_quality = "not applicable"
 population_context = "not applicable"
-uncertainty = "No forgetting of beliefs yet. The 50-version limit is a design bound on stored history; no decision reads versions other than the latest."
+uncertainty = "Beliefs about single episodes are forgotten with the episode (MIND-BELIEF-02); other beliefs are not forgotten. The 50-version limit is a design bound on stored history; no decision reads versions other than the latest."
 validation = "unit test; acceptance D"
 code = ["worldsim/world/mind.py"]
 tests = ["tests/test_body_mind_settlement.py::TestMind::test_belief_revision_keeps_history", "tests/test_body_mind_settlement.py::TestMind::test_histories_stay_bounded_and_keep_net_change"]
+value_check = "not applicable"
+
+[[entry]]
+id = "MIND-BELIEF-02"
+domain = "cognition"
+claim_type = "design"
+status = "implemented"
+claim = "A belief about a single episode (an interpretation such as 'she ignored me') and any intention to bring that episode up are forgotten when the person's last memory of the episode is forgotten."
+mechanism = "When the bounded memory (MIND-MEM-01) drops its weakest memory, and no remaining memory is of that memory's event, beliefs keyed '<episode prefix><event id>' (currently only 'snub:') and goals with that 'about_event' are removed and counted in history_dropped. Beliefs about people, places and things are never removed this way, even when they cite the episode."
+scale = "person"
+parameters = ["episode belief prefixes: snub: (design)"]
+sources = []
+evidence_quality = "not applicable: a consistency rule between the memory model and beliefs; which memories fade comes from MIND-MEM-01"
+population_context = "not applicable"
+uncertainty = "Real people can keep a resentment-colouring belief after the details of the episode fade; here the relationship values (resentment, affection) keep that residue, but the episode itself can no longer be discussed. Beliefs in saves made before this rule whose episode is already forgotten stay until that person forgets another memory of the same event, which never happens, so they remain as inert records."
+validation = "unit tests (belief and goal forgotten with the last memory and counted; kept while another memory of the episode remains; a person-keyed belief with the same number kept; save round trip); world invariant after three weeks of seed 1 (every snub belief and pending grievance names a remembered episode); registered 90-day runs compared before and after (STATUS). Five mutations caught."
+code = ["worldsim/world/mind.py"]
+tests = ["tests/test_forgetting.py::TestForgetting::test_forgetting_the_episode_forgets_the_belief_and_the_goal", "tests/test_forgetting.py::TestForgetting::test_a_remaining_memory_of_the_episode_keeps_the_belief", "tests/test_forgetting.py::TestForgetting::test_in_a_running_world_every_episode_belief_has_a_memory"]
 value_check = "not applicable"
 
 [[entry]]

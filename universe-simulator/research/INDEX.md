@@ -12,7 +12,7 @@ Read this first: **claim_type** separates an established observation, a simplifi
 | Water, atmosphere, soils, nutrient cycles, ecosystems, seasons, succession, environmental change | 4 | nutrient cycles, ecosystems, succession, atmosphere chemistry: not researched yet |
 | Origins of life, inheritance, mutation, selection, drift, migration, reproduction, development, extinction, human evolution | 1 | everything except the abiogenesis-rate hypothesis: not researched yet |
 | Anatomy, physiology, senses, pain, fatigue, sleep, nutrition, immunity, ageing, illness, injury, disability, assistive technology, accessibility | 18 | nutrition physiology, immunity beyond one infection course, injury, rehabilitation, touch, smell |
-| Neuroscience and cognition: perception, attention, memory, motor learning, language, uncertainty, planning, limits of explanation | 2 | attention capture, motor learning, language, planning: design placeholders without sources |
+| Neuroscience and cognition: perception, attention, memory, motor learning, language, uncertainty, planning, limits of explanation | 3 | attention capture, motor learning, language, planning: design placeholders without sources |
 | Development, caregiving, play, attachment, friendship, attraction, love, emotions, cooperation, communication, individual variation | 1 | no sourced entry yet; relationship dimensions are design choices |
 | Cultural transmission, writing, tools, craft, technology, economics, institutions, power, inequality, conflict, peace | 0 | not researched yet (lens making exists as a seeded craft only) |
 
@@ -70,6 +70,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `MIND-MEM-01` | simplified | implemented | Memory strength decays as a power function of time, more slowly for salient memories; capacity is finite and the weakest memory is lost first. | SRC-WIXTED-1991 | not yet | `test_power_law_forgetting_and_capacity` |
 | `MIND-BELIEF-01` | design | implemented | Beliefs have a value, confidence, source (observed, heard, inferred, told, record, felt) and evidence; revisions append versions so earlier beliefs stay part of the person's history (the most recent 50 versions per belief are kept; older ones are dropped and counted). | - | not applicable | `test_belief_revision_keeps_history`<br>`test_histories_stay_bounded_and_keep_net_change` |
+| `MIND-BELIEF-02` | design | implemented | A belief about a single episode (an interpretation such as 'she ignored me') and any intention to bring that episode up are forgotten when the person's last memory of the episode is forgotten. | - | not applicable | `test_forgetting_the_episode_forgets_the_belief_and_the_goal`<br>`test_a_remaining_memory_of_the_episode_keeps_the_belief`<br>`test_in_a_running_world_every_episode_belief_has_a_memory` |
 
 ### engineering
 

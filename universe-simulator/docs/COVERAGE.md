@@ -33,6 +33,7 @@ The basis column gives rule IDs from `research/evidence.toml`. Tests named here 
 | Dehydration above 2 % of body mass | BODY-HYDR-01 (Sawka 2007) | implemented (simplified) | Fatigue and malaise | `test_body_mind_settlement.py` | Threshold from prior knowledge until the text is read; no heat illness or death |
 | Needs and decision with recorded reasons | none yet (gap: no register entry) | design | Every choice logs options and utility terms | acceptance C (`decision_record`) | Utility weights are design |
 | Episodic memory, beliefs with versions, belief revision | MIND-MEM-01, MIND-BELIEF-01 | design | Different witnesses remember differently; earlier belief kept | acceptance D | No forgetting curve calibration |
+| Forgetting episode beliefs with the episode | MIND-BELIEF-02 | implemented | A belief about one episode and the intention to raise it go when the last memory of it goes | `test_forgetting.py` (3 tests); registered 90-day runs before and after | Beliefs about people and places are not forgotten (bounded by people and paths) |
 | Relationships, trust, promises, gratitude | MIND-REL-01 | design | Help, snubs, trust changes with causes | acceptance A, C | — |
 | Speech acts and information spread | none yet (gap: no register entry) | design | Telling changes another person's plans | acceptance B, D | No language model; utterances are structured data |
 | Culture, technology, institutions | — | **deferred** (no register entries) | — | — | Gap stated in `research/INDEX.md` |
