@@ -116,6 +116,26 @@ Asked for: people who find out each other's names, give each other things, and a
   * Bo, Cai, Dara, Eli, Fen and Hana stay with their past crafts; Ana, Gus, Ivo and Juno try everything.
   * **Finding: nobody became fond of Fen, who is blind** (affection toward him 0.00–0.03 from everyone outside his family). Investigated below.
 
+## Knowing that someone is blind (2026-12-07)
+
+The newcomers run above found that nobody outside his family became fond of Fen. Two causes, both found by measuring:
+* In the village, his missed greetings were read as snubs (mean estimated snub probability 0.96; 3 grievances against him in 30 days), because people expected him to see them.
+* Among newcomers, he could not start greetings by sight, and greetings to him were called across the square under the crowd noise (about 40–47 dB of speech against about 57 dB of noise): in 20 days of seed 1, 150 of 174 greetings to him went unheard, so they rarely led to talk (34 of about 2,700 conversations in 90 days).
+
+**What changed (SOC-BLIND-01, design values, no source: gap recorded):**
+* People who know Fen well know he is blind. A stranger learns it by seeing his long cane within 15 m.
+* Someone believed blind is not expected to see anyone, so a greeting he does not start is not read as a snub. Waiting to be greeted by him is less attractive.
+* A person greeting him walks up to 1 m beside him first and says their own name, so he knows who it is without knowing the voice, and learns the name.
+* Any greeting noticed is answered unless the person resents the greeter (resentment ≥ 0.5); hearing it back warms the greeter slightly. This applies to everyone.
+
+**Checks:** 4 new tests (`test_blindness_known.py`); 11 mutations, all caught (one, the cane-noticing hook, at first survived and gained a running-world test). Two older tests were too loose and failed after the change: the names test took "recognised Gis nearby" (a misheard "Gus") for a stranger decision; the shortage test needed three days instead of two for seed 1's hungry household to ask (it asks on day 1, 2 and 3 in seeds 3, 2 and 1). Both fixed.
+
+**Results:**
+* Village, 3 weeks of seed 1: no missed greeting from Fen read as a snub; no grievance against him.
+* Newcomers, seed 1, 90 days (`docs/runs/newcomers_seed1_90d.txt`): Fen takes part in 479 conversations (before: 34; the others average about 620). Affection toward him from outside his family is 0.74–0.85 for Ana, Bo, Cai, Eli, Gus and Juno, 0.35 for Dara; Hana never met him. Cross-family pairs with affection ≥ 0.3: 72 by day 90 (before: 49). 77 of 78 possible names known, none wrong.
+* Registered 90-day runs (8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism rerun equal; max resentment in the last week 0.50–0.65; week 12 / week 4 activity 0.86–1.06. Linux determinism reference regenerated (the Windows one again needs a fresh Windows run).
+* **A registered flag on the way, reported as it came out:** the first set of runs after the cane and returned-greeting changes (before the walk-up fix) flagged M2, resentment rising over weeks 9–12 in 5 of 8 runs (the rule flags more than half). Looking at the weekly series, the flag came from the 4-point slope of a noisy weekly maximum: over weeks 4–12 no run's slope reached 0.02 (largest 0.0096). The rule was not changed. In the final runs, 3 of 8 are rising and the rule does not flag; one run (seed 28) has a weeks 4–12 slope of 0.06, which is worth watching.
+
 ## Sharing food in a shortage (2026-12-07)
 
 * **Rule (SOC-SHARE-01).** A person whose household store is low, and who believes the market is empty or is going hungry, can ask someone of another household for food.
@@ -425,7 +445,7 @@ After that:
 3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
 4. ~~Forget stale beliefs~~ (done 2026-12-07, MIND-BELIEF-02, for beliefs about single episodes). Beliefs about people and places are bounded by the number of people and paths, and are not forgotten.
 5. Sharing in a shortage: ~~asking neighbours for food~~ (done 2026-12-07, SOC-SHARE-01). Still open: the longer-term consequences of starvation (weight loss, illness, lower energy use); read the two hunger and dehydration sources in full.
-6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01). Still open: forgetting names, giving goods a use, asking for things and trade, naming places and children, births and newcomers arriving, and any source on how people choose work.
+6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01, SOC-BLIND-01). Still open: forgetting names, giving goods a use, asking for things and trade, naming places and children, births and newcomers arriving, and any source on how people choose work.
 
 ## Resume notes
 
