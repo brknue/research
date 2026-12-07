@@ -782,10 +782,13 @@ class World:
                                    "inferred", 0.6, salience=0.15, event_id=eid, about=[cand["id"]])
 
     def greet(self, p, q, percept_eid, rec=None) -> int:
+        says_who = self.believes_blind(p, q["id"])      # SOC-BLIND-01: "hello, it's Ana"
+        walked_up = says_who and p["place"] == q["place"] and self.dist(p, q) > SC.GREET_BLIND_GAP_M
+        if walked_up:                                   # SOC-BLIND-01: go up to them; a wave or a call across a room is lost
+            p["pos"] = self._beside(q["pos"], SC.GREET_BLIND_GAP_M, p["place"])
         eff = "normal" if self.dist(p, q) < 8 else "raised"
         self.greeted[_pair(p["id"], q["id"])] = self.t
         name_used = self.known_name(p, q["id"])
-        says_who = self.believes_blind(p, q["id"])      # SOC-BLIND-01: "hello, it's Ana"
         content = {k: v for k, v in (("name_used", name_used), ("self_name", p["name"] if says_who else None)) if v}
         heard = self.emit_sound(p, "greeting", eff, content or None, to=None)
         hq = next((h for h in heard if h["listener"] == q["id"]), None)
@@ -795,7 +798,7 @@ class World:
             q_knows = True                               # told who it is: no need to see or know the voice
         self.greeted[_pair(p["id"], q["id"])] = self.t
         eid = self.add_event("greeted", [p["id"], q["id"]], {"by": p["id"], "to": q["id"], "effort": eff, "name_used": name_used,
-                                                            "said_own_name": says_who,
+                                                            "said_own_name": says_who, "walked_up": walked_up,
                                                             "recipient_noticed": q_knows,
                                                             "hearing": hq["terms"] if hq else None},
                              [cause(percept_eid, "recorded", "greeter recognised the other")] if percept_eid is not None else [],

@@ -190,6 +190,7 @@ CANE_NOTICE_M = 15.0                # a long cane is noticed within this distanc
 WAIT_IF_BLIND = 0.5                 # less reason to wait to be greeted by someone believed blind (design)
 BLIND_BELIEF = "blind (uses a long cane)"
 RETURN_GREETING_MAX_RESENTMENT = 0.5   # a greeting is returned unless the person greeted resents the greeter this much
+GREET_BLIND_GAP_M = 1.0                 # someone believed blind is greeted from beside them, not across the room (design)
 
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18

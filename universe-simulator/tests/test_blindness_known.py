@@ -80,6 +80,17 @@ class TestBlindnessKnown(unittest.TestCase):
         self.assertEqual(w.known_name(fen, 1), "Ana")
         self.assertEqual(fen["mind"].belief("name:1")["source"], "told")      # said by its owner
         self.assertGreater(w.log.kind_counts.get("greeted_back", 0), 0)
+        # Across the square: the greeter walks up first, and is heard over the crowd.
+        for knows in (True, False):
+            ws = World(1, {"scenario": SC.NEWCOMERS_ID})
+            a, f = ws.people[1], ws.people[FEN]
+            together(ws, 1, FEN, place="square")
+            a["pos"] = [15.0, 0.0]
+            if knows:
+                a["mind"].believe(ws.t, f"eyesight:{FEN}", SC.BLIND_BELIEF, 0.8, "inferred")
+            evs = ws.log.get_live(ws.greet(a, f, None))
+            self.assertEqual(evs["data"]["walked_up"], knows)
+            self.assertAlmostEqual(ws.dist(a, f), SC.GREET_BLIND_GAP_M if knows else 15.0, places=3)
         # Not believed blind: no name said, and a stranger's unknown voice is not recognised.
         w1 = World(1, {"scenario": SC.NEWCOMERS_ID})
         together(w1, 1, FEN, place="home_2")
