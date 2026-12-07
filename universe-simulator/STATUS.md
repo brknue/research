@@ -77,6 +77,25 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
+## Install as an app, and twilight light checked against measurements (2026-12-07)
+
+* **App install (TOOL-INSTALL-01).** One command installs or updates the simulator and adds a "Universe Simulator" shortcut that opens the launcher. The commands are in the README.
+  * **Windows:** `irm …/tools/install_windows.ps1 | iex`. It finds Python 3.11+ (offering winget if there is none) and runs `tools/install.py`, which makes desktop and Start-menu shortcuts.
+  * **Linux and macOS:** `curl …/tools/install.py | python3 -`.
+  * **Behaviour:** the archive is checked entry by entry before anything is written. An update keeps `data/`. A non-empty folder that is not an earlier install is refused.
+  * **Run here for real:** the download from GitHub (112 files, the same count as `git ls-files`); the installed copy's setup check; the installed launcher serving its page; the Linux shortcuts; uninstall.
+  * **Not run:** the PowerShell script and the Windows .lnk creation, because there is no PowerShell in this environment.
+  * **Tests:** six unit tests; ten mutations caught. The size-limit mutation at first survived, and a test was added for it. A test also found a real bug: the .desktop Exec line was missing the spec's second level of backslash escaping.
+  * No .exe is built; the shortcut runs Python.
+* **Twilight illuminance (SKY-TWILIGHT-01) checked against horizontal measurements.** Hänel et al. 2018 (arXiv:1709.09558), Table 2, clear sky:
+  * at −6°, measured 3.4 lux; the table gives 3.0 (ratio 0.88);
+  * at −12°, measured 8.1 mlux; the table gives 8.0 mlux (0.99);
+  * the 1 mlux night floor is 1.1–1.7 times the starlit night's 0.6–0.9 mlux;
+  * no value had to change.
+  * The new test caught three of four mutations. The fourth (the −18° row) was invisible because the code returns the floor at −18°; a continuity check now catches it.
+  * The values come from a review table, not from the primary measurements. Barentine 2022 repeats them, so it is not an independent check. At −9° the table is 1.8× the log-linear interpolation of the two measured points, and it was left unchanged because there is no measurement there.
+* **Still not checked: low-light acuity and the contrast threshold.** PMC serves a CAPTCHA, Europe PMC is blocked by this environment's network, and an arXiv search found no acuity-versus-luminance data. The gaps are recorded in VIS-LOWLUM-01 and VIS-CONTRAST-01. Hearing (ANSI S3.5) is still unaccessed.
+
 ## Lens making can be learned and taught (2026-12-07)
 
 * **What changed (SKILL-LEARN-01):**
@@ -283,7 +302,7 @@ The 14-day acceptance runs were too short to show it. Eight seeds (21–28) were
   * **Accommodation:** Hofstetter's push-up formula overstates the eye's optical range (Anderson & Stuebing 2014). It was replaced by the objective sigmoid of Anderson et al. 2008: 1.7 D at age 45 instead of 5.0.
   * **Effect:** acceptance A–H still pass (60/60). One A check had encoded an artefact of the old model ("light alone does not rescue identification", p = 0.01). With the evidence-based values the uncorrected midday probability is 0.26, so the check now tests that glasses still matter (0.99 vs 0.26). In G, interpreted missed greetings rose to 23–36 per run (from 12–32), and maximum final resentment is 0.66–0.80.
   * **Limitation:** presbyopia now follows the data, but no daily task yet demands fine near detail from older inhabitants. Ivo's carpentry detail of 0.8 mm is coarse enough that he works at 0.76–0.99 quality, so `near_work_difficult` did not occur in G.
-* Twilight illuminance is an order-of-magnitude table, and the ANSI S3.5 standard was not accessed.
+* Twilight illuminance matches measured values at −6° and −12° (a review table, Hänel et al. 2018); the other rows are order-of-magnitude values. The ANSI S3.5 standard was not accessed.
 * Utility weights, relationship dynamics, transmission constants and weather are design choices. Decisions and speech acts have no register entries yet; this is recorded as a gap in `docs/COVERAGE.md`.
 * Disability modelling uses published environment-participation research, but no participatory input from disabled people has been obtained. This is recorded as a gap and must not be presented as validated.
 * Emergence evidence: G is small (5 seeds × 14 days). The 90-day runs (8 seeds) add that infections, help and habit changes do occur unprompted (in 6, 6 and 7 of 8 runs). Lens-making, route surprises and near-work difficulty never occurred in any ordinary run.
@@ -296,13 +315,13 @@ The 14-day acceptance runs were too short to show it. Eight seeds (21–28) were
 
 ## Most important unfinished milestone
 
-**Ground the remaining vision values: low-light acuity and twilight light** (in progress). Blur, pupil and accommodation are now calibrated against open data. Still unchecked:
+**Ground the remaining vision values: low-light acuity and contrast** (in progress). Blur, pupil and accommodation are calibrated against open data, and twilight light now matches measured horizontal illuminance at −6° and −12° (2026-12-07). Still unchecked:
 * the low-luminance acuity rule (+0.3 logMAR per decade below 10 cd/m²);
-* the twilight illuminance table, now only *partly* checked: it lies above the zenith-sky lower bound from Patat et al. 2006 (arXiv), and its decline rate is within 20% of the measured one. Horizontal illuminance data is still needed for an upper bound;
 * the contrast threshold;
+* the twilight rows at −9°, −3° and 0°;
 * the hearing levels.
 
-Together these decide dusk recognition. Candidate open papers on PMC were found (for example PMC11037493, scotopic and photopic acuity; PMC7545082, mesopic resolution). PMC started serving a CAPTCHA after repeated fetches, so they were not read; they can be read from a normal browser or a later session. Transmission and social weights are design values and should either gain sources or stay explicitly marked.
+Together these decide dusk recognition. Candidate open papers on PMC were found (for example PMC11037493, scotopic and photopic acuity; PMC7545082, mesopic resolution). PMC started serving a CAPTCHA after repeated fetches, and Europe PMC is not reachable from this environment's network, so they were not read. They can be read in a normal browser: the low-light acuity slope from PMC11037493 or PMC7545082 is the one number this milestone most needs. Transmission and social weights are design values and should either gain sources or stay explicitly marked.
 
 After that:
 

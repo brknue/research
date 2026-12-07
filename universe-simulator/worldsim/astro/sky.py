@@ -23,7 +23,8 @@ from . import stars
 from .orbits import solve_kepler, kepler_period_s
 
 # Approximate clear-sky horizontal illuminance during twilight (solar elevation
-# in degrees -> lux). Order-of-magnitude values; see research entry SKY-TWILIGHT-01.
+# in degrees -> lux). The -6 and -12 deg rows agree with measured values (Hänel et al. 2018,
+# Table 2); the others are order-of-magnitude values. See research entry SKY-TWILIGHT-01.
 TWILIGHT_TABLE = [(-18.0, 0.001), (-12.0, 0.008), (-9.0, 0.3), (-6.0, 3.0),
                   (-3.0, 30.0), (0.0, 200.0)]
 NIGHT_FLOOR_LUX = 0.001

@@ -9,6 +9,27 @@ The core test case is a short-sighted person who fails to recognise a friend acr
 
 **Where the code lives.** No separate simulator repository was designated, so the code lives in this directory, `universe-simulator/`, on the `universe-simulator` branch of the `research` repository. Nothing outside this directory was changed.
 
+## Install it as an app
+
+One command downloads the simulator, checks it, and puts a **Universe Simulator** shortcut on your desktop (and in the Start menu or app menu). Run the same command again to update; your runs in `data/` are kept. It needs Python 3.11 or newer; on Windows it offers to install Python with winget if there is none.
+
+**Windows** (paste into PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/brknue/research/universe-simulator/universe-simulator/tools/install_windows.ps1 | iex
+```
+
+**Linux or macOS:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/brknue/research/universe-simulator/universe-simulator/tools/install.py | python3 -
+```
+
+* It installs into `%LOCALAPPDATA%\Programs\UniverseSimulator` on Windows and `~/.local/share/universe-simulator` elsewhere; `--dest` chooses another folder, and `--ref <commit>` installs a fixed commit.
+* The shortcut runs the launcher below. Python is still used; no separate .exe is built.
+* To remove the shortcuts: `python3 install.py --uninstall` (or the PowerShell script with `-Uninstall`). The folder and your data stay until you delete them.
+* The commands fetch a script from this branch and run it, so read `tools/install.py` and `tools/install_windows.ps1` first if you want to see what they do. Once installed, the simulator runs offline.
+
 ## Easiest way: the launcher
 
 * **Windows:** double-click `Start-Simulator.bat` in the `universe-simulator` folder.
@@ -153,7 +174,7 @@ observatory/        index.html, app.js, map.js (living map), cosmos.js (3D unive
 research/           evidence.toml (register), verification.json, INDEX.md (generated)
 tests/              unittest suites; every test names the rules it checks
 Start-Simulator.bat, start-simulator.sh   double-click starters for the launcher
-tools/              launcher (+ launcher_ui/), reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs, determinism_probe,
+tools/              launcher (+ launcher_ui/), install.py + install_windows.ps1 (app install), reference_case, acceptance, check_links, verify_refs, research_index, origins_report, long_runs, determinism_probe,
                     ui_check.js (optional browser check; needs Node and Playwright)
 docs/               ARCHITECTURE, COVERAGE, PHYSICS_COVERAGE, THREAT_MODEL, acceptance/
 STATUS.md           what works, what is partial, unknowns, next milestones, resume notes

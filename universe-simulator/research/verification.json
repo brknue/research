@@ -574,6 +574,16 @@
    "title_overlap": 0.78,
    "year_match": true,
    "status": "ok"
+  },
+  "SRC-HANEL-2018": {
+   "doi": "10.1016/j.jqsrt.2017.09.008",
+   "crossref_title": "Measuring night sky brightness: methods and challenges",
+   "crossref_year": 2018,
+   "crossref_container": "Journal of Quantitative Spectroscopy and Radiative Transfer",
+   "first_author": "Hänel",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
   }
  }
 }

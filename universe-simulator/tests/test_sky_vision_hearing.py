@@ -53,6 +53,19 @@ class TestSky(unittest.TestCase):
         rate = math.log10(sky._twilight(-5.0) / sky._twilight(-10.0)) / 5.0
         self.assertLess(abs(rate - 0.456) / 0.456, 0.30)
 
+    def test_twilight_matches_measured_horizontal_illuminance(self):
+        """Rules: SKY-TWILIGHT-01. Haenel et al. (2018) Table 2, clear sky, cosine-corrected surface illuminance:
+        3.4 lux at the end of civil twilight (Sun 6 deg below the horizon) and 8.1 mlux at the end of nautical
+        twilight (12 deg); a natural starlit night gives 0.6-0.9 mlux. The table must be within 25 percent of the
+        two twilight values, and the night floor within a factor of 2 of the starlit range; the table meets the floor without a step."""
+        for elev, measured in ((-6.0, 3.4), (-12.0, 0.0081)):
+            ratio = sky._twilight(elev) / measured
+            self.assertLess(abs(math.log(ratio)), math.log(1.25), (elev, ratio))
+        self.assertGreaterEqual(sky.NIGHT_FLOOR_LUX, 0.0006 / 2)
+        self.assertLessEqual(sky.NIGHT_FLOOR_LUX, 0.0009 * 2)
+        self.assertLessEqual(sky._twilight(-30.0), 0.0009 * 2)
+        self.assertEqual(sky.TWILIGHT_TABLE[0][1], sky.NIGHT_FLOOR_LUX)   # no step where twilight meets night
+
     def test_cloud_factor(self):
         """Rules: SKY-CLOUD-01. Kasten-Czeplak: 1 - 0.75 N^3.4; overcast leaves 25 percent."""
         self.assertAlmostEqual(sky.cloud_factor(0.0), 1.0)

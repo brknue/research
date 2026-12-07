@@ -486,6 +486,14 @@ kind = "primary (photometric measurements, Sun zenith distance 94-112 deg)"
 supports = "Zenith twilight sky surface brightness by band versus Sun zenith distance; V band mu = 11.84 + 1.518 (z - 95) - 0.057 (z - 95)^2 mag/arcsec^2 for 95-105 deg."
 support_check = "read 2026-12-04 (arXiv PDF): Table 1 coefficients. Measures zenith sky brightness at a dry, high site, not horizontal illuminance"
 
+[[source]]
+id = "SRC-HANEL-2018"
+citation = "Hänel, A., Posch, T., Ribas, S. J., Aubé, M., Duriscoe, D., Jechow, A. et al. (2018). Measuring night sky brightness: methods and challenges. Journal of Quantitative Spectroscopy and Radiative Transfer 205, 278-290. arXiv:1709.09558."
+doi = "10.1016/j.jqsrt.2017.09.008"
+kind = "review (table of typical values; the twilight rows cite the Explanatory Supplement to the Astronomical Almanac, 1992, and Holzhauer et al. 2015, Sustainability 7, 15593)"
+supports = "Table 2, cosine-corrected surface illuminance under a clear sky: end of civil twilight 3.4 lux, end of nautical twilight 8.1 mlux, natural starlit night 0.6-0.9 mlux, overcast day 100-2,000 lux, direct sunlight 129,000 lux. The caption calls the values representative, not definitive."
+support_check = "Crossref metadata matches (2026-12-07). Table 2 read in the full text (arXiv:1709.09558v1) on 2026-12-07. Barentine (2022, Nature Astronomy, doi 10.1038/s41550-022-01756-2; arXiv:2207.03551) Table 3 repeats the same values (log10 0.53 and -2.09 lux) adapted from this table, so it is not an independent check. The primary sources it cites were not read."
+
 [[entry]]
 id = "PHYS-CONST-01"
 domain = "physics"
@@ -1036,15 +1044,15 @@ claim = "Twilight illuminance by solar depression angle from an order-of-magnitu
 mechanism = "Log interpolation of a table; blended to the daylight model between 0 and 2 degrees."
 scale = "site"
 parameters = ["table in sky.py", "night floor 0.001 lux"]
-sources = ["SRC-PATAT-2006"]
-evidence_quality = "low (values from prior knowledge, order of magnitude)"
+sources = ["SRC-PATAT-2006", "SRC-HANEL-2018"]
+evidence_quality = "moderate at -6 and -12 deg (checked against tabulated measurements, secondary source); the -3, -9 and 0 deg rows are still from prior knowledge"
 population_context = "moonless clear sky"
 uncertainty = "Factor of several; no moonlight."
 validation = "monotone and floored test"
 code = ["worldsim/astro/sky.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestSky::test_twilight_is_monotone_and_floored", "tests/test_sky_vision_hearing.py::TestSky::test_twilight_consistent_with_patat_2006"]
-value_check = "partly checked 2026-12-04 against Patat et al. 2006: at 5-15 deg depression the table lies 1.0-5.6 times above the zenith-sky lower bound, and its decline over 5-10 deg (0.37 dex/deg) is within 20 percent of the measured V-band rate (0.46). An upper bound needs horizontal illuminance data; the peak ratio near 9 deg hints the table may be up to about 2x high there"
-gaps = "GAP: no measured twilight illuminance source has been located and checked; this matters for every dusk scene."
+tests = ["tests/test_sky_vision_hearing.py::TestSky::test_twilight_is_monotone_and_floored", "tests/test_sky_vision_hearing.py::TestSky::test_twilight_consistent_with_patat_2006", "tests/test_sky_vision_hearing.py::TestSky::test_twilight_matches_measured_horizontal_illuminance"]
+value_check = "checked 2026-12-07 against Hänel et al. 2018 Table 2 (horizontal, clear sky): 3.0 vs 3.4 lux at -6 deg and 0.008 vs 0.0081 lux at -12 deg (ratios 0.88 and 0.99); the 0.001 lux night floor is 1.1-1.7 times the 0.6-0.9 mlux starlit night. Earlier, partly checked 2026-12-04 against Patat et al. 2006: at 5-15 deg depression the table lies 1.0-5.6 times above the zenith-sky lower bound, and its decline over 5-10 deg (0.37 dex/deg) is within 20 percent of the measured V-band rate (0.46). The horizontal values above now give the upper side that check lacked; the peak ratio near 9 deg hints the table may be up to about 2x high there"
+gaps = "GAP: no measured horizontal illuminance found at -9, -3 or 0 deg. At -9 deg the table (0.3 lux) is 1.8 times the log-linear interpolation of the two measured points (0.17 lux), matching the Patat hint that it may be up to about 2x high there; it is left unchanged until a measurement is read. The checked values are from a review table, not the primary measurements."
 
 [[entry]]
 id = "SKY-CLOUD-01"
@@ -1136,6 +1144,7 @@ validation = "sign test in dim light"
 code = ["worldsim/world/vision.py"]
 tests = ["tests/test_sky_vision_hearing.py::TestVision::test_sign_readability_distance_light_correction"]
 value_check = "not yet"
+gaps = "GAP (2026-12-07): the slope and knee are unchecked. Candidate open papers PMC11037493 (scotopic and photopic acuity) and PMC7545082 (mesopic resolution) could not be read: PMC served a CAPTCHA, and Europe PMC is not reachable from this environment's network. An arXiv search found no acuity-versus-luminance data set. Shlaer (1937) has no known open full text."
 
 [[entry]]
 id = "VIS-CONTRAST-01"
@@ -1154,6 +1163,7 @@ validation = "moving-closer test (contrast term independent of distance)"
 code = ["worldsim/world/vision.py"]
 tests = ["tests/test_sky_vision_hearing.py::TestVision::test_moving_closer_helps_myope_not_contrast_limited_cataract"]
 value_check = "not yet"
+gaps = "GAP (2026-12-07): the 0.01 floor and the 1/sqrt(L) rise are unchecked. Blackwell (1946) has no known open full text on a reachable host, and no open contrast-threshold-versus-luminance data was found on arXiv."
 
 [[entry]]
 id = "VIS-TASK-01"
@@ -1696,6 +1706,24 @@ uncertainty = "Tested on Linux only (unit tests, a real observatory start and st
 validation = "unit tests: command building and refusal of bad values (shell text, path traversal, NaN, out-of-range numbers); token, Origin and Host checks; a headless run streamed to the page; the observatory started, reached and stopped with a saved state; Firefox found in its Windows install folder and given the URL as one argument. Four mutations caught (no run-name check, no Host check, stop by killing, no Origin check). Browser check of the page: form errors, output, start and stop."
 code = ["tools/launcher.py", "tools/launcher_ui/index.html", "tools/launcher_ui/launcher.js", "worldsim/server.py", "Start-Simulator.bat", "start-simulator.sh"]
 tests = ["tests/test_launcher.py::TestLauncherCommands::test_commands_are_fixed_and_values_validated", "tests/test_launcher.py::TestLauncherCommands::test_finds_firefox_where_windows_installs_it_and_opens_the_url", "tests/test_launcher.py::TestLauncherHttp::test_api_needs_token_same_origin_and_own_host", "tests/test_launcher.py::TestLauncherHttp::test_runs_a_command_and_streams_its_output", "tests/test_launcher.py::TestLauncherHttp::test_observatory_starts_and_stop_saves_the_run", "tests/test_launcher.py::TestExistingRuns::test_explains_a_refused_setup_before_starting", "tests/test_launcher.py::TestExistingRuns::test_engine_refusal_is_one_line_not_a_traceback"]
+value_check = "not applicable"
+
+[[entry]]
+id = "TOOL-INSTALL-01"
+domain = "tools"
+claim_type = "design"
+status = "implemented"
+claim = "One command installs or updates the simulator as an app: it downloads the branch archive, installs only the universe-simulator folder, keeps the user's data/ folder, runs a smoke check and makes a 'Universe Simulator' shortcut that opens the launcher. It is a host tool outside every world."
+mechanism = "tools/install.py (standard library) downloads https://codeload.github.com/brknue/research/zip/refs/heads/universe-simulator (or a given commit), refuses the whole archive if any entry is absolute, contains '..', is a link, or the entry count or unpacked size exceeds its limit, unpacks into a staging folder beside the install folder and swaps the files in, leaving data/ untouched. It refuses a non-empty folder that is not an earlier install. Shortcuts: a .lnk on the Windows desktop and Start menu made by a fixed PowerShell script that receives the paths only through environment variables; a .desktop entry on Linux; a .command file on the macOS desktop. tools/install_windows.ps1 finds Python 3.11+ (offering winget if none), downloads install.py from the same branch and runs it; under 'irm | iex' it neither exits the window nor changes session settings."
+scale = "host"
+parameters = ["archive limit 100 MB, unpacked limit 200 MB, 5000 entries (design)", "install folder %LOCALAPPDATA%\\Programs\\UniverseSimulator on Windows, ~/.local/share/universe-simulator elsewhere"]
+sources = []
+evidence_quality = "not applicable"
+population_context = "not applicable"
+uncertainty = "Tested on Linux only. The real download from GitHub, the installed copy's smoke check, the installed launcher serving its page, the Linux shortcuts and uninstall were run here. The PowerShell script and the Windows .lnk creation were not run (no PowerShell in this environment); the Windows shortcut command is only checked as text. The download is trusted to GitHub over HTTPS; no signature or hash is checked unless a commit id is given with --ref, and the PowerShell one-liner runs a script fetched from the branch."
+validation = "unit tests on archives built from this project: only the project folder installed; update replaces code and keeps data byte for byte; unsafe entries, a missing launcher, the entry and size limits and a foreign folder each refused with nothing written; ref and https checks; full install from an archive passes the installed copy's own setup check; .desktop Exec line unescaped per the spec gives exactly the starter path for a path with $, quotes, backquotes and %; macOS quoting; Windows script text fixed with paths only in the environment. Ten mutations caught."
+code = ["tools/install.py", "tools/install_windows.ps1"]
+tests = ["tests/test_install.py::TestInstallFiles::test_installs_only_the_project_and_an_update_keeps_data", "tests/test_install.py::TestInstallFiles::test_refuses_unsafe_archives_and_foreign_folders_without_changing_anything", "tests/test_install.py::TestInstallFiles::test_refs_are_commit_ids_and_downloads_https_only", "tests/test_install.py::TestInstallFiles::test_installed_copy_passes_its_own_check", "tests/test_install.py::TestShortcuts::test_linux_entry_runs_the_starter_even_with_odd_characters", "tests/test_install.py::TestShortcuts::test_mac_command_and_windows_shortcut_keep_paths_out_of_code"]
 value_check = "not applicable"
 
 [[entry]]
