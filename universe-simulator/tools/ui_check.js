@@ -97,6 +97,49 @@ const { chromium } = require("playwright");
   check("arrow keys turn the globe", (await canvasSig()).h !== g0.h);
   await page.screenshot({ path: process.env.UI_SHOT_DIR ? process.env.UI_SHOT_DIR + "/cosmos_planet.png" : "/dev/null" }).catch(() => {});
 
+  // Globe surface (OBS-GLOBE-01): the settlement is on land, cloud cover is today's weather, and ice lies exactly
+  // where the climate profile is below the ice threshold (also for a copy of the profile made 15 degrees colder).
+  const tz = pz.d.terrain || (await page.evaluate(() => Cosmos.debug().terrain));
+  check("globe puts the settlement on land, with about a third of the surface land", tz.siteLand && Math.abs(tz.landFraction - 0.32) < 0.01, `land ${tz.landFraction.toFixed(3)}`);
+  check("globe cloud cover is the settlement's cloud fraction", Math.abs(tz.cloudCover - pz.g.cloud_fraction) < 0.01, `${tz.cloudCover.toFixed(3)} vs ${pz.g.cloud_fraction}`);
+  const iceEdge = prof => { const i = prof.findIndex(t => t < pz.g.climate.ice_threshold_c); return i < 0 ? 1 : i / prof.length; };
+  check("sea ice starts where the climate model's ice line is", Math.abs(tz.oceanIceMin - Math.min(1, pz.g.climate.ice_line_sinlat)) < 0.02,
+        `drawn from sin(lat) ${tz.oceanIceMin.toFixed(3)}, model ${pz.g.climate.ice_line_sinlat}`);
+  const seeds = await page.evaluate(g => [1, 2, 3, 4, 5, 6, 7, 8].map(k => Cosmos.terrainStats({ ...g, terrain_seed: k * 7919 }).siteLand), pz.g);
+  check("for eight other terrain seeds the settlement is also on land", seeds.every(Boolean), seeds.join(","));
+  const cold = { ...pz.g, climate: { ...pz.g.climate, profile_c: pz.g.climate.profile_c.map(t => t - 15) } };
+  const tc = await page.evaluate(g => Cosmos.terrainStats(g), cold);
+  check("a colder profile moves the drawn ice to its own threshold crossing", Math.abs(tc.oceanIceMin - iceEdge(cold.climate.profile_c)) < 0.02 && tc.oceanIceMin < tz.oceanIceMin,
+        `drawn ${tc.oceanIceMin.toFixed(3)}, expected ${iceEdge(cold.climate.profile_c).toFixed(3)}`);
+
+  // Galaxy (OBS-GALAXY-01): built from the published values the server sends.
+  await page.click(".cosmos-levels button[data-level=galaxy]");
+  await page.waitForTimeout(700);
+  const gd = await page.evaluate(() => Cosmos.debug());
+  check("galaxy draws the published number of globular clusters and a disk of points", gd.galaxy.objects.globular === cz.galaxy.globular_clusters && gd.galaxy.points > 10000,
+        `${gd.galaxy.objects.globular} globular clusters, ${gd.galaxy.points} points`);
+  check("galaxy is labelled illustrative", /illustrative/i.test(await page.textContent(".cosmos-info")));
+
+  // Performance (OBS-COSMOS-01): a still view is not redrawn, and drawing while dragging stays fast at every level.
+  for (const lv of ["galaxy", "region", "system", "planet"]) {
+    if (lv === "region" && !cz.origins) continue;
+    await page.click(`.cosmos-levels button[data-level=${lv}]`);
+    if (lv !== "galaxy") await page.selectOption(".cosmos-bar select", lv === "region" ? "0" : "follow");
+    await page.waitForTimeout(600);
+    const bb = await page.locator("canvas.cosmos").boundingBox();
+    await page.evaluate(() => Cosmos.resetStats());
+    await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
+    for (let i = 0; i < 40; i++) await page.mouse.move(bb.x + bb.width / 2 + 150 * Math.sin(i / 6), bb.y + bb.height / 2 + 40 * Math.cos(i / 7));
+    await page.mouse.up(); await page.mouse.move(bb.x + 2, bb.y + bb.height - 2);
+    const dd = await page.evaluate(() => Cosmos.debug());
+    check(`${lv}: drawing while dragging averages under 12 ms a frame`, dd.drawMs !== null && dd.drawMs < 12, `${dd.drawMs && dd.drawMs.toFixed(1)} ms mean, ${dd.drawMsP95 && dd.drawMsP95.toFixed(1)} ms p95, ${dd.frames} frames`);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => Cosmos.resetStats());
+    await page.waitForTimeout(2000);
+    const idle = (await page.evaluate(() => Cosmos.debug())).frames;
+    check(`${lv}: a still view is not redrawn (at most the world clock's updates)`, idle <= 3, `${idle} frames drawn in 2 s`);
+  }
+
   // Every other view still loads.
   for (const hash of ["#/settlement", "#/people", "#/person/1", "#/perspective/1", "#/relationship/1/2", "#/why/1/2",
                       "#/universe", "#/events", "#/time", "#/research"]) {

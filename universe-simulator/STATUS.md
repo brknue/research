@@ -77,6 +77,50 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
+## A more realistic, faster 3D universe (2026-12-07)
+
+* **What changed:**
+  * a fourth scale, **Galaxy (illustrative)**, built from published Milky Way structure (OBS-GALAXY-01);
+  * shaded planets in the star system, sized by a mass-radius relation (ASTRO-MR-01);
+  * a globe with seeded continents, mountains, oceans, sea ice and clouds (OBS-GLOBE-01);
+  * a starry background at the other scales.
+* **Ice and clouds come from the model, terrain does not.** Ice follows the energy balance model's annual-mean temperatures with a 6.5 °C/km lapse rate on high ground. The cloud amount is today's weather at the settlement. Continents, coastlines and the cloud pattern are invented and labelled so.
+* **No outside models or textures.** The request suggested free online models. None were used, for two reasons:
+  * the observatory's security policy loads nothing from other sites, and the core must work offline;
+  * real planet textures (such as Earth's) would show geography this model never produced.
+* **Sources, read this session (Crossref metadata checked; values read in the full texts):**
+  * Bland-Hawthorn & Gerhard 2016 for the disks, bulge, bar, halo, the Sun's distance and the circular speed;
+  * Chen & Kipping 2017 Table 1 for planet radii;
+  * the Harris catalog's 2010 revision abstract for the 157 globular clusters.
+  * **Gap:** the spiral-arm number and pitch are not given there as values, so the arms are design.
+* **Performance:**
+  * A frame is drawn only when something changes. A still view now draws 0–2 frames in 2 s; before, it redrew 60 times a second.
+  * Measured in headless Chromium with the CPU slowed 6× while dragging (old → new):
+    * region: 7 → 23 fps;
+    * planet: 25 → 57 fps;
+    * star system: 45 → 52 fps;
+    * galaxy: about 20 fps (new).
+  * Mean draw time while dragging, unslowed: 1–6 ms per frame at every scale.
+  * Most of the remaining cost in this container is software rasterising, which a graphics card normally does. Firefox on Windows has not been measured.
+* **Checks:**
+  * Unit tests:
+    * the mass-radius function reproduces Table 1 (constant, continuity, exponents);
+    * the globe's temperatures equal the energy balance model at the orbit-averaged flux;
+    * the galaxy values equal the source's, with unsourced values marked as design.
+    * Four mutations were caught.
+  * Browser check, 42/42, no console errors:
+    * the settlement is on land for this seed and for eight other terrain seeds;
+    * land is 32% of the area, and cloud cover equals the cloud fraction within 0.01;
+    * drawn sea ice begins at the model's ice line, including for a profile 15 °C colder;
+    * 157 globular clusters are drawn;
+    * a still view is not redrawn, and mean draw time stays under 12 ms at every scale.
+    * Five mutations were caught: always redraw, wrong ice threshold, inverted cloud quantile, a missing cluster, and no land rule. The land check first missed the no-land-rule mutation because this seed's settlement was already on land. It now also builds eight other seeds.
+  * Bug found by the check: a pointer event arriving after the view closed raised an error. Handlers now ignore events after close.
+* **Limits:**
+  * At Earth's flux the model's poles stay above its −10 °C ice threshold, so no polar ice caps show, although Earth has them.
+  * The relation makes Jupiter and Saturn about 25% too large, outside the paper's scatter. It affects drawing only.
+  * The galaxy does not rotate, and the run's region is not placed in it.
+
 ## Universe in 3D (2026-12-06)
 
 * **What it is.** A new observatory view (OBS-COSMOS-01) shows the run's universe at three scales, all from model state:
@@ -92,7 +136,7 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * Gas expulsion, relaxation and the galaxy's tide are not modelled. A real region hundreds of millions of years old would mostly have dispersed; the picture is a bound cluster.
   * Orbits are coplanar.
   * Only the home planet's orbital phase is simulated.
-  * The globe has no terrain or oceans.
+  * The globe had no terrain or oceans (since added as illustrative terrain, see above).
   * No test checks which side (east or west) of the globe is lit; only the star's elevation is checked.
 * **On Windows (user report, 2026-12-06):** Ctrl+C now stops the server cleanly and the run resumes (the earlier `KeyboardInterrupt` and "no saved state" refusal are gone). A stop now prints a confirmation that the run was saved.
 * **Found while checking:**

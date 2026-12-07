@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-06",
+ "checked_at": "2026-12-07",
  "method": "Crossref /works/{doi}; title word overlap >= 0.6 and year +/- 1",
  "sources": {
   "SRC-PLUMMER-1911": {
@@ -9,6 +9,36 @@
    "crossref_container": "Monthly Notices of the Royal Astronomical Society",
    "first_author": "Plummer",
    "title_overlap": 0.82,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-BLANDHAWTHORN-2016": {
+   "doi": "10.1146/annurev-astro-081915-023441",
+   "crossref_title": "The Galaxy in Context: Structural, Kinematic, and Integrated Properties",
+   "crossref_year": 2016,
+   "crossref_container": "Annual Review of Astronomy and Astrophysics",
+   "first_author": "Bland-Hawthorn",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-HARRIS-1996": {
+   "doi": "10.1086/118116",
+   "crossref_title": "A Catalog of Parameters for Globular Clusters in the Milky Way",
+   "crossref_year": 1996,
+   "crossref_container": "The Astronomical Journal",
+   "first_author": "Harris",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-CHEN-2017": {
+   "doi": "10.3847/1538-4357/834/1/17",
+   "crossref_title": "PROBABILISTIC FORECASTING OF THE MASSES AND RADII OF OTHER WORLDS",
+   "crossref_year": 2016,
+   "crossref_container": "The Astrophysical Journal",
+   "first_author": "Chen",
+   "title_overlap": 1.0,
    "year_match": true,
    "status": "ok"
   },

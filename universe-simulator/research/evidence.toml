@@ -30,6 +30,30 @@ supports = "The Plummer sphere: density proportional to (1 + r^2/a^2)^(-5/2), po
 support_check = "Crossref metadata matches (2026-12-06). The formulas are the standard textbook form, from prior knowledge; the paper text was not read. The code's sampled distribution is tested against these formulas."
 
 [[source]]
+id = "SRC-BLANDHAWTHORN-2016"
+citation = "Bland-Hawthorn, J., Gerhard, O. (2016). The Galaxy in Context: Structural, Kinematic, and Integrated Properties. Annual Review of Astronomy and Astrophysics 54, 529-596."
+doi = "10.1146/annurev-astro-081915-023441"
+kind = "review"
+supports = "Milky Way structure: R0 = 8.2 +- 0.1 kpc; Sun 25 +- 5 pc above the plane; circular speed 238 +- 15 km/s; thin disk scale length 2.6 +- 0.5 kpc, height 300 +- 50 pc, mass 3.5 +- 1 x 10^10 Msun; thick disk 2.0 +- 0.2 kpc, 900 +- 180 pc, 6 +- 3 x 10^9 Msun; box/peanut bulge exponential scales 0.70 : 0.44 : 0.18 kpc; long bar half-length 5.0 +- 0.2 kpc at 28-33 deg to the Sun line; stellar halo density slopes -2.5 +- 0.3 inside and -(3.7-5.0) outside a break at 25 +- 10 kpc."
+support_check = "Crossref metadata matches (2026-12-07). Values read in the full text (arXiv:1602.07702, summary margins of sections 3-6) on 2026-12-07. GAP: the number of spiral arms and their pitch angle are not given there as values; the view's arms are a design choice."
+
+[[source]]
+id = "SRC-HARRIS-1996"
+citation = "Harris, W. E. (1996). A Catalog of Parameters for Globular Clusters in the Milky Way. The Astronomical Journal 112, 1487."
+doi = "10.1086/118116"
+kind = "catalog"
+supports = "The catalog of Milky Way globular clusters; its 2010 revision (Harris 2010, arXiv:1012.3224, not published in a journal) lists 157 objects."
+support_check = "Crossref metadata matches (2026-12-07). The count of 157 was read in the abstract of the 2010 revision on 2026-12-07; the catalog itself was not read. Cluster positions in the view are not from the catalog (design)."
+
+[[source]]
+id = "SRC-CHEN-2017"
+citation = "Chen, J., Kipping, D. (2017). Probabilistic Forecasting of the Masses and Radii of Other Worlds. The Astrophysical Journal 834, 17."
+doi = "10.3847/1538-4357/834/1/17"
+kind = "primary (empirical relation)"
+supports = "Broken power-law mass-radius relation (Table 1): Terran constant 1.008 Earth radii, exponents 0.2790 (Terran), 0.589 (Neptunian), -0.044 (Jovian), transitions at 2.04 Earth masses and 0.414 Jupiter masses; fractional radius scatter 4.0 %, 14.6 %, 7.4 %."
+support_check = "Crossref metadata matches (2026-12-07; Crossref gives issue date 2016-12-27 for the 2017 volume). Table 1 read in the full text (arXiv:1603.08614) on 2026-12-07."
+
+[[source]]
 id = "SRC-AARSETH-1974"
 citation = "Aarseth, S. J., Henon, M., Wielen, R. (1974). A comparison of numerical methods for the study of star cluster dynamics. Astronomy and Astrophysics 37, 183-187."
 doi = ""
@@ -948,7 +972,7 @@ population_context = "present-day Earth"
 uncertainty = "No seasons, oceans, clouds or carbon cycle."
 validation = "temperate mean, ice line, snowball branch"
 code = ["worldsim/astro/climate.py"]
-tests = ["tests/test_astro.py::TestClimate::test_energy_balance_models"]
+tests = ["tests/test_astro.py::TestClimate::test_energy_balance_models", "tests/test_cosmos.py::TestRealism::test_globe_climate_is_the_energy_balance_model"]
 value_check = "not yet"
 
 [[entry]]
@@ -1663,18 +1687,72 @@ id = "OBS-COSMOS-01"
 domain = "observatory"
 claim_type = "design"
 status = "implemented"
-claim = "The observatory shows the run's universe in 3D at three scales, all from model state: the origins region's stars in space, the home star system with its orbits and the band where the climate model is calibrated, and the planet as a globe lit by its star with the settlement marked. It is an observer view; inhabitants cannot see it."
-mechanism = "cosmos.cosmos returns one read-only snapshot. The region is rebuilt in a background thread from the run's recorded origins seed and time (deterministic, so it is the region the planet came from) and stars are placed by ASTRO-KIN-01. The browser draws with its own small perspective renderer on a 2D canvas (no outside code). Optional previews move stars by leapfrog in the same Plummer potential, planets at their Kepler rate and the globe at its solar day; previews never touch the world."
+claim = "The observatory shows the run's universe in 3D at three scales of model state, after an illustrative galaxy (OBS-GLOBE-01 and OBS-GALAXY-01 cover the illustrative parts): the origins region's stars in space, the home star system with its orbits and the band where the climate model is calibrated, and the planet as a globe lit by its star with the settlement marked. It is an observer view; inhabitants cannot see it."
+mechanism = "cosmos.cosmos returns one read-only snapshot. The region is rebuilt in a background thread from the run's recorded origins seed and time (deterministic, so it is the region the planet came from) and stars are placed by ASTRO-KIN-01. The browser draws with its own small perspective renderer on a 2D canvas (no outside code). Optional previews move stars by leapfrog in the same Plummer potential, planets at their Kepler rate and the globe at its solar day; previews never touch the world. To keep it smooth on modest computers a frame is drawn only when something changed, stars are cached sprites, soft glows go into a quarter-resolution layer, point clouds are one path per colour, and the globe image is recomputed only when the camera or star direction changes (half resolution while dragging)."
 scale = "observer"
-parameters = ["spectral-class colours by mass bin (illustrative, design)", "unresolved low-mass stars: sample of at most 1500 positions (design)", "planet view: twilight band of 0.06 in the cosine of the star's zenith angle (design)"]
+parameters = ["spectral-class colours by mass bin (illustrative, design)", "unresolved low-mass stars: sample of at most 1500 positions (design)", "planet view: twilight band of 0.06 in the cosine of the star's zenith angle (design)", "planet sizes in the system view enlarged: 3.2 px x (radius in Earth radii)^0.6, 2.5-14 px (design)", "performance budget: under 12 ms mean draw time while dragging in the browser check (design)"]
 sources = []
 evidence_quality = "not applicable"
 population_context = "not applicable"
-uncertainty = "Orbits are drawn coplanar (inclinations are not modelled). Only the home planet's orbital phase is simulated; other planets start at an arbitrary phase. Star positions are equilibrium draws, not tracked trajectories. The globe has no terrain, oceans or true radius. The planet view shows the star's elevation exactly but its east-west side is not checked by a test."
-validation = "unit tests (the engine rebuilds the run's own region with every star once and the home star flagged once, while the world's state hash stays equal to an unviewed world; the home planet's drawn position and the globe's angles give back the sky model's distance and solar elevation; calibration band edges match the climate model's flux limits; three mutations caught); browser check tools/ui_check.js (every star drawn, drag and arrow keys turn the view, the globe lights the settlement at the star elevation the sky model gives to within 2 degrees; three mutations caught)"
+uncertainty = "Orbits are drawn coplanar (inclinations are not modelled). Only the home planet's orbital phase is simulated; other planets start at an arbitrary phase. Star positions are equilibrium draws, not tracked trajectories. Planet colours are illustrative and sizes enlarged. Frame times were measured in headless Chromium in this container (software drawing); a user's browser with a graphics card will differ, and Firefox on Windows has not been measured. The planet view shows the star's elevation exactly but its east-west side is not checked by a test."
+validation = "unit tests (the engine rebuilds the run's own region with every star once and the home star flagged once, while the world's state hash stays equal to an unviewed world; the home planet's drawn position and the globe's angles give back the sky model's distance and solar elevation; calibration band edges match the climate model's flux limits; three mutations caught); browser check tools/ui_check.js (every star drawn, drag and arrow keys turn the view, the globe lights the settlement at the star elevation the sky model gives to within 2 degrees; three mutations caught; a still view draws no frames apart from world-clock updates and the mean draw time while dragging stays under 12 ms at every scale, a mutation that redraws every frame caught). Measured 2026-12-07 with the CPU slowed 6x in Chromium while dragging: region 7 -> 23 fps, planet 25 -> 57 fps, system 45 -> 52 fps compared with the previous renderer."
 code = ["worldsim/cosmos.py", "worldsim/engine.py", "observatory/cosmos.js"]
 tests = ["tests/test_cosmos.py::TestCosmos::test_engine_rebuilds_the_runs_own_region_without_touching_the_world", "tests/test_cosmos.py::TestCosmos::test_drawn_geometry_matches_the_sky_model", "tests/test_cosmos.py::TestCosmos::test_default_run_says_no_region_was_simulated"]
 value_check = "not applicable"
+
+[[entry]]
+id = "OBS-GALAXY-01"
+domain = "observatory"
+claim_type = "design"
+status = "implemented"
+claim = "The 3D view offers an illustrative galaxy around the run's region: a barred spiral with thin and thick disks, a box-shaped bulge, a long bar, a stellar halo and globular clusters built from published Milky Way structural values, plus labelled design content (spiral arms, open clusters, dwarf satellites, background galaxies) and a starry backdrop at the other scales. It is not model state."
+mechanism = "cosmos.GALAXY carries the values; the browser draws a fixed-seed sample of about 13,600 points: exponential disks in radius and height, exponential bulge along and across the bar, a uniform long bar, halo radii from the broken power law by inverse sampling, 157 globular clusters drawn from the halo profile. The Sun's distance from the centre is marked; the run's region is not placed in the galaxy."
+scale = "observer"
+parameters = ["R0 = 8.2 kpc", "thin disk 2.6 kpc / 0.30 kpc, 3.5e10 Msun", "thick disk 2.0 kpc / 0.90 kpc, 6e9 Msun", "bulge scales 0.70 / 0.44 / 0.18 kpc", "long bar half-length 5.0 kpc at 30 deg (28-33)", "halo slopes -2.5 / -4.0 (outer -3.7 to -5.0) at 25 kpc", "157 globular clusters", "design: 4 arms, pitch 12 deg, 40 % of thin-disk points on arms, 300 open clusters, 12 dwarf satellites, 70 background galaxies, long-bar width 0.4 kpc, disk cut at 16 kpc"]
+sources = ["SRC-BLANDHAWTHORN-2016", "SRC-HARRIS-1996"]
+evidence_quality = "high for the structural values as measurements of the Milky Way; the drawing is illustrative"
+population_context = "the Milky Way; the simulated region's own galaxy is not modelled"
+uncertainty = "Arm number and pitch, open clusters, dwarf satellites and background galaxies are design. Globular clusters follow the stellar-halo profile, not their own measured distribution. Points are a sample with no one-to-one stars. The galaxy does not rotate in the view."
+validation = "unit test (the served values equal the ones read in the source; unsourced values sit under 'design'); browser check (157 globular clusters and more than 10,000 points drawn; labelled illustrative; mutation removing one cluster caught)"
+code = ["worldsim/cosmos.py", "observatory/cosmos.js"]
+tests = ["tests/test_cosmos.py::TestRealism::test_galaxy_values_are_the_published_ones_and_design_values_are_marked"]
+value_check = "compared with the full text of Bland-Hawthorn & Gerhard 2016 on 2026-12-07"
+
+[[entry]]
+id = "OBS-GLOBE-01"
+domain = "observatory"
+claim_type = "design"
+status = "implemented"
+claim = "The planet globe shows illustrative continents, mountains, oceans and clouds generated from the world seed, with ice where the climate model's annual-mean temperature (lowered on high ground) is below its ice threshold, and the settlement's cloud fraction as the global cloud amount. Coastlines and terrain are not model state."
+mechanism = "Seeded value noise (fractal, domain-warped) on the sphere in a 512 x 256 texture with rows equal in sin(latitude), so a quantile is an area fraction. Sea level puts 32 % of the area above water; the settlement is raised onto land if needed. Temperature = the EBM1 band at that latitude minus 6.5 C per km of land height (up to 4.5 km); ice below -10 C; land colour by temperature and a moisture noise. Clouds: a second noise field cut at the quantile that gives today's cloud fraction. Lighting per pixel with relief from height slopes, a soft terminator, an ocean glint and a blue limb."
+scale = "observer"
+parameters = ["land fraction 0.32 (design)", "lapse rate 6.5 C/km (International Standard Atmosphere value from prior knowledge, not checked against a source in this register)", "highest land 4.5 km (design)", "ice threshold -10 C (the climate model's)", "texture 512 x 256 (design)"]
+sources = []
+evidence_quality = "not applicable"
+population_context = "not applicable"
+uncertainty = "Terrain, coastlines and moisture are invented. The climate profile is the annual mean from a warm start, symmetric about the equator and without seasons; at Earth's flux it leaves the poles above -10 C, so no polar ice is drawn although Earth has ice caps. One settlement's cloud fraction is applied everywhere."
+validation = "unit test (the globe's temperatures equal the energy balance model at the orbit-averaged flux; a dimmer star moves the ice line toward the equator; the terrain seed depends only on the world seed; viewing leaves the state hash unchanged); browser check (settlement on land, land fraction 0.32, cloud cover equals the cloud fraction within 0.01, drawn ice begins at the model's ice line, and at the threshold crossing of a 15 C colder profile; mutations of the threshold, the cloud quantile and the land rule caught)"
+code = ["worldsim/cosmos.py", "observatory/cosmos.js"]
+tests = ["tests/test_cosmos.py::TestRealism::test_globe_climate_is_the_energy_balance_model"]
+value_check = "not applicable"
+
+[[entry]]
+id = "ASTRO-MR-01"
+domain = "astro"
+claim_type = "simplified"
+status = "implemented"
+claim = "A planet's radius follows from its mass by the mean of Chen & Kipping's probabilistic mass-radius relation."
+mechanism = "Broken power law R = C M^S with continuous segments: Terran below 2.04 Earth masses, Neptunian to 0.414 Jupiter masses, Jovian above. Only the mean is used; the intrinsic scatter is not drawn."
+scale = "planet"
+parameters = ["C = 1.008 Earth radii", "S = 0.2790, 0.589, -0.044", "transitions 2.04 Earth masses, 0.414 Jupiter masses (Jupiter = 317.83 Earth masses)"]
+sources = ["SRC-CHEN-2017"]
+evidence_quality = "moderate: an empirical fit to 316 objects"
+population_context = "planets with measured masses and radii, dwarf planets to stars"
+uncertainty = "Mean relation only. Against solar-system values it gives Venus and Earth within 2 %, Neptune 11 % large and Jupiter and Saturn about 25 % large, outside the paper's 7.4 % Jovian scatter. Used only for drawn sizes."
+validation = "unit test (1.008 at one Earth mass, continuity at both transitions, fitted exponents recovered from the function, classes, Venus/Neptune/Jupiter within the stated margins); mutations of an exponent caught"
+code = ["worldsim/astro/massradius.py", "worldsim/cosmos.py"]
+tests = ["tests/test_cosmos.py::TestRealism::test_mass_radius_relation_follows_the_published_table"]
+value_check = "compared with Table 1 of the full text on 2026-12-07"
 
 [[entry]]
 id = "ASTRO-KIN-01"
