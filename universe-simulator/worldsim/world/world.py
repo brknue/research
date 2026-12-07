@@ -13,6 +13,7 @@ Causal path implemented for every inhabitant:
 """
 from __future__ import annotations
 
+import collections
 import math
 
 from ..astro import sky
@@ -35,6 +36,9 @@ COAT_REFLECTANCE = {"light": 0.6, "dark": 0.1}
 BACKGROUND_REFLECTANCE = 0.25
 SKIN_REFLECTANCE = 0.3
 ID_CONFIDENCE = 0.6
+
+
+NAME_TOPICS = ("introduce_self", "ask_name", "ask_who")
 
 
 def _pair(a, b):
@@ -78,7 +82,8 @@ class World:
         self.counters = {"conv": 0, "fig": 0, "dec": 0, "act": 0, "obj": 0, "order": 0}
         self.orders: dict[str, dict] = {}
         self.gathering: dict | None = None
-        self.sign = dict(SC.SIGN)
+        self.newcomers = cfg["scenario"] == SC.NEWCOMERS_ID
+        self.sign = dict(SC.SIGN) if not self.newcomers else {"place": None, "text": ""}
         self._seed_people()
         self.manifest = json_native(self._manifest())   # a copy: later changes to the world do not edit the record
         self.log.add(self.t, "world_seeded", data={"manifest_digest": key_hash(str(sorted(self.cfg.items())))})
@@ -125,18 +130,25 @@ class World:
                 "decisions": [], "visit_place_since": self.t, "last_seen": {},
             }
             if sp.get("glasses_power"):
-                gid = self._new_object("glasses", owner=sp["id"], maker=4, made_at=self.t - 3 * 365 * 1440,
+                gid = self._new_object("glasses", owner=sp["id"], maker=None if self.newcomers else 4,
+                                       made_at=self.t - 3 * 365 * 1440,
                                        powers=sp["glasses_power"], scratch=0.1, fit_error=0.0,
                                        material="ground glass in a horn frame")
                 self.people[sp["id"]]["glasses"] = gid
                 self.people[sp["id"]]["glasses_worn"] = True
         ids = sorted(self.people)
+        same_hh = lambda a, b: self.people[a]["household"] == self.people[b]["household"]
         for a in ids:
             for b in ids:
                 if a != b:
                     r = self.people[a]["mind"].r(b)
-                    r["familiarity"], r["affection"] = SC.DEFAULT_FAMILIARITY, SC.DEFAULT_AFFECTION
+                    if self.newcomers:     # SCEN-NEW-01: strangers outside the family, close within it
+                        r["familiarity"], r["affection"] = (0.95, 0.6) if same_hh(a, b) else (0.0, 0.0)
+                    else:
+                        r["familiarity"], r["affection"] = SC.DEFAULT_FAMILIARITY, SC.DEFAULT_AFFECTION
         for a, b, fam, aff in SC.RELATIONSHIPS:
+            if self.newcomers and not same_hh(a, b):
+                continue
             for x, y in ((a, b), (b, a)):
                 r = self.people[x]["mind"].r(y)
                 r["familiarity"], r["affection"] = fam, aff
@@ -151,10 +163,12 @@ class World:
                 if qid != pid and m.r(qid)["familiarity"] >= 0.3:
                     m.believe(self.t, f"coat:{qid}", q["coat"], 0.8, "observed", note="seeded")
                     m.believe(self.t, f"role:{qid}", q["role"], 0.9, "told", note="seeded")
+                    m.believe(self.t, f"name:{qid}", q["name"], 1.0, "told", note="seeded")
             for eid, e in self.edges.items():
                 m.believe(self.t, f"edge:{eid}", {"open": e["open"], "steps": e["steps"]}, 0.9, "observed", note="seeded")
             m.believe(self.t, "well_low", False, 0.7, "observed", note="seeded")
-            m.knowledge["lens_making_exists"] = {"how": "seeded", "since": self.t}
+            if not self.newcomers or self.households[p["household"]]["id"] == "h4":
+                m.knowledge["lens_making_exists"] = {"how": "seeded", "since": self.t}
         for pid in (1,):
             for q in self.people:
                 if q != pid and self.people[q]["mind"].r(pid)["familiarity"] >= 0.6:
@@ -183,11 +197,15 @@ class World:
                              "skills": p["mind"].skills, "coat": p["coat"]} for pid, p in sorted(self.people.items())},
             "relationships": SC.RELATIONSHIPS, "kin": {f"{a}-{b}": k for (a, b), k in SC.KIN.items()},
             "objects": self.objects, "households": self.households,
-            "seeded_knowledge": ["everyone knows the path network as it was at the start",
-                                 "familiar people know each other's usual coat and role",
-                                 "people who know Ana well know she is short-sighted and wears glasses",
-                                 "everyone knows lens making exists (Dara's craft)",
-                                 "weekly hall gathering custom (every 7th day, 18:00)"],
+            "seeded_knowledge": (["everyone knows the path network as it was at the start (they surveyed the site)",
+                                  "only family members know each other: names, coats and past trades",
+                                  "Dara's household knows lens making exists",
+                                  "no gathering custom and no sign"] if self.newcomers else
+                                 ["everyone knows the path network as it was at the start",
+                                  "familiar people know each other's name, usual coat and role",
+                                  "people who know Ana well know she is short-sighted and wears glasses",
+                                  "everyone knows lens making exists (Dara's craft)",
+                                  "weekly hall gathering custom (every 7th day, 18:00)"]),
             "seeded_materials": {"workshop_glass_blanks": 3},
             "not_seeded": ["no planned encounters, couples, illnesses or conflicts",
                            "illness can enter only through the documented import rate (ordinary runs) "
@@ -203,7 +221,8 @@ class World:
             self.sched.schedule(self.t + pid % 5, PRIO_AGENT, "decide", {"p": pid})
             self.sched.schedule(self.t + BODY_TICK_MIN, PRIO_BODY, "body", {"p": pid})
             self.sched.schedule(self.t + 1 + pid % GLANCE_MIN, PRIO_PERCEPT, "glance", {"p": pid})
-        self._schedule_gathering(self.t)
+        if not self.newcomers:
+            self._schedule_gathering(self.t)
 
     def _schedule_gathering(self, after: int):
         day = after // 1440
@@ -299,6 +318,7 @@ class World:
                 c["fluct"] = round(0.7 * c["fluct"] + self._draw(f"body{pid}", lambda s: s.gauss(0, 0.8)), 4)
             p["body"].age_years += 1 / 365.0
             p["mind"].relax_resentment(self.t, 1.0)
+            self._update_role_label(p)
         # Rules: SIM-LOG-01. Keep only a recent window of events in memory, so memory and save size
         # stay bounded however long the world runs. On a fixed simulated-time schedule, so the world's
         # state never depends on when it is observed or saved.
@@ -576,7 +596,7 @@ class World:
                 h = self.places[place]["half"]
                 p["pos"] = [max(-h, min(h, p["pos"][0] + st.gauss(0, 3))), max(-h, min(h, p["pos"][1] + st.gauss(0, 3)))]
             self.save_rng(f"move{p['id']}", st)
-        if place == self.sign["place"]:
+        if self.sign["place"] and place == self.sign["place"]:
             self._maybe_read_sign(p)
         for qid in self.at(place):
             if qid == p["id"]:
@@ -605,6 +625,9 @@ class World:
             if changed and place not in PUBLIC and w["level"] == "identified":
                 p["last_seen"][str(best)] = self.t
                 changed = False
+            if w["level"] != "identified" and per["appearance"] and place in PUBLIC and \
+                    p["mind"].r(qid)["familiarity"] < SC.STRANGER_FAMILIARITY and per["dist_m"] <= SC.STRANGER_NOTICE_M:
+                self._meet_stranger(p, q, w, per)
             if changed and w["level"] != "identified" and not (best is not None and p["mind"].r(best)["affection"] >= 0.25):
                 changed = False   # unremarkable figure: stays in working memory only
             if changed:
@@ -627,6 +650,7 @@ class World:
                                          about=[best] if best else [])
                 if best and w["level"] == "identified":
                     p["last_seen"][str(best)] = self.t
+                    self._observe_work(p, self.people[best], eid)
                     p["mind"].believe(self.t, f"seen:{best}", {"place": place, "t": self.t}, id_conf, "observed", [eid])
                     if self.people[best]["glasses_worn"] and self.people[best]["glasses"]:
                         if not p["mind"].belief(f"eyesight:{best}"):
@@ -638,6 +662,15 @@ class World:
                 self._social_after_percept(p, q, w, per, w.get("event"))
         if place in PUBLIC:
             self._resolve_expectations(p)
+
+    def _observe_work(self, p, q, eid):
+        """Seeing someone at a craft is how others come to think of them as its maker (SOC-WORK-01)."""
+        a = q["act"] or {}
+        if a.get("kind") not in ("work", "harvest"):
+            return
+        label = SC.CRAFTS[self._craft_of(a) if a["kind"] == "work" else "gardening"]["label"]
+        if (p["mind"].belief(f"role:{q['id']}") or {}).get("value") != label:
+            p["mind"].believe(self.t, f"role:{q['id']}", label, 0.7, "observed", [eid], note="seen at work")
 
     def _maybe_read_sign(self, p):
         if p["mind"].knowledge.get("sign_gathering"):
@@ -685,7 +718,7 @@ class World:
             u_wait = 0.35 + 0.25 * (1 - tr["extraversion"]) + 0.5 * r["resentment"]
             opts = [("greet", u_greet, {"affection": r["affection"], "resentment": r["resentment"], "busy": self._busy(p)}),
                     ("wait_to_be_greeted", u_wait, {"shyness": 1 - tr["extraversion"]})]
-            i, rec = self.choose(p, f"recognised {q['name']} nearby", opts, {"percept_event": percept_eid}, temp=0.12)
+            i, rec = self.choose(p, f"recognised {self.called(p, q)} nearby", opts, {"percept_event": percept_eid}, temp=0.12)
             if opts[i][0] == "greet":
                 self.greet(p, q, percept_eid, rec)
             elif r["affection"] >= 0.4 and per["dist_m"] <= 25:
@@ -701,11 +734,13 @@ class World:
             companion = next((c for c in self.at(p["place"]) if c != p["id"] and c != q["id"] and
                               self.dist(p, self.people[c]) < 4 and p["mind"].r(c)["affection"] > 0.2), None)
             opts = [("approach", 0.2 + 0.6 * r["affection"] - self._busy(p), {"candidate_affection": r["affection"]}),
-                    ("call_out", 0.05 + 0.4 * r["affection"] + 0.3 * tr["extraversion"] - 0.2, {"extraversion": tr["extraversion"]}),
                     ("walk_past", 0.35 + self._busy(p) + 0.2 * (1 - tr["extraversion"]), {"busy": self._busy(p)})]
+            if self.known_name(p, cand["id"]):     # calling out means calling their name (SOC-NAME-01)
+                opts.insert(1, ("call_out", 0.05 + 0.4 * r["affection"] + 0.3 * tr["extraversion"] - 0.2,
+                                {"extraversion": tr["extraversion"]}))
             if companion is not None:
                 opts.append(("ask_companion", 0.45, {"companion": companion}))
-            i, rec = self.choose(p, f"uncertain figure ({w['level']}), maybe {cand['name']}", opts,
+            i, rec = self.choose(p, f"uncertain figure ({w['level']}), maybe {self.called(p, cand)}", opts,
                                  {"percept_event": percept_eid, "id_conf": w["id_conf"], "candidate": cand["id"]})
             act = opts[i][0]
             eid = self.add_event("uncertain_figure_choice", [p["id"]], {
@@ -731,17 +766,19 @@ class World:
     def greet(self, p, q, percept_eid, rec=None) -> int:
         eff = "normal" if self.dist(p, q) < 8 else "raised"
         self.greeted[_pair(p["id"], q["id"])] = self.t
-        heard = self.emit_sound(p, "greeting", eff, to=None)
+        name_used = self.known_name(p, q["id"])
+        heard = self.emit_sound(p, "greeting", eff, {"name_used": name_used} if name_used else None, to=None)
         hq = next((h for h in heard if h["listener"] == q["id"]), None)
         q_knows = bool(hq and (hq["voice_identified"] or self._sees_identity(q, p))) or \
             (any(e.functional for e in q["body"].eyes) and self.perceive(q, p)["identified"])
         self.greeted[_pair(p["id"], q["id"])] = self.t
-        eid = self.add_event("greeted", [p["id"], q["id"]], {"by": p["id"], "to": q["id"], "effort": eff,
+        eid = self.add_event("greeted", [p["id"], q["id"]], {"by": p["id"], "to": q["id"], "effort": eff, "name_used": name_used,
                                                             "recipient_noticed": q_knows,
                                                             "hearing": hq["terms"] if hq else None},
                              [cause(percept_eid, "recorded", "greeter recognised the other")] if percept_eid is not None else [],
                              place=p["place"])
         p["mind"].adjust(self.t, q["id"], "familiarity", 0.01, eid, "greeted")
+        self._name_in_greeting(p, q, heard, eid)
         if q_knows:
             q["mind"].adjust(self.t, p["id"], "affection", 0.01, eid, "was greeted", saturating=True)
             q["mind"].remember(self.t, "greeted_by", {"who": p["id"]}, "observed", 0.9, event_id=eid, about=[p["id"]])
@@ -851,6 +888,163 @@ class World:
             m.goals.append({"kind": "raise_grievance", "with": q["id"], "about_event": eid, "since": self.t,
                             "event_t": ev["t"], "event_place": ev["place"]})
 
+    # ------------------------------------------------------------------ names (SOC-NAME-01)
+    def known_name(self, p, qid):
+        """The name p believes qid has, or None. It may be wrong (misheard or told wrongly)."""
+        return (p["mind"].belief(f"name:{qid}") or {}).get("value")
+
+    def called(self, p, q) -> str:
+        """How p would refer to q: the name p believes, or a description of what p can see."""
+        n = self.known_name(p, q["id"])
+        return n if n else f"a stranger in a {q['coat']} coat"
+
+    @staticmethod
+    def _near_miss(name, st) -> str:
+        """A name heard but not understood: one vowel taken for another (design)."""
+        vowels = "aeiou"
+        pos = [i for i, ch in enumerate(name) if ch.lower() in vowels]
+        if not pos:
+            return name + "a"
+        i = pos[st.randint(0, len(pos) - 1)]
+        alt = [v for v in vowels if v != name[i].lower()]
+        v = alt[st.randint(0, len(alt) - 1)]
+        return name[:i] + (v.upper() if name[i].isupper() else v) + name[i + 1:]
+
+    def _hear_name(self, li, who, said, h, eid, how):
+        """li hears that person `who` is called `said`. Understood: believed with the confidence of the way it was
+        heard; heard but not understood: a near miss kept with low confidence; not heard: nothing."""
+        if not h or not h.get("heard") or said is None or li["id"] == who:
+            return None
+        conf = {"self": SC.NAME_CONF_SELF, "told": SC.NAME_CONF_TOLD, "overheard": SC.NAME_CONF_OVERHEARD}[how]
+        old = li["mind"].belief(f"name:{who}")
+        if h.get("understood"):
+            value = said
+        elif old and old["confidence"] >= SC.NAME_CONF_MISHEARD:
+            return None             # a near miss would not replace what is believed: nothing to draw
+        else:
+            value = self._draw(f"perc{li['id']}", lambda st: self._near_miss(said, st))
+            conf = SC.NAME_CONF_MISHEARD
+        if old and old["value"] == value:
+            if conf <= old["confidence"]:
+                return None
+        elif old and conf <= old["confidence"]:
+            return None             # a different name needs a more certain source to replace the one believed
+        ev = self.add_event("learned_name", [li["id"], who], {"heard_as": value, "how": how, "understood": bool(h.get("understood")),
+                                                            "engine_truth": {"correct": value == self.people[who]["name"],
+                                                                             "visibility": "observer only"}},
+                            [cause(eid)], place=li["place"])
+        li["mind"].believe(self.t, f"name:{who}", value, conf, "heard" if how == "overheard" else "told", [ev],
+                           note={"self": "said by its owner", "told": "told by someone else", "overheard": "overheard"}[how])
+        return ev
+
+    def _name_topics(self, sp, li, c):
+        """Conversation topics about names that arise for the speaker now (SOC-NAME-01)."""
+        m, out, tr = sp["mind"], [], sp["traits"]
+        told = sp.setdefault("introduced_to", [])
+        if li["id"] not in told and m.r(li["id"])["familiarity"] < 0.3:
+            out.append(("introduce_self", 0.6 + 0.3 * tr["extraversion"], {"name": sp["name"]}))
+        nb = m.belief(f"name:{li['id']}")
+        if (not nb or nb["confidence"] < 0.6) and not c.setdefault("asked_name", {}).get(str(sp["id"])):
+            out.append(("ask_name", 0.5 + 0.2 * tr["extraversion"] + (0.2 if nb else 0.0), {}))
+        for x in self.at(c["place"]):
+            if x in (sp["id"], li["id"]) or self.known_name(sp, x):
+                continue
+            seen = any(self.figures.get(w["handle"]) == x and self.t - w["t"] <= 30 for w in m.working)
+            if seen and str(x) not in c.setdefault("asked_who", {}):
+                q = self.people[x]
+                out.append(("ask_who", 0.3 + 0.2 * tr["extraversion"], {"about": f"the person in the {q['coat']} coat",
+                                                                      "_x": x}))
+                break
+        return out
+
+    def _name_exchange(self, sp, li, topic, content, eid, c, h):
+        if topic == "introduce_self":
+            sp.setdefault("introduced_to", []).append(li["id"])
+            if h and h.get("heard"):
+                self._hear_name(li, sp["id"], content["name"], h, eid, "self")
+                for a, b in ((li, sp), (sp, li)):
+                    a["mind"].adjust(self.t, b["id"], "familiarity", SC.INTRO_FAMILIARITY_GAIN, eid, "introduced")
+        elif topic == "ask_name":
+            c.setdefault("asked_name", {})[str(sp["id"])] = True
+            if h and h.get("understood"):
+                back = self.emit_sound(li, "speech", "normal", {"name": li["name"]}, to=sp["id"])
+                hs = next((x for x in back if x["listener"] == sp["id"]), None)
+                reid = self.add_event("told_name", [li["id"], sp["id"]], {"name": li["name"]}, [cause(eid)], place=c["place"])
+                li.setdefault("introduced_to", []).append(sp["id"])
+                self._hear_name(sp, li["id"], li["name"], hs, reid, "self")
+                if hs and hs.get("heard"):
+                    for a, b in ((li, sp), (sp, li)):
+                        a["mind"].adjust(self.t, b["id"], "familiarity", SC.INTRO_FAMILIARITY_GAIN, reid, "introduced")
+        elif topic == "ask_who":
+            x = content.pop("_x")
+            c.setdefault("asked_who", {})[str(x)] = True
+            if not (h and h.get("understood")):
+                return
+            q = self.people[x]
+            answer = self.known_name(li, x) if self.perceive(li, q)["identified"] else None
+            if answer is None:
+                self.add_event("could_not_say_who", [li["id"], sp["id"]], {"about": content.get("about")}, [cause(eid)],
+                               place=c["place"])
+                return
+            back = self.emit_sound(li, "speech", "normal", {"name": answer}, to=sp["id"])
+            hs = next((y for y in back if y["listener"] == sp["id"]), None)
+            reid = self.add_event("said_who", [li["id"], sp["id"], x], {"name": answer}, [cause(eid)], place=c["place"])
+            self._hear_name(sp, x, answer, hs, reid, "told")
+
+    def _name_in_greeting(self, p, q, heard, eid):
+        """A greeting that uses a name: the person addressed corrects a wrong one, and bystanders who understood it
+        and can see whom it was for learn the name (right or wrong) as overheard."""
+        used = self.known_name(p, q["id"])
+        if not used:
+            return
+        hq = next((h for h in heard if h["listener"] == q["id"]), None)
+        if used != q["name"] and hq and hq.get("understood"):
+            back = self.emit_sound(q, "speech", "normal", {"name": q["name"]}, to=p["id"])
+            hp = next((x for x in back if x["listener"] == p["id"]), None)
+            ceid = self.add_event("name_corrected", [q["id"], p["id"]], {"was_called": used, "said": q["name"]}, [cause(eid)],
+                                  place=q["place"])
+            self._hear_name(p, q["id"], q["name"], hp, ceid, "self")
+        for h in heard:
+            b = self.people[h["listener"]]
+            if b["id"] in (p["id"], q["id"]) or not h.get("understood"):
+                continue
+            if any(e.functional for e in b["body"].eyes) and self.dist(b, q) <= SC.OVERHEAR_SEE_M:
+                self._hear_name(b, q["id"], used, h, eid, "overheard")
+
+    def _meet_stranger(self, p, q, w, per):
+        """Rules: SOC-NAME-01, SCEN-NEW-01. Someone p does not know is close by: p decides whether to go up and
+        greet them; the other decides whether to stop and talk. Each considers a given stranger once per visit."""
+        if p["act"] and p["act"]["kind"] in ("conversation", "sleep") or q["act"] and q["act"]["kind"] in ("conversation", "sleep"):
+            return
+        ck = f"s{q['id']}"
+        if p.setdefault("considered", {}).get(ck) == p["visit_place_since"] or self._greeted_recently(p["id"], q["id"]):
+            return
+        p["considered"][ck] = p["visit_place_since"]
+        tr = p["traits"]
+        acquainted = sum(1 for k, r in p["mind"].rel.items() if r["familiarity"] >= SC.STRANGER_FAMILIARITY)
+        opts = [("approach_stranger", 0.1 + 0.5 * tr["extraversion"] + 0.3 * (1 - acquainted / max(1, len(self.people) - 1))
+                 - self._busy(p), {"extraversion": tr["extraversion"], "people_known": acquainted}),
+                ("keep_to_self", 0.4 + 0.3 * (1 - tr["extraversion"]) + self._busy(p), {"busy": round(self._busy(p), 3)})]
+        i, rec = self.choose(p, f"{self.called(p, q)} is nearby", opts)
+        if opts[i][0] != "approach_stranger":
+            return
+        p["pos"] = self._beside(q["pos"], 1.2, p["place"])
+        self.greeted[_pair(p["id"], q["id"])] = self.t
+        heard = self.emit_sound(p, "greeting", "normal", to=q["id"])
+        hq = next((h for h in heard if h["listener"] == q["id"]), None)
+        eid = self.add_event("approached_stranger", [p["id"], q["id"]], {"decision": rec, "heard": bool(hq and hq["heard"])},
+                             place=p["place"])
+        if not (hq and hq["heard"]):
+            return
+        rq, tq = q["mind"].r(p["id"]), q["traits"]
+        opts_q = [("stop_to_talk", 0.2 + 0.4 * tq["extraversion"] + 0.2 * tq["agreeableness"] - self._busy(q), {}),
+                  ("excuse_self", 0.35 + self._busy(q) + 0.2 * (1 - tq["agreeableness"]) + 0.3 * q["felt"]["unwell"], {})]
+        j, recq = self.choose(q, f"{self.called(q, p)} comes up and greets me", opts_q)
+        if opts_q[j][0] == "excuse_self":
+            self.add_event("declined_talk", [q["id"], p["id"]], {"decision": recq, "stranger": True}, [cause(eid)], place=p["place"])
+            return
+        self.start_conversation([p["id"], q["id"]], eid)
+
     # ------------------------------------------------------------------ conversation
     def _maybe_converse(self, p, q, cause_eid):
         if p["act"] and p["act"]["kind"] == "conversation" or q["act"] and q["act"]["kind"] == "conversation":
@@ -862,12 +1056,12 @@ class World:
             any(g["kind"] == "raise_grievance" and g["with"] == p["id"] for g in q["mind"].goals)
         opts = [("propose_talk", 0.1 + rp["affection"] + 0.3 * p["traits"]["extraversion"] - self._busy(p) + (0.4 if has_agenda else 0), {}),
                 ("move_on", 0.45 + self._busy(p), {})]
-        i, rec = self.choose(p, f"after greeting {q['name']}", opts)
+        i, rec = self.choose(p, f"after greeting {self.called(p, q)}", opts)
         if opts[i][0] != "propose_talk":
             return
         opts_q = [("accept", 0.15 + rq["affection"] + 0.2 * q["traits"]["extraversion"] - self._busy(q) - 0.6 * rq["resentment"], {}),
                   ("decline", 0.4 + self._busy(q) + 0.3 * q["felt"]["unwell"], {"unwell": q["felt"]["unwell"]})]
-        j, recq = self.choose(q, f"{p['name']} wants to talk", opts_q)
+        j, recq = self.choose(q, f"{self.called(q, p)} wants to talk", opts_q)
         if opts_q[j][0] == "decline":
             eid = self.add_event("declined_talk", [q["id"], p["id"]], {"decision": recq}, [cause(cause_eid)], place=p["place"])
             p["mind"].remember(self.t, "declined", {"who": q["id"]}, "observed", 0.8, event_id=eid, about=[q["id"]])
@@ -917,9 +1111,11 @@ class World:
             "conv": cid, "topic": topic, "content": content, "understood": understood,
             "hearing": h["terms"] if h else None}, [cause(c["start_event"])], place=c["place"])
         speaker["mind"].adjust(self.t, listener["id"], "familiarity", 0.003, eid, "talked")
-        if understood:
+        if topic in NAME_TOPICS:
+            self._name_exchange(speaker, listener, topic, content, eid, c, h)
+        if understood and topic not in NAME_TOPICS:
             self._receive(listener, speaker, topic, content, eid, c)
-        else:
+        elif not understood:
             listener["mind"].remember(self.t, "missed_words", {"who": speaker["id"], "noise_db": round(self.noise(c["place"]), 1)},
                                       "heard", 0.6, event_id=eid, about=[speaker["id"]])
         for oid in self.at(c["place"]):
@@ -949,16 +1145,21 @@ class World:
         if news:
             cands.append(("news", 0.35, {"memory": news[-1]["id"], "kind": news[-1]["kind"], "content": news[-1]["content"]}))
         # Asked of someone the speaker believes can make lenses: the lens maker, or someone whose skill they trust.
-        believed_maker = li["role"] == "lens maker" or m.r(li["id"])["trust_skill"].get("lens_grinding", 0.0) >= SC.ORDER_SKILL_MIN
+        believed_maker = (m.belief(f"role:{li['id']}") or {}).get("value") == "lens maker" or \
+            m.r(li["id"])["trust_skill"].get("lens_grinding", 0.0) >= SC.ORDER_SKILL_MIN
         if sp["near_struggles"] >= 3 and believed_maker and li["mind"].skills.get("lens_grinding", 0.0) > 0.0 and \
                 not any(o["for"] == sp["id"] for o in self.orders.values()):
             cands.append(("request_lenses", 0.9, {}))
         u_learn = self._learn_interest(sp, li)
         if u_learn is not None:
             cands.append(("ask_to_learn", u_learn, {"craft": "lens_grinding"}))
+        cands.extend(self._name_topics(sp, li, c))
+        gift = self._gift_offer(sp, li)
+        if gift is not None:
+            cands.append(("offer_gift", gift[0], {"object": gift[1], "kind": self.objects[gift[1]]["kind"]}))
         cands.append(("small_talk", 0.3, {}))
         cands.append(("joke", 0.15 + 0.2 * sp["traits"]["extraversion"], {}))
-        i, _ = self.choose(sp, f"talking with {li['name']}", [(t, u, {}) for t, u, _ in cands], temp=0.2)
+        i, _ = self.choose(sp, f"talking with {self.called(sp, li)}", [(t, u, {}) for t, u, _ in cands], temp=0.2)
         topic = cands[i][0]
         content = {"topic": topic, **cands[i][2]}
         if topic == "grievance":
@@ -983,7 +1184,7 @@ class World:
                         "told", 0.6 * lm.r(sp["id"])["familiarity"] + 0.2, event_id=eid, about=[sp["id"]])
             if content["kind"] == "observed_edge":
                 ed = content["content"]
-                lm.believe(self.t, f"edge:{ed['edge']}", ed["state"], 0.6, "told", [eid], note=f"told by {sp['name']}")
+                lm.believe(self.t, f"edge:{ed['edge']}", ed["state"], 0.6, "told", [eid], note=f"told by {self.called(li, sp)}")
             if content["kind"] == "observed_well":
                 lm.believe(self.t, "well_low", content["content"]["low"], 0.6, "told", [eid])
         elif topic == "ask_health":
@@ -1007,6 +1208,9 @@ class World:
             self._apprentice_request(sp, li, eid)
         elif topic == "ask_for_food":
             self._food_request(sp, li, eid)
+        elif topic == "offer_gift":
+            self._gift_answer(sp, li, content, eid)
+
 
     def _offer_help(self, helper, person, cause_eid):
         hh = self.households[person["household"]]
@@ -1022,7 +1226,7 @@ class World:
         ru = helper["mind"].r(person["id"])
         opts = [("offer_water_help", 0.1 + ru["affection"] + 0.2 * helper["traits"]["agreeableness"] - self._busy(helper), {}),
                 ("no_offer", 0.45, {})]
-        i, rec = self.choose(helper, f"{person['name']} is unwell", opts)
+        i, rec = self.choose(helper, f"{self.called(helper, person)} is unwell", opts)
         if opts[i][0] != "offer_water_help":
             return
         eid = self.add_event("help_offered", [helper["id"], person["id"]], {"task": "fetch water", "decision": rec},
@@ -1030,7 +1234,7 @@ class World:
         rp = person["mind"].r(helper["id"])
         optsp = [("accept_help", 0.2 + person["felt"]["unwell"] + 0.3 * rp["affection"] - 0.3 * person["traits"]["independence"], {}),
                  ("decline_help", 0.35 + 0.3 * person["traits"]["independence"], {})]
-        j, recp = self.choose(person, f"{helper['name']} offers to fetch water", optsp)
+        j, recp = self.choose(person, f"{self.called(person, helper)} offers to fetch water", optsp)
         if optsp[j][0] == "accept_help":
             self._commit_help(helper, person, eid)
         else:
@@ -1040,7 +1244,7 @@ class World:
         ru = helper["mind"].r(person["id"])
         opts = [("agree", 0.15 + ru["affection"] + 0.2 * helper["traits"]["agreeableness"] + 0.3 * ru["gratitude"] - self._busy(helper), {}),
                 ("decline", 0.4 + self._busy(helper) + 0.3 * helper["felt"]["unwell"], {})]
-        i, rec = self.choose(helper, f"{person['name']} asks for water", opts)
+        i, rec = self.choose(helper, f"{self.called(helper, person)} asks for water", opts)
         eid = self.add_event("help_request_answer", [helper["id"], person["id"]], {"answer": opts[i][0], "decision": rec},
                              [cause(cause_eid)], place=helper["place"])
         if opts[i][0] == "agree":
@@ -1087,12 +1291,12 @@ class World:
             [cause(eid), cause(content["about_event"], "recorded", "the interpretation being discussed")], place=c["place"])
         if old:
             sp["mind"].believe(self.t, f"snub:{content['about_event']}", {"who": li["id"], "p_snub": new_p}, 0.7, "told", [reid],
-                               note=f"{li['name']} said: {explanation}")
+                               note=f"{self.called(sp, li)} said: {explanation}")
             delta = (old["value"]["p_snub"] - new_p) * 0.25
             if delta > 0:
                 sp["mind"].adjust(self.t, li["id"], "resentment", -delta, reid, "heard an explanation")
                 sp["mind"].adjust(self.t, li["id"], "affection", 0.02, reid, "talked it through", saturating=True)
-        li["mind"].remember(self.t, "learned", {"that": f"{sp['name']} felt ignored", "explained": explanation},
+        li["mind"].remember(self.t, "learned", {"that": f"{self.called(li, sp)} felt ignored", "explained": explanation},
                             "told", 0.8, salience=0.35, event_id=reid, about=[sp["id"]])
         li["mind"].believe(self.t, f"was_thought_ignoring:{sp['id']}", True, 0.8, "told", [reid])
         if explanation.startswith("saw someone") and li["glasses"]:
@@ -1332,6 +1536,15 @@ class World:
             return
         elif k == "deliver_food":
             self._food_delivered(p, a["data"])
+        elif k == "fetch_gift":
+            d = dict(a["data"])
+            o = self.objects.get(d["object"])
+            if not (o and o.get("owner") == p["id"] and o["condition"] == "intact"):
+                d["object"] = None      # no longer theirs to give: nothing to carry
+            self.start_activity(p, "deliver_gift", self.households[d["for_household"]]["home"], 3, d)
+            return
+        elif k == "deliver_gift":
+            self._gift_delivered(p, a["data"])
         elif k == "work":
             self._work_effects(p, a)
         elif k == "apprentice":
@@ -1341,6 +1554,10 @@ class World:
                        max(0.0, S.MARKET_STOCK_TARGET_KCAL - self.market_food_kcal))
             self.env["garden_kcal"] -= take
             self.market_food_kcal += take
+            # A session counts as well done when there was produce to carry or the market was already full;
+            # only an empty garden makes it a poor one (SOC-WORK-01, design).
+            room = S.MARKET_STOCK_TARGET_KCAL - (self.market_food_kcal - take)
+            self._practised(p, "gardening", 1.0 if room <= 0 or take > 0 else 0.0)
         elif k == "collect_food":
             take = min(self.market_food_kcal, 5000.0)
             self.market_food_kcal -= take
@@ -1373,18 +1590,76 @@ class World:
     def _apprentices_of(self, maker_id: int) -> list[int]:
         return [q for q in sorted(self.people) if self.people[q].get("apprentice_of") == maker_id]
 
-    def _work_effects(self, p, a):
+    def _craft_of(self, a) -> str:
+        d = a.get("data") or {}
+        if "craft" in d:
+            return d["craft"]
+        # Older saves and records named the person's trade instead of the craft.
+        return next((c for c, v in SC.CRAFTS.items() if v["label"] == d.get("role")), "storytelling")
+
+    def _held(self, pid, kind) -> int:
+        return sum(1 for o in self.objects.values() if o.get("owner") == pid and o["kind"] == kind and o["condition"] == "intact")
+
+    def _craft_options(self, p) -> list:
+        """Rules: SOC-WORK-01. Every craft the person could take up now, with the terms of its utility."""
+        m, opts = p["mind"], []
+        for c in sorted(SC.CRAFTS):
+            spec = SC.CRAFTS[c]
+            skill = m.skills.get(c, 0.0)
+            if spec.get("needs_method") and (skill <= 0.0 or p.get("apprentice_of") is not None):
+                continue      # nobody grinds lenses without having learned the method; apprentices go to lessons
+            like = p.setdefault("liking", {}).get(c, SC.LIKING_START)
+            terms = {"skill": round(skill, 4), "liking": round(like, 4)}
+            u = SC.WORK_W_SKILL * skill + SC.WORK_W_LIKING * (like - SC.LIKING_START)
+            if c == "gardening" and (m.belief("market_empty") or {}).get("value"):
+                u += SC.NEED_FOOD_GARDEN
+                terms["market_believed_empty"] = True
+            if c == "lens_grinding":
+                n = sum(1 for o in self.orders.values() if o["maker"] == p["id"] and not o.get("done"))
+                u += SC.NEED_PER_ORDER * min(2, n)
+                terms["open_orders"] = n
+            if spec.get("goods"):
+                held = self._held(p["id"], spec["goods"])
+                u -= SC.GOODS_SATURATION * max(0, held - SC.GOODS_KEEP)
+                terms["already_holding"] = held
+            opts.append((c, round(u, 6), terms))
+        return opts
+
+    def _choose_craft(self, p):
+        opts = self._craft_options(p)
+        i, rec = self.choose(p, "which work", opts)
+        return opts[i][0], rec
+
+    def _practised(self, p, craft, quality):
+        """After a session of a craft: its skill grows a little, the person's liking for it moves toward how the
+        session went, and the session counts toward the label others may come to use for them (SOC-WORK-01)."""
         m = p["mind"]
-        # Work keeps up the skills of one's own trade. A craft being learned as an apprentice grows only in its
-        # lessons, and teaching grows only by teaching (SKILL-LEARN-01).
-        learning = "lens_grinding" if p.get("apprentice_of") is not None else None
-        for sk in list(m.skills):
-            if sk == learning or (sk == "teaching" and "teach" not in p["role"]):
-                continue
-            m.skills[sk] = round(m.skills[sk] + 0.002 * (1 - m.skills[sk]), 5)
-        near_roles = {"carpenter": 0.0008, "potter": 0.001, "lens maker": 0.0004}
-        if p["role"] in near_roles:
-            r = self._near_task(p, near_roles[p["role"]], p["role"] != "potter")
+        s0 = m.skills.get(craft, 0.0)
+        m.skills[craft] = round(s0 + SC.SKILL_PRACTICE_GAIN * (1 - s0), 5)
+        company = any(q != p["id"] for q in self.at(p["place"]))
+        sat = 0.5 * min(1.0, quality) + 0.3 * (1.0 if company else 0.0) + 0.2 * m.skills.get(craft, 0.0)
+        like = p.setdefault("liking", {}).get(craft, SC.LIKING_START)
+        p["liking"][craft] = round(like + SC.LIKING_RATE * (sat - like), 5)
+        log = p.setdefault("work_log", {})
+        log[craft] = round(log.get(craft, 0.0) + 1.0, 4)
+
+    def _update_role_label(self, p):
+        log = p.get("work_log") or {}
+        for c in list(log):
+            log[c] = round(log[c] * SC.WORK_LOG_DECAY, 4)
+        if log:
+            c = max(sorted(log), key=lambda k: log[k])
+            if log[c] >= SC.ROLE_LABEL_MIN and SC.CRAFTS[c]["label"] != p["role"]:
+                old, p["role"] = p["role"], SC.CRAFTS[c]["label"]
+                self.add_event("role_label_changed", [p["id"]], {"from": old, "to": p["role"],
+                                                                 "sessions_recently": {k: round(v, 1) for k, v in sorted(log.items())}})
+
+    def _work_effects(self, p, a):
+        craft = self._craft_of(a)
+        spec = SC.CRAFTS[craft]
+        quality = 0.7       # design: crafts without a modelled near task count as an ordinary session
+        if spec.get("detail_m"):
+            r = self._near_task(p, spec["detail_m"], spec.get("lenses", True))
             quality = round(r["p"], 3)
             a["data"]["near_task_quality"] = quality
             if quality < 0.6:
@@ -1392,18 +1667,34 @@ class World:
                 eid = self.add_event("near_work_difficult", [p["id"]], {"quality": quality, "defocus_d": round(r.get("defocus_d", 0), 2),
                                                                        "lux": round(self.lux(p["place"]), 1)}, place=p["place"])
                 p["mind"].remember(self.t, "struggled", {"task": "close work", "quality": quality}, "felt", 0.8, event_id=eid)
-            if p["role"] == "lens maker":
-                # Teaching an apprentice in the workshop slows the maker's own orders (SKILL-LEARN-01).
-                teaching = any(self.people[q]["place"] == "workshop" and (self.people[q]["act"] or {}).get("kind") == "apprentice"
-                               for q in self._apprentices_of(p["id"]))
-                self._advance_orders(p, quality * (SC.TEACHING_COST if teaching else 1.0))
+        if craft == "lens_grinding":
+            # Teaching an apprentice in the workshop slows the maker's own orders (SKILL-LEARN-01).
+            teaching = any(self.people[q]["place"] == "workshop" and (self.people[q]["act"] or {}).get("kind") == "apprentice"
+                           for q in self._apprentices_of(p["id"]))
+            self._advance_orders(p, quality * (SC.TEACHING_COST if teaching else 1.0))
+        if spec.get("goods"):
+            self._make_goods(p, craft, spec["goods"], quality)
+        self._practised(p, craft, quality)
+
+    def _make_goods(self, p, craft, kind, quality):
+        skill = p["mind"].skills.get(craft, 0.0)
+        prog = p.setdefault("goods_progress", {})
+        prog[craft] = round(prog.get(craft, 0.0) + SC.GOODS_PROGRESS * (0.3 + 0.7 * skill) * quality * p["body"].hand_dexterity, 5)
+        if prog[craft] >= 1.0:
+            prog[craft] = round(prog[craft] - 1.0, 5)
+            oid = self._new_object(kind, owner=p["id"], maker=p["id"], made_at=self.t,
+                                   quality=round(skill * quality, 3), craft=craft)
+            self.add_event("made_item", [p["id"]], {"object": oid, "kind": kind, "quality": self.objects[oid]["quality"]},
+                           place=p["place"])
 
     # ------------------------------------------------------------------ learning a craft (SKILL-LEARN-01)
     def _learn_interest(self, sp, maker):
         """How much the speaker wants to ask this maker to teach lens making; None when it does not arise."""
-        if maker["role"] != "lens maker" or maker["mind"].skills.get("lens_grinding", 0.0) < SC.ORDER_SKILL_MIN:
+        believed = (sp["mind"].belief(f"role:{maker['id']}") or {}).get("value") == "lens maker" or \
+            sp["mind"].r(maker["id"])["trust_skill"].get("lens_grinding", 0.0) >= SC.ORDER_SKILL_MIN
+        if not believed or maker["mind"].skills.get("lens_grinding", 0.0) < SC.ORDER_SKILL_MIN:
             return None
-        if sp.get("apprentice_of") is not None or sp["role"] in ("lens maker", "child") or \
+        if sp.get("apprentice_of") is not None or \
                 sp["mind"].skills.get("lens_grinding", 0.0) >= SC.ORDER_SKILL_MIN:
             return None
         lo, hi = SC.ASK_TO_LEARN_AGE
@@ -1451,7 +1742,7 @@ class World:
                       "spare_kcal": spare}), decline]
         else:
             opts = [decline]
-        i, rec = self.choose(giver, f"{asker['name']} asks for food", opts)
+        i, rec = self.choose(giver, f"{self.called(giver, asker)} asks for food", opts)
         answer = opts[i][0]
         reid = self.add_event("food_request_answer", [giver["id"], asker["id"]],
                               {"answer": answer, "kcal": spare if answer == "share_food" else 0, "decision": rec}, [cause(eid)])
@@ -1480,6 +1771,68 @@ class World:
         q["mind"].remember(self.t, "helped_by", {"who": p["id"], "task": "food"}, "observed", 0.9, salience=0.4,
                            event_id=eid, about=[p["id"]])
 
+    # ------------------------------------------------------------------ gifts (SOC-GIFT-01)
+    def _spare_item(self, p):
+        """The item p would part with: of a kind they hold more than one of, the one most recently made."""
+        held = [o for o in self.objects.values() if o.get("owner") == p["id"] and o["condition"] == "intact"
+                and o["kind"] != "glasses"]
+        promised = {g["object"] for g in p["mind"].goals if g["kind"] == "give_item"}
+        by_kind = collections.Counter(o["kind"] for o in held)
+        spare = [o for o in held if by_kind[o["kind"]] > 1 and o["id"] not in promised]
+        return max(spare, key=lambda o: (o.get("made_at", 0), o["id"])) if spare else None
+
+    def _gift_offer(self, sp, li):
+        """Utility of offering li a spare item, and the item; None when nothing arises."""
+        if li["household"] == sp["household"] or any(g["kind"] == "give_item" and g["for"] == li["id"] for g in sp["mind"].goals):
+            return None
+        o = self._spare_item(sp)
+        if o is None or (sp["mind"].belief(f"gave:{li['id']}:{o['kind']}") or {}).get("value"):
+            return None
+        r = sp["mind"].r(li["id"])
+        u = SC.GIFT_BASE + SC.GIFT_W_AFFECTION * r["affection"] + SC.GIFT_W_GRATITUDE * r["gratitude"] + \
+            SC.GIFT_W_AGREEABLENESS * sp["traits"]["agreeableness"]
+        return round(u, 6), o["id"]
+
+    def _gift_answer(self, giver, rec_p, content, eid):
+        """The person offered a gift decides whether to accept it; the choice and its terms are recorded."""
+        o = self.objects[content["object"]]
+        r = rec_p["mind"].r(giver["id"])
+        holding = self._held(rec_p["id"], o["kind"])
+        opts = [("accept_gift", SC.ACCEPT_BASE + SC.ACCEPT_W_AFFECTION * r["affection"],
+                 {"affection": round(r["affection"], 3), "kind": o["kind"]}),
+                ("decline_gift", SC.DECLINE_BASE + SC.DECLINE_W_RESENTMENT * r["resentment"]
+                 + SC.DECLINE_W_HOLDING * max(0, holding - SC.GOODS_KEEP),
+                 {"resentment": round(r["resentment"], 3), "already_holding": holding})]
+        i, rec = self.choose(rec_p, f"{self.called(rec_p, giver)} offers me a {o['kind']}", opts)
+        reid = self.add_event("gift_answer", [rec_p["id"], giver["id"]], {"answer": opts[i][0], "object": o["id"],
+                                                                         "kind": o["kind"], "decision": rec}, [cause(eid)])
+        giver["mind"].believe(self.t, f"gave:{rec_p['id']}:{o['kind']}", True, 0.9, "told", [reid])
+        if opts[i][0] == "accept_gift":
+            giver["mind"].goals.append({"kind": "give_item", "for": rec_p["id"], "object": o["id"], "since": self.t, "cause": reid})
+            giver["mind"].adjust(self.t, rec_p["id"], "commitment", 0.05, reid, "promised a gift")
+            rec_p["mind"].believe(self.t, f"promise:{giver['id']}:gift", True, 0.8, "told", [reid])
+        else:
+            giver["mind"].remember(self.t, "declined", {"who": rec_p["id"], "offered": o["kind"]}, "told", 0.9,
+                                   salience=0.3, event_id=reid, about=[rec_p["id"]])
+
+    def _gift_delivered(self, p, d):
+        fp, oid = d["for_person"], d["object"]
+        q = self.people[fp]
+        p["mind"].goals = [g for g in p["mind"].goals if not (g["kind"] == "give_item" and g["for"] == fp)]
+        if oid is None:
+            eid = self.add_event("gift_failed", [p["id"], fp], {"reason": "the item was no longer theirs"}, place=p["place"])
+            q["mind"].record_promise(self.t, p["id"], False, eid, "did not bring the promised gift")
+            return
+        o = self.objects[oid]
+        o["owner"] = fp
+        o["history"].append({"t": self.t, "from": p["id"], "to": fp, "how": "gift"})
+        eid = self.add_event("gift_given", [p["id"], fp], {"object": oid, "kind": o["kind"]}, place=p["place"])
+        q["mind"].adjust(self.t, p["id"], "gratitude", SC.GIFT_GRATITUDE, eid, f"gave me a {o['kind']}")
+        q["mind"].adjust(self.t, p["id"], "affection", SC.GIFT_AFFECTION, eid, "gave me a gift", saturating=True)
+        q["mind"].record_promise(self.t, p["id"], True, eid, "kept promise")
+        q["mind"].remember(self.t, "given", {"who": p["id"], "what": o["kind"]}, "observed", 0.9, salience=0.4,
+                           event_id=eid, about=[p["id"]])
+
     def _apprentice_request(self, learner, maker, eid):
         """The maker decides whether to teach; the choice and its terms are recorded for the observer."""
         learner.setdefault("asked_to_learn", {})[str(maker["id"])] = self.t
@@ -1490,7 +1843,7 @@ class World:
         opts = [("take_apprentice", 0.2 + rm["affection"] + kin + 0.2 * maker["traits"]["agreeableness"] + 0.15 * min(2, open_orders)
                  - 0.5 * maker["felt"]["fatigue"], {"affection": round(rm["affection"], 3), "kin": bool(kin), "open_orders": open_orders}),
                 ("decline_apprentice", 0.45 + (1.5 if already else 0.0), {"already_teaching": already})]
-        i, rec = self.choose(maker, f"{learner['name']} asks to learn lens making", opts)
+        i, rec = self.choose(maker, f"{self.called(maker, learner)} asks to learn lens making", opts)
         reid = self.add_event("apprentice_answer", [maker["id"], learner["id"]],
                               {"answer": opts[i][0], "craft": "lens_grinding", "decision": rec}, [cause(eid)])
         if opts[i][0] == "take_apprentice":
@@ -1542,7 +1895,7 @@ class World:
         rm = maker["mind"].r(sp["id"])
         opts = [("accept_order", 0.4 + rm["affection"] + 0.2 * maker["traits"]["agreeableness"], {"blanks": self.workshop_blanks}),
                 ("decline_order", 0.3 + (1.0 if self.workshop_blanks <= 0 else 0.0), {})]
-        i, rec = self.choose(maker, f"{sp['name']} asks for lenses", opts)
+        i, rec = self.choose(maker, f"{self.called(maker, sp)} asks for lenses", opts)
         reid = self.add_event("lens_order_answer", [maker["id"], sp["id"]], {"answer": opts[i][0], "decision": rec,
                                                                               "blanks_available": self.workshop_blanks}, [cause(eid)])
         if opts[i][0] == "accept_order":
@@ -1676,12 +2029,16 @@ class World:
                 infeasible["fetch_water"] = "no route the person can use"
             else:
                 effort = (route["effort"] * 2 + route["steps"] * 0.05) / 40.0
-                u = (10 - hh["water_l"]) / 10 * 1.3 + (0.3 if p["role"] == "water carrier" else 0) - effort * (1 + 2 * unwell) - 0.6 * unwell
+                u = (10 - hh["water_l"]) / 10 * 1.3 + 0.5 * p["mind"].skills.get("water_carrying", 0.0) - effort * (1 + 2 * unwell) - 0.6 * unwell
                 opts.append(("fetch_water", u, {"jar_l": round(hh["water_l"], 1), "felt_effort": round(effort, 3), "source": src,
                                                 "unwell": unwell}))
         for g in list(p["mind"].goals):
             if g["kind"] == "help_water" and not night:
                 opts.append(("help_water", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"]}))
+                break
+        for g in p["mind"].goals:
+            if g["kind"] == "give_item" and not night:
+                opts.append(("give_item", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"], "object": g["object"]}))
                 break
         for g in p["mind"].goals:
             if g["kind"] == "give_food" and not night:
@@ -1697,8 +2054,9 @@ class World:
                          {"store_kcal": round(hh["food_kcal"]), "weak_from_hunger": weak,
                           "market_seen_empty_recently": empty_recent}))
         workday = (self.t // 1440) % 7 != 0
-        if workday and 8 <= hour < 16 and p["role"] not in ("child",):
-            opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain, {"role": p["role"]}))
+        if workday and 8 <= hour < 16:
+            # Rules: SOC-WORK-01. Whether to work now; which craft is a second, recorded choice (_choose_craft).
+            opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain, {}))
         if workday and 8 <= hour < 16 and p.get("apprentice_of") is not None:
             mk = p["apprentice_of"]
             opts.append(("learn_craft", 0.25 + 0.6 * tr["conscientiousness"] + 0.2 * p["mind"].r(mk)["affection"] - 1.2 * unwell - 0.5 * fat,
@@ -1721,7 +2079,8 @@ class World:
             if best_f is not None:
                 opts.append(("visit_friend", best_u, {"friend": best_f}))
         day = self.t // 1440
-        if day % SC.GATHERING_EVERY_DAYS == 0 and 17.2 <= hour < 18.3 and not self.gathering_attended(p):
+        # The gathering is a village custom; newcomers have none to go to (SCEN-NEW-01).
+        if not self.newcomers and day % SC.GATHERING_EVERY_DAYS == 0 and 17.2 <= hour < 18.3 and not self.gathering_attended(p):
             route = self.plan(p, "hall")
             if route is None:
                 infeasible["attend_gathering"] = "no usable route to the hall (as the person believes)"
@@ -1764,11 +2123,16 @@ class World:
             self.start_activity(p, "fetch_food_for", home, 5, {"for_person": q["id"], "for_household": q["household"],
                                                                "kcal": terms["kcal"]}, decision=rec)
         elif choice == "work":
-            place = p["work_place"]
-            if p["role"] == "gardener":
-                self.start_activity(p, "harvest", "garden", 120, decision=rec)
+            craft, rec2 = self._choose_craft(p)
+            if craft == "gardening":
+                self.start_activity(p, "harvest", "garden", 120, {"craft": craft}, decision=rec2)
             else:
-                self.start_activity(p, "work", place, 90, {"role": p["role"]}, decision=rec)
+                place = SC.CRAFTS[craft]["place"] or home
+                self.start_activity(p, "work", place, 90, {"craft": craft}, decision=rec2)
+        elif choice == "give_item":
+            q = self.people[terms["for"]]
+            self.start_activity(p, "fetch_gift", home, 5, {"for_person": q["id"], "for_household": q["household"],
+                                                           "object": terms["object"]}, decision=rec)
         elif choice == "learn_craft":
             self.start_activity(p, "apprentice", "workshop", 90, {"teacher": terms["teacher"], "craft": terms["craft"]}, decision=rec)
         elif choice == "market":
@@ -1835,5 +2199,6 @@ class World:
         for k in ("objects", "figures", "expectations", "convs", "greeted", "lamps", "households", "market_food_kcal",
                   "counters", "orders", "gathering", "sign", "manifest", "workshop_blanks"):
             setattr(w, k, d[k])
+        w.newcomers = w.cfg.get("scenario") == SC.NEWCOMERS_ID
         return w
 

@@ -127,6 +127,63 @@ SHARE_FRACTION = 0.3               # a giver offers this share of their househol
 SHARE_MAX_KCAL = 2000.0            # ...but no more than this
 SHARE_MIN_STOCK_KCAL = 1500.0      # below this store a household has nothing to spare
 
+# Free choice of work (SOC-WORK-01). Nobody is given a job: each working session the person chooses one of these
+# crafts from their own skill, how much they have come to like it, and what they believe is needed. The "role" shown
+# for a person is only a label for what they have done most lately. Place None means the person's own home.
+# All weights are design values.
+CRAFTS = {
+    "gardening": {"place": "garden", "label": "gardener"},
+    "pottery": {"place": None, "label": "potter", "detail_m": 0.001, "lenses": False, "goods": "pot"},
+    "carpentry": {"place": "workshop", "label": "carpenter", "detail_m": 0.0008, "goods": "wooden bowl"},
+    "lens_grinding": {"place": "workshop", "label": "lens maker", "detail_m": 0.0004, "needs_method": True},
+    "storytelling": {"place": "square", "label": "storyteller"},
+    "music": {"place": "hall", "label": "musician"},
+    "trading": {"place": "square", "label": "trader"},
+}
+WORK_W_SKILL = 0.6                  # utility per unit of skill in the craft
+WORK_W_LIKING = 0.6                 # utility per unit of liking above or below neutral
+LIKING_START = 0.5                  # neutral: nobody starts out liking or disliking a craft
+LIKING_RATE = 0.1                   # share of the gap to a session's satisfaction closed after each session
+SKILL_PRACTICE_GAIN = 0.002         # share of the gap to full skill closed by one session of the craft itself
+GOODS_PROGRESS = 0.25               # a session at full skill and quality makes this much of one item
+GOODS_KEEP = 3                      # holding more than this many of one's own product lowers the wish to make more
+GOODS_SATURATION = 0.3              # utility lost per item held beyond GOODS_KEEP
+NEED_FOOD_GARDEN = 0.5              # gardening is more wanted when the market is believed empty
+NEED_PER_ORDER = 0.3                # lens grinding is more wanted for each open order (at most two counted)
+WORK_LOG_DECAY = 0.97               # daily decay of the session count behind the "role" label
+ROLE_LABEL_MIN = 1.0                # sessions (decayed) needed before the label follows what the person does
+
+# Names (SOC-NAME-01). A person knows another's name only by being told it, hearing it said, or (in the seeded
+# village) from having lived together. A name heard but not understood is stored as a near miss, with low confidence.
+NAME_CONF_SELF = 0.9                # told by its owner, or corrected by its owner
+NAME_CONF_TOLD = 0.7                # told by someone else (who may be wrong)
+NAME_CONF_OVERHEARD = 0.5           # heard someone being addressed
+NAME_CONF_MISHEARD = 0.35           # heard but not understood: a near miss is kept
+INTRO_FAMILIARITY_GAIN = 0.15       # an introduction makes two people a little familiar (design)
+STRANGER_FAMILIARITY = 0.15         # below this a person does not recognise the other and treats them as a stranger
+STRANGER_NOTICE_M = 8.0             # strangers closer than this may be approached
+OVERHEAR_SEE_M = 10.0               # a bystander links an overheard name to the person addressed within this distance
+
+# The newcomers scenario (SCEN-NEW-01): the same people arrive as five families who have never met. Only family
+# members know each other; there is no gathering custom and no sign. Everything else (bodies, skills of their past,
+# the site and its paths) is as in riverbend.
+NEWCOMERS_ID = "newcomers-0.1"
+
+# Gifts (SOC-GIFT-01). Nobody is told to give: a person who holds more than one of a kind of thing may offer one
+# to someone of another household in conversation. Directions only: gratitude binds people and prompts giving back
+# (Algoe 2012), and favours tend to be returned (Fehr & Gaechter 2000). Every number is a design value.
+GIFT_BASE = -0.1                    # offering takes effort and parts with something
+GIFT_W_AFFECTION = 0.6
+GIFT_W_GRATITUDE = 0.6              # giving back to someone one is grateful to
+GIFT_W_AGREEABLENESS = 0.2
+ACCEPT_BASE = 0.4
+ACCEPT_W_AFFECTION = 0.5
+DECLINE_BASE = 0.2
+DECLINE_W_RESENTMENT = 0.8
+DECLINE_W_HOLDING = 0.3             # per item of that kind the recipient already holds beyond GOODS_KEEP
+GIFT_GRATITUDE = 0.15               # on receiving the gift
+GIFT_AFFECTION = 0.03
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,

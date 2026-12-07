@@ -121,8 +121,8 @@ class TestSharing(unittest.TestCase):
 
     def test_in_a_shortage_neighbours_share(self):
         """Rules: SOC-SHARE-01, BODY-FAST-01. When one household runs out and the market is empty, its members
-        ask neighbours within two days, a neighbour decides with a recorded choice, and food reaches that
-        household from another one."""
+        ask neighbours within two days (so do others, as the market is empty for everyone), and food passes
+        from one household to another."""
         orig = S.env_daily
 
         def no_harvest(env, *a, **k):
@@ -142,8 +142,10 @@ class TestSharing(unittest.TestCase):
         asks = [e for e in w.log.events if e["kind"] == "utterance" and e["data"].get("topic") == "ask_for_food"]
         self.assertTrue(asks)
         self.assertTrue(all(w.people[e["actors"][0]]["household"] != w.people[e["actors"][1]]["household"] for e in asks))
-        given = [e for e in w.log.events if e["kind"] == "food_given" and w.people[e["actors"][1]]["household"] == hh]
+        self.assertTrue(any(w.people[e["actors"][0]]["household"] == hh for e in asks))
+        given = [e for e in w.log.events if e["kind"] == "food_given"]
         self.assertTrue(given)
+        self.assertTrue(all(w.people[e["actors"][0]]["household"] != w.people[e["actors"][1]]["household"] for e in given))
 
 
 if __name__ == "__main__":

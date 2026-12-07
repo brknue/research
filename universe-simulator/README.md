@@ -3,7 +3,7 @@
 A first release of a persistent, research-linked simulator. It has two modes:
 
 * **Origins mode**: a bounded star-forming region (10,000 solar masses of gas). Stars form, live and die, planets receive their star's light, and the mass budget is checked every step. Life is a selectable hypothesis and is off by default.
-* **Inhabited mode**: the small river settlement of Riverbend on a temperate planet, by default around a Sun-like star, or around a star and on an orbit taken from an origins run (`--from-origins`). Ten people live there, each with their own body, senses, memories, beliefs, relationships and needs. Light comes from the star's position, the atmosphere and the clouds. People see and hear through modelled optics and acoustics, decide with what they know, and remember what they experienced.
+* **Inhabited mode**: the small river settlement of Riverbend on a temperate planet, by default around a Sun-like star, or around a star and on an orbit taken from an origins run (`--from-origins`). Ten people live there, each with their own body, senses, memories, beliefs, relationships and needs. Light comes from the star's position, the atmosphere and the clouds. People see and hear through modelled optics and acoustics, decide with what they know, and remember what they experienced. Nobody is given a job: what each person works at, whom they befriend and what they give away is their own recorded choice. With `--scenario newcomers` the same people start as strangers and learn each other's names.
 
 The core test case is a short-sighted person who fails to recognise a friend across the square at dusk. The light, the distance, her eyes and glasses, his greeting, and what he later thinks happened all come from the same mechanisms. No scripted event decides any of it.
 
@@ -116,6 +116,12 @@ python3 -m worldsim origins --seed 1 --myr 1000
 ```
 
 This runs origins mode.
+
+```bash
+python3 -m worldsim run --scenario newcomers
+```
+
+This starts a different beginning: the same ten people arrive as five families who have never met (`newcomers`; the default is the `riverbend` village). Nobody knows anyone outside their family. They notice strangers, choose whether to go up to them, introduce themselves, ask names, sometimes mishear them, and are corrected. Nobody is given a job in either scenario: each working session a person chooses a craft from their skill, how much they have come to like it and what they believe is needed, and people give spare things they made to others if they choose to. `headless` accepts `--scenario` too, and `python3 tools/newcomers_report.py --days 60` prints who has learned whose name, who has become fond of whom, and who has done what work.
 
 ```bash
 python3 -m worldsim headless --seed 1 --days 7 --from-origins 300

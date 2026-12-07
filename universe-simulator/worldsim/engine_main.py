@@ -123,6 +123,9 @@ def handle(engine, views, req, selftest_result):
         raise SystemExit(0)
 
 
+SCENARIOS = {"riverbend": "riverbend-0.1", "newcomers": "newcomers-0.1"}   # SCEN-SEED-01, SCEN-NEW-01
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
@@ -133,6 +136,7 @@ def main(argv=None):
     ap.add_argument("--no-guard", action="store_true")
     ap.add_argument("--from-origins-myr", type=float, default=None)
     ap.add_argument("--origins-seed", type=int, default=None)
+    ap.add_argument("--scenario", choices=SCENARIOS, default=None)
     a = ap.parse_args(argv)
     # Ctrl+C in the terminal reaches every process in it, this one included (on Windows always). The server
     # owns the lifecycle: on Ctrl+C it sends "shutdown", and this process saves and exits. Ignoring SIGINT
@@ -152,6 +156,8 @@ def main(argv=None):
         from .astro import bridge
         config = bridge.world_config(a.origins_seed if a.origins_seed is not None else a.seed,
                                      a.from_origins_myr, a.seed)
+    if a.scenario:
+        config = {**(config or {}), "scenario": SCENARIOS[a.scenario]}
     try:
         eng = Engine(a.data, a.run, a.seed, config)
     except (ValueError, OSError) as e:      # includes SaveError: a refusal, reported in one line

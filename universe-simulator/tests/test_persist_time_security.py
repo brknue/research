@@ -393,7 +393,7 @@ class TestIsolation(unittest.TestCase):
         """Rules: SEC-ACTIONS-01. Only typed in-world actions pass validation."""
         w = World(1)
         p = w.people[1]
-        A.validate({"type": "work", "place": "workshop", "minutes": 60, "data": {"role": "potter"}}, w, p)
+        A.validate({"type": "work", "place": "workshop", "minutes": 60, "data": {"craft": "pottery"}}, w, p)
         bad = [{"type": "open_socket", "place": "square", "minutes": 5},
                {"type": "work", "place": "square", "minutes": 5, "data": {"cmd": "ls"}},
                {"type": "work", "place": "square", "minutes": 0},

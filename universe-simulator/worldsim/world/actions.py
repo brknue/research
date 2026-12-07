@@ -9,22 +9,29 @@ stored as data and never interpreted (rule SEC-UTTER-01).
 from __future__ import annotations
 
 # Rules: SKILL-LEARN-01 adds the "apprentice" activity and the "ask_to_learn" topic; SOC-SHARE-01 adds
-# "fetch_food_for", "deliver_food" and the "ask_for_food" topic.
+# "fetch_food_for", "deliver_food" and the "ask_for_food" topic; SOC-WORK-01 makes "work" name a chosen craft;
+# SOC-NAME-01 adds the "introduce_self", "ask_name" and "ask_who" topics; SOC-GIFT-01 adds "offer_gift",
+# "fetch_gift" and "deliver_gift".
 ACTION_TYPES = {
     "sleep", "eat", "drink", "draw_water", "deliver_water", "collect_food", "harvest", "work", "market",
     "visit", "attend_gathering", "rest", "idle", "apprentice", "fetch_food_for", "deliver_food",
+    "fetch_gift", "deliver_gift",
 }
 ALLOWED_DATA = {
     "draw_water": {"source", "for_household", "for_person"},
     "deliver_water": {"amount", "for_household", "for_person"},
-    "work": {"role"},
+    "work": {"craft"},
+    "harvest": {"craft"},
     "apprentice": {"teacher", "craft"},
     "fetch_food_for": {"for_person", "for_household", "kcal"},
     "deliver_food": {"for_person", "for_household", "kcal"},
     "visit": {"friend"},
+    "fetch_gift": {"for_person", "for_household", "object"},
+    "deliver_gift": {"for_person", "for_household", "object"},
 }
 UTTERANCE_TOPICS = {"grievance", "ask_health", "mention_unwell", "ask_help_water", "news", "request_lenses", "ask_to_learn",
-                    "ask_for_food", "small_talk", "joke"}
+                    "ask_for_food", "small_talk", "joke", "introduce_self", "ask_name", "ask_who",
+                    "offer_gift"}
 MAX_TEXT = 500
 
 

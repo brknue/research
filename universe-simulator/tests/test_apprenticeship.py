@@ -10,7 +10,7 @@ ACT = {"data": {"craft": "lens_grinding", "teacher": 4}}
 def at_work(w, pid):
     p = w.people[pid]
     p["place"] = "workshop"
-    p["act"] = {"id": -1, "kind": "work", "data": {"role": p["role"]}}
+    p["act"] = {"id": -1, "kind": "work", "data": {"craft": "lens_grinding"}}
 
 
 def apprentice(w, learner=10, maker=4):
@@ -51,8 +51,8 @@ class TestApprenticeship(unittest.TestCase):
 
     def test_teaching_slows_the_makers_orders_and_own_work_does_not_teach_the_craft(self):
         """Rules: SKILL-LEARN-01. With an apprentice at a lesson in the workshop, the maker's progress on an order
-        is TEACHING_COST times what it is without one. The apprentice's own trade work keeps their trade skill up
-        but does not raise the craft they are learning."""
+        is TEACHING_COST times what it is without one. An apprentice cannot choose to grind lenses as work (they
+        go to lessons); work at another craft raises that craft only, not the one they are learning."""
         progress = []
         for with_apprentice in (False, True):
             w = World(1)
@@ -71,9 +71,12 @@ class TestApprenticeship(unittest.TestCase):
         learner, _ = apprentice(w)
         learner["mind"].skills["lens_grinding"] = 0.2
         carry = learner["mind"].skills["water_carrying"]
-        w._work_effects(learner, {"kind": "work", "data": {"role": learner["role"]}})
+        self.assertNotIn("lens_grinding", [c for c, _, _ in w._craft_options(learner)])
+        trade0 = learner["mind"].skills.get("trading", 0.0)
+        w._work_effects(learner, {"kind": "work", "data": {"craft": "trading"}})
         self.assertEqual(learner["mind"].skills["lens_grinding"], 0.2)
-        self.assertGreater(learner["mind"].skills["water_carrying"], carry)
+        self.assertEqual(learner["mind"].skills["water_carrying"], carry)
+        self.assertGreater(learner["mind"].skills["trading"], trade0)
 
     def test_asking_records_the_makers_choice_and_the_apprenticeship_survives_a_save(self):
         """Rules: SKILL-LEARN-01. Only someone of the asking age who is not a maker or child asks; the maker's

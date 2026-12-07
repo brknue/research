@@ -70,6 +70,30 @@ supports = "Food transfers between households are explained by several models at
 support_check = "Crossref metadata matches (2026-12-07). The full text was not read (no open copy found on a reachable host); the summary is from prior knowledge of the review and is recorded as a gap."
 
 [[source]]
+id = "SRC-MCWEENY-1987"
+citation = "McWeeny, K. H., Young, A. W., Hay, D. C. & Ellis, A. W. (1987). Putting names to faces. British Journal of Psychology 78, 143-149."
+doi = "10.1111/j.2044-8295.1987.tb02235.x"
+kind = "experiment (learning names and occupations for faces)"
+supports = "People find it harder to learn a word as a person's name than the same word as their occupation. Cited only for a limitation: the model learns a name at one hearing and never forgets it."
+support_check = "Crossref metadata matches (2026-12-07). The full text was not read; the finding is stated from prior knowledge and used for no number."
+
+[[source]]
+id = "SRC-ALGOE-2012"
+citation = "Algoe, S. B. (2012). Find, remind, and bind: The functions of gratitude in everyday relationships. Social and Personality Psychology Compass 6(6), 455-469."
+doi = "10.1111/j.1751-9004.2012.00439.x"
+kind = "review (gratitude in relationships)"
+supports = "Gratitude toward someone who did something for us draws us closer to them and makes responsive giving back more likely. Used only for directions: a gift raises the recipient's gratitude and affection, and gratitude raises the wish to give to that person."
+support_check = "Crossref metadata matches (2026-12-07). Full text not read; stated from prior knowledge; no number taken."
+
+[[source]]
+id = "SRC-FEHR-2000"
+citation = "Fehr, E. & Gaechter, S. (2000). Fairness and retaliation: The economics of reciprocity. Journal of Economic Perspectives 14(3), 159-182."
+doi = "10.1257/jep.14.3.159"
+kind = "review (experimental economics of reciprocity)"
+supports = "Many people return kindness with kindness even at a cost to themselves, beyond what self-interest predicts. Used only for the direction of the gratitude term in offering a gift."
+support_check = "Crossref metadata matches (2026-12-07). Full text not read; stated from prior knowledge; no number taken."
+
+[[source]]
 id = "SRC-HEATHCOTE-2000"
 citation = "Heathcote, A., Brown, S., Mewhort, D. J. K. (2000). The power law repealed: The case for an exponential law of practice. Psychonomic Bulletin & Review 7, 185-207."
 doi = "10.3758/BF03212979"
@@ -1885,6 +1909,78 @@ uncertainty = "Weights and amounts are not calibrated. Sharing between members o
 validation = "unit tests (who asks and when; the giver's recorded options and terms, with kin and gratitude raising the share utility by their weights; nothing to spare leaves only declining; food conserved between the two stores; gratitude and a kept promise on delivery, a broken one when the store ran out); a two-day shortage of one household in seed 1 leads to requests and food reaching it; eleven mutations caught. Registered 90-day runs (8 seeds) are unchanged: no shortage deep enough for a request occurred in them."
 code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
 tests = ["tests/test_sharing.py::TestSharing::test_who_asks", "tests/test_sharing.py::TestSharing::test_the_givers_choice_is_recorded_with_its_terms", "tests/test_sharing.py::TestSharing::test_food_is_carried_over_and_the_promise_judged", "tests/test_sharing.py::TestSharing::test_in_a_shortage_neighbours_share"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "SOC-WORK-01"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "Nobody is given a job. Each working session a person chooses which craft to do from their own skill, how much they have come to like it, and what they believe is needed; what others call them is a label that follows what they have done most lately and that others learn by seeing them at work."
+mechanism = "Whether to work at all is the existing work option (conscientiousness, illness, fatigue, pain). Which craft is a second recorded decision over gardening, pottery, carpentry, lens grinding (only with the method learned, and not by an apprentice), storytelling, music and trading: utility = 0.6 x skill + 0.6 x (liking - 0.5) + needs (gardening +0.5 when the market is believed empty; lens grinding +0.3 per open order, two at most; pottery and carpentry -0.3 per item of their product held beyond three). A session raises that craft's skill by 0.002 of the gap and moves liking 0.1 of the way to the session's satisfaction (0.5 x quality + 0.3 if anyone else is there + 0.2 x skill; quality is the near-work vision result for close crafts, 0.7 for others, and for gardening 1 unless the garden was empty). Pottery and carpentry accumulate progress (0.25 x (0.3 + 0.7 skill) x quality x dexterity per session) and make a pot or a wooden bowl owned by its maker. Sessions per craft decay by 0.97 a day; the label follows the largest once it reaches one session. Seeing someone at a craft makes the observer believe that label."
+scale = "individual, sessions of 90-120 minutes"
+parameters = ["skill weight 0.6, liking weight 0.6, neutral liking 0.5 (design)", "liking rate 0.1, skill gain 0.002 of the gap per session (design)", "needs: market empty +0.5, +0.3 per open lens order, -0.3 per item beyond three (design)", "goods progress 0.25 per full-quality session (design)", "label decay 0.97 a day, threshold one session (design)"]
+sources = []
+evidence_quality = "none: no source was consulted on how people choose or come to like work; every value is design"
+population_context = "a small settlement without money or a market for goods"
+uncertainty = "Gap: no source on occupational choice or on how liking for an activity develops. People start with the skills of their past (seeded), so they mostly keep their old trades; liking starts neutral for everyone. Goods have no use yet beyond being owned (and given, SOC-GIFT-01); with nobody to take them, makers stop when they hold enough, which in runs moves them to gardening. Children may work like anyone else. Storytelling, music and trading sessions have no effect beyond skill and liking."
+validation = "unit tests (the open crafts and each utility term with its weight; the recorded choice; a session raises only its own skill and moves liking as stated; pottery makes pots owned by their maker; the label changes only from the person's own sessions; seeing someone at work sets the observer's belief; in two weeks of seed 1 every work session follows a recorded 'which work' choice and the lens maker mostly grinds lenses; state survives a save). Mutations and runs recorded in STATUS."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
+tests = ["tests/test_free_work.py::TestFreeWork::test_the_choice_is_recorded_with_skill_liking_and_need", "tests/test_free_work.py::TestFreeWork::test_a_session_moves_skill_liking_and_makes_goods", "tests/test_free_work.py::TestFreeWork::test_the_label_follows_what_people_do_and_others_learn_it_by_seeing", "tests/test_free_work.py::TestFreeWork::test_in_a_running_world_work_is_chosen_not_given", "tests/test_gifts.py::TestGifts::test_in_a_running_world_things_change_hands_only_as_gifts"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "SOC-NAME-01"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "A person knows someone's name only by being told it by its owner or someone else, by overhearing it used, or (in the seeded village) from having lived together. Names can be misheard, passed on wrongly and corrected; people who do not know each other's names treat each other as strangers and may approach them."
+mechanism = "Beliefs name:<person>. Conversation topics: introduce_self (when not yet introduced and not familiar), ask_name (when the name is unknown or uncertain; the owner answers), ask_who (about someone present and seen whose name is unknown; the listener answers with what they believe, if they recognise the person). Each spoken name passes through the hearing model: understood, it is believed with confidence 0.9 from its owner, 0.7 from someone else, 0.5 overheard; heard but not understood, a near miss (one vowel changed) is kept at 0.35; not heard, nothing. A different name replaces a belief only from a more certain source. A greeting uses the name the greeter believes: the person addressed corrects a wrong one, and bystanders who understood it and are within 10 m of the person addressed learn the name used, right or wrong. Calling out to an uncertain figure is possible only with their name. An introduction or answer adds 0.15 familiarity both ways. Someone seen within 8 m in a public place whom the person does not recognise (familiarity below 0.15) is a stranger: approaching is a recorded choice (extraversion, how few people they know, busyness), and the other chooses whether to stop and talk."
+scale = "individual"
+parameters = ["confidences 0.9 / 0.7 / 0.5 / 0.35 (design)", "introduction familiarity +0.15 (design)", "stranger below familiarity 0.15, noticed within 8 m (design)", "overhearing needs sight within 10 m (design)"]
+sources = ["SRC-MCWEENY-1987"]
+evidence_quality = "none for the values (design); the one source is cited for a limitation only"
+population_context = "a small settlement; names are single given names, all different"
+uncertainty = "Names are learned at one understood hearing and never forgotten, whereas people often fail to learn new names (McWeeny et al. 1987). A near miss changes one vowel; real mishearings are more varied. Blind people do not learn names by overhearing (it needs sight of the person addressed), though they do by being told. People cannot yet name places, children or things; every person arrives with a name."
+validation = "unit tests (who knows which names at the start in both scenarios; hearing a name understood, misunderstood or not at all, and when a belief is replaced; introductions, asking and asking who, including passing on a wrong name; correction of a wrong name and overhearing within sight; calling out needs the name; in a week of the newcomers scenario strangers approach by recorded choice and learn names across families, and all of it survives a save); mutations recorded in STATUS. In the village scenario the 3-week event sequence of seed 1 is unchanged except for the name used in greetings."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py", "worldsim/views.py"]
+tests = ["tests/test_names.py::TestNames::test_who_knows_whose_name_at_the_start", "tests/test_names.py::TestNames::test_hearing_a_name", "tests/test_names.py::TestNames::test_introductions_and_asking", "tests/test_names.py::TestNames::test_a_wrong_name_is_corrected_and_names_are_overheard", "tests/test_names.py::TestNames::test_calling_out_needs_the_name", "tests/test_names.py::TestNames::test_strangers_meet_and_learn_names"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "SCEN-NEW-01"
+domain = "scenario"
+claim_type = "design"
+status = "implemented"
+claim = "The newcomers scenario starts the same ten people as five families who have just arrived and have never met: only family members know each other. There is no gathering custom and no sign; who becomes friends, who learns whose name and what anyone does for work is left to what they choose."
+mechanism = "Selected with --scenario newcomers (run and headless). Within a household: familiarity 0.95, affection 0.6 (or the seeded value for listed pairs), names, coats and past trades known; across households: familiarity and affection 0 and nothing known. Everyone knows the paths (they surveyed the site). Only Dara's household knows lens making exists. Ana's glasses have no known maker. The gathering is not scheduled. Bodies, skills from their past, homes and the site are as in riverbend."
+scale = "settlement"
+parameters = ["family familiarity 0.95, affection 0.6 (assumption)"]
+sources = []
+evidence_quality = "assumption, stated in the run manifest"
+population_context = "a settlement founded by strangers"
+uncertainty = "Families and homes are still given, as are the skills each person brings. Nobody arrives or is born later."
+validation = "unit tests (who knows whom and which names at the start; no gathering or sign; the manifest records it; strangers meet in the first week)."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/engine_main.py"]
+tests = ["tests/test_names.py::TestNames::test_who_knows_whose_name_at_the_start", "tests/test_names.py::TestNames::test_strangers_meet_and_learn_names"]
+value_check = "not applicable (assumption)"
+
+[[entry]]
+id = "SOC-GIFT-01"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "People give things they own to people of other households by their own choice, the recipient decides whether to accept, and a gift received is answered with gratitude and some fondness, which in turn makes giving back more likely."
+mechanism = "Conversation topic offer_gift, available when the speaker holds more than one item of a kind (other than glasses; the newest is offered), has not offered that kind to the listener before, and has no gift to them still promised. Utility = -0.1 + 0.6 x affection + 0.6 x gratitude + 0.2 x agreeableness. The listener chooses accept_gift (0.4 + 0.5 x affection) or decline_gift (0.2 + 0.8 x resentment + 0.3 per item of that kind already held beyond three), recorded with its terms. Accepting is a promise: the giver later chooses to fetch the item from home and carry it over (as for food, SOC-SHARE-01). On arrival the item changes owner, its history records the gift, and the recipient gains gratitude 0.15 and affection 0.03 and records a kept promise; if the item is no longer the giver's, nothing changes hands and the promise is recorded as broken. Declining is remembered by the giver."
+scale = "individual"
+parameters = ["offer weights -0.1, 0.6, 0.6, 0.2 (design)", "accept 0.4 + 0.5 affection; decline 0.2 + 0.8 resentment + 0.3 per extra item (design)", "gratitude +0.15, affection +0.03 on receiving (design)"]
+sources = ["SRC-ALGOE-2012", "SRC-FEHR-2000", "SRC-GURVEN-2004"]
+evidence_quality = "low: directions from reviews not read in full; all numbers are design"
+population_context = "a small settlement without money"
+uncertainty = "Goods have no use yet beyond being owned and given; their value to the recipient is not modelled. People do not ask for things, trade or keep accounts. Only goods made in the settlement (pots, wooden bowls) and food (SOC-SHARE-01) change hands. The giver does not know what the recipient already holds; the recipient does."
+validation = "unit tests (which item is offered and to whom; the offer utility and its gratitude term; the recipient's recorded choice with each term; a promise becomes the giver's goal; the item changes owner with its history, gratitude, affection and a kept promise, or the promise is broken if it is gone; in 40 days of seed 1 every item that changed hands did so by a recorded gift and ownership survives a save); mutations and runs recorded in STATUS."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
+tests = ["tests/test_gifts.py::TestGifts::test_who_offers_what", "tests/test_gifts.py::TestGifts::test_the_recipients_choice_is_recorded", "tests/test_gifts.py::TestGifts::test_the_gift_is_carried_over_or_the_promise_broken", "tests/test_gifts.py::TestGifts::test_in_a_running_world_things_change_hands_only_as_gifts"]
 value_check = "not applicable (design values)"
 
 [[entry]]

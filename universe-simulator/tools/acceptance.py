@@ -254,9 +254,10 @@ def demo_b():
     wet_after = S.plan_route(dara["home"], "hall", w.edges, mob_d, True, 0, 1.0)
 
     # Integration: run the world through the next gathering evening with and without Dara having been told.
-    def through_gathering(told: bool):
+    def through_gathering(told: bool, levelled: bool = True):
         x = World(1)
-        x.apply_intervention({"kind": "set_edge", "edge": "hall_side_door", "steps": 0})
+        if levelled:
+            x.apply_intervention({"kind": "set_edge", "edge": "hall_side_door", "steps": 0})
         if told:
             e = x.add_event("controlled_told", [DARA], {"what": "side door levelled", "visibility": "engine"})
             x.people[DARA]["mind"].believe(x.t, "edge:hall_side_door", {"open": True, "steps": 0}, 0.8, "told", [e])
@@ -269,7 +270,11 @@ def demo_b():
                 and d["situation"] == "next activity"]
         first = decs[0] if decs else None
         trav = [e for e in evs if e["kind"] in ("travel_started", "arrived") and "hall" in json.dumps(e["data"])]
-        return {"told": told, "gathering_day": day,
+        # What she believed about the side door by the evening, and from whom: others can tell her too.
+        hist = [v for v in x.people[DARA]["mind"].beliefs.get("edge:hall_side_door", []) if v["t"] < day * 1440 + 17.2 * 60]
+        believes = bool(hist) and hist[-1]["value"]["steps"] == 0 and hist[-1]["value"]["open"]
+        return {"told": told, "levelled": levelled, "gathering_day": day, "believes_step_free_by_evening": believes,
+                "belief_source": hist[-1].get("note") or hist[-1]["source"] if hist else None,
                 "first_evening_decision": {"options": [(o["action"], o["utility"]) for o in first["options"]],
                                            "chosen": first["chosen"], "inputs": first["inputs"]} if first else None,
                 "attend_option_offered": any(o["action"] == "attend_gathering" for d in decs for o in d["options"]),
@@ -277,6 +282,7 @@ def demo_b():
                 "hall_travel_events": [(e["t"], e["kind"], e["data"]) for e in trav][:6]}
 
     run_untold, run_told = through_gathering(False), through_gathering(True)
+    run_unchanged = through_gathering(False, levelled=False)      # nobody can learn of a change that never happened
     ident_after = {"body_static": {k: v for k, v in dara["body"].to_dict().items()
                                    if k in ("age_years", "sex", "height_m", "eyes", "ears", "mobility", "hand_dexterity")},
                    "skills": dict(dara["mind"].skills), "name": dara["name"], "role": dara["role"]}
@@ -294,7 +300,10 @@ def demo_b():
         check("wet ground slows the same route (mud on the dirt road)", wet_after["time_s"] > true_after["time_s"]),
         check("condition, skills and identity unchanged by the environmental change", ident_before == ident_after),
         check("integration: the gathering option is offered only when she believes a route exists",
-              run_told["attend_option_offered"] and not run_untold["attend_option_offered"]),
+              run_told["attend_option_offered"] and not run_unchanged["attend_option_offered"] and
+              all(r["attend_option_offered"] == r["believes_step_free_by_evening"] for r in (run_told, run_untold, run_unchanged)),
+              {"untold_run_learned_it_anyway": run_untold["believes_step_free_by_evening"],
+               "untold_run_belief_source": run_untold["belief_source"]}),
     ]
     return {"label": "CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted)",
             "capabilities": {"Dara": mob_d, "Bo": mob_b}, "aid": "manual wheelchair (Mobility.mode='wheelchair')",
@@ -304,7 +313,7 @@ def demo_b():
                        "after_believed_before_told": None if believed_after is None else leg(believed_after),
                        "after_told": {"legs": leg(believed_told), "time_s": round(believed_told["time_s"])},
                        "after_true_wet": {"legs": leg(wet_after), "time_s": round(wet_after["time_s"])}},
-            "evening_runs": [run_untold, run_told], "checks": checks}
+            "evening_runs": [run_untold, run_told, run_unchanged], "checks": checks}
 
 
 # ----------------------------------------------------------------------------- C

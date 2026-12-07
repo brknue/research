@@ -77,6 +77,33 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
+## Free will in work, names and gifts (2026-12-07)
+
+Asked for: people who find out each other's names, give each other things, and are not assigned anything. Three rules and one scenario. All weights are design values; none is calibrated, and the register says so.
+
+* **Nobody is given a job (SOC-WORK-01).** Before, each person had a fixed role that decided their work. Now, when someone chooses to work, they make a second, recorded choice of craft:
+  * the options are gardening, pottery, carpentry, lens grinding (only with the method learned), storytelling, music and trading;
+  * each option's utility comes from their skill, how much they have come to like that craft, and what they believe is needed (an empty market, open lens orders, already holding plenty of their own goods);
+  * liking moves after each session toward how it went (quality of the close work, company, skill), so preferences come from experience, not from a setting;
+  * pottery and carpentry now make pots and wooden bowls, owned by their maker;
+  * the "role" shown for a person is only a label for what they have done most lately. Others learn it by seeing them at work, so in the newcomers scenario nobody knows at first who grinds lenses.
+  * Gap: no source was found or read on how people choose or come to like work.
+* **Names are learned (SOC-NAME-01).** A person knows a name only by being told it, overhearing it, or (in the village) from having lived together.
+  * Each spoken name passes through the hearing model. A name heard but not understood is kept as a near miss (one vowel changed) at low confidence.
+  * People introduce themselves, ask names, and ask who someone nearby is; the answer is whatever the other believes, so a wrong name can spread.
+  * Greetings use the name the greeter believes: the person addressed corrects a wrong one, and bystanders who understood and can see whom it was for learn it.
+  * Calling out to an uncertain figure needs their name.
+  * Decision records now describe others as the decider knows them ("a stranger in a light coat" until a name is learned).
+* **Newcomers scenario (SCEN-NEW-01), `--scenario newcomers`.** The same ten people arrive as five families who have never met. Only family members know each other; there is no gathering custom and no sign. A stranger seen close by in a public place is a recorded choice: go up to them or keep to oneself; the other chooses whether to stop and talk.
+* **Gifts (SOC-GIFT-01).** Someone holding more than one of a kind of thing may offer one to a person of another household. Offering rises with affection, gratitude and agreeableness; the recipient accepts or declines by a recorded choice; the giver later fetches it from home and carries it over. A received gift brings gratitude and some fondness, and gratitude makes giving back more likely. Directions follow Algoe (2012), Fehr & Gaechter (2000) and Gurven (2004), none read in full.
+* **Checks:** 18 new tests (`test_free_work.py`, `test_names.py`, `test_gifts.py`). 43 deliberate mutations; 7 at first survived and the tests were strengthened until each was caught (work 13, names 16, gifts 13, accessibility demo 1).
+* **Found and fixed by the checks:**
+  * In the newcomers scenario people were still offered the gathering, which does not exist there; fixed, and a test now checks it.
+  * Acceptance demo B ("the gathering option is offered only when she believes a route exists") failed. In its "not told" run, Bo noticed the levelled side door and told Dara that afternoon, so she rightly believed a route existed. The check now compares the option with what she believes, whoever told her, and gains a third run in which the door was never levelled; it catches offering the gathering without a route.
+  * The first registered long runs reported a determinism failure. The cause was editing the code while they ran: the re-run process loaded newer code. Re-checked directly: equal. The runs were then repeated with the code frozen.
+* **Village behaviour:** names do not change the riverbend scenario (seed 1's 3-week event sequence is identical apart from the name now recorded in greetings). Free work and gifts do change it, so the Linux determinism reference (`docs/runs/determinism_probe_linux.txt`) was regenerated; the maths fingerprint is unchanged. The Windows reference was made with the earlier code and needs a fresh run on Windows.
+* **Registered 90-day runs and newcomers runs:** results follow in the next commit.
+
 ## Sharing food in a shortage (2026-12-07)
 
 * **Rule (SOC-SHARE-01).** A person whose household store is low, and who believes the market is empty or is going hungry, can ask someone of another household for food.
@@ -386,6 +413,7 @@ After that:
 3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
 4. ~~Forget stale beliefs~~ (done 2026-12-07, MIND-BELIEF-02, for beliefs about single episodes). Beliefs about people and places are bounded by the number of people and paths, and are not forgotten.
 5. Sharing in a shortage: ~~asking neighbours for food~~ (done 2026-12-07, SOC-SHARE-01). Still open: the longer-term consequences of starvation (weight loss, illness, lower energy use); read the two hunger and dehydration sources in full.
+6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01). Still open: forgetting names, giving goods a use, asking for things and trade, naming places and children, births and newcomers arriving, and any source on how people choose work.
 
 ## Resume notes
 

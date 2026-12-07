@@ -62,6 +62,36 @@
    "year_match": true,
    "status": "ok"
   },
+  "SRC-MCWEENY-1987": {
+   "doi": "10.1111/j.2044-8295.1987.tb02235.x",
+   "crossref_title": "Putting names to faces",
+   "crossref_year": 1987,
+   "crossref_container": "British Journal of Psychology",
+   "first_author": "McWeeny",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ALGOE-2012": {
+   "doi": "10.1111/j.1751-9004.2012.00439.x",
+   "crossref_title": "Find, Remind, and Bind: The Functions of Gratitude in Everyday Relationships",
+   "crossref_year": 2012,
+   "crossref_container": "Social and Personality Psychology Compass",
+   "first_author": "Algoe",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-FEHR-2000": {
+   "doi": "10.1257/jep.14.3.159",
+   "crossref_title": "Fairness and Retaliation: The Economics of Reciprocity",
+   "crossref_year": 2000,
+   "crossref_container": "Journal of Economic Perspectives",
+   "first_author": "Fehr",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
   "SRC-HEATHCOTE-2000": {
    "doi": "10.3758/BF03212979",
    "crossref_title": "The power law repealed: The case for an exponential law of practice",

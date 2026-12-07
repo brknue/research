@@ -120,7 +120,13 @@ def person(w, pid: int) -> dict:
                           "trust_promises_mean": round(r["trust_promises"][0] / sum(r["trust_promises"]), 3)}
                           for k, r in sorted(m.rel.items(), key=lambda kv: int(kv[0]))},
         "memories": m.memories[-80:],
-        "beliefs": {k: v for k, v in m.beliefs.items() if not k.startswith(("edge:", "coat:", "role:"))},
+        "beliefs": {k: v for k, v in m.beliefs.items() if not k.startswith(("edge:", "coat:", "role:", "name:"))},
+        "names_known": {"label": "names this person believes (SOC-NAME-01); 'correct' is engine truth, hidden from them",
+                        **{w.people[int(k[5:])]["name"]: {"believed": h[-1]["value"], "confidence": h[-1]["confidence"],
+                                                         "source": h[-1].get("note", h[-1]["source"]),
+                                                         "correct": h[-1]["value"] == w.people[int(k[5:])]["name"]}
+                           for k, h in sorted(m.beliefs.items()) if k.startswith("name:")}},
+        "liking_for_work": p.get("liking", {}),
         "working_memory": m.working[-10:],
         "decisions": p["decisions"][-30:],
         "recent_events": w.log.for_actor(pid, limit=60),
@@ -217,6 +223,7 @@ ACTIVITY_WORDS = {
     "collect_food": "collecting food", "attend_gathering": "at the gathering", "help_water": "helping carry water",
     "visit": "visiting", "harvest": "harvesting", "market": "at the market", "idle": "idle",
     "apprentice": "learning a craft", "fetch_food_for": "fetching food to give", "deliver_food": "bringing food",
+    "fetch_gift": "fetching a gift", "deliver_gift": "bringing a gift",
 }
 
 

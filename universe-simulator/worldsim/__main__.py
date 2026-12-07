@@ -30,7 +30,8 @@ def cmd_run(a):
     origins = {"myr": a.from_origins, "seed": a.origins_seed if a.origins_seed is not None else a.seed} \
         if a.from_origins is not None else None
     try:
-        serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins, a.stop_on_stdin)
+        serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins, a.stop_on_stdin,
+              a.scenario)
     except RuntimeError as e:
         print(f"Could not start the observatory: {e}", flush=True)
         return 1
@@ -47,6 +48,9 @@ def cmd_headless(a):
         o, st = config["origins"], config["star_system"]
         origin = {"origins_seed": o["origins_seed"], "origins_myr": o["origins_t_myr"], "planet": o["planet"],
                   "star_mass_msun": round(st["star_mass_msun"], 3), "a_au": round(st["a_au"], 3)}
+    if a.scenario:
+        from .engine_main import SCENARIOS
+        config = {**(config or {}), "scenario": SCENARIOS[a.scenario]}
     w = World(a.seed, config)
     t0 = time.perf_counter()
     w.run_until(w.t + int(a.days * 1440))
@@ -91,6 +95,8 @@ def main():
                    help="take the star and planet from an origins run of this many Myr (planet chosen by --seed)")
     r.add_argument("--origins-seed", type=int, default=None, help="origins region seed (default: --seed)")
     r.add_argument("--run", default="default")
+    r.add_argument("--scenario", choices=("riverbend", "newcomers"), default=None,
+                   help="newcomers: five families who have never met (default: the riverbend village)")
     r.add_argument("--port", type=int, default=8765)
     r.add_argument("--no-sandbox", action="store_true")
     r.add_argument("--stop-on-stdin", action="store_true", help="stop and save when the line 'stop' arrives on stdin")
@@ -100,6 +106,7 @@ def main():
                    help="take the star and planet from an origins run of this many Myr (planet chosen by --seed)")
     h.add_argument("--origins-seed", type=int, default=None, help="origins region seed (default: --seed)")
     h.add_argument("--days", type=float, default=7)
+    h.add_argument("--scenario", choices=("riverbend", "newcomers"), default=None)
     sub.add_parser("reference")
     o = sub.add_parser("origins")
     o.add_argument("--seed", type=int, default=1)
