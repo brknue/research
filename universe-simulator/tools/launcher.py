@@ -126,6 +126,60 @@ def shown(cmd: list) -> str:
     return " ".join(["python"] + [c if re.fullmatch(r"[\w.:/\\-]+", c) else json.dumps(c) for c in cmd[1:]])
 
 
+# ------------------------------------------------------------------ existing runs
+def describe_run(name: str) -> dict | None:
+    """What an existing run was made with, from its manifest: the seed and, for a run from origins, the origins
+    time and seed. None if there is no such run."""
+    path = os.path.join(DATA, name, "manifest.json")
+    if not NAME_RE.match(name) or not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = json.load(f)
+        o = (m.get("config") or {}).get("origins")
+        return {"name": name, "seed": int(m.get("seed", 1)),
+                "origins": {"myr": float(o["origins_t_myr"]), "seed": int(o["origins_seed"])} if o else None}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"name": name, "seed": None, "origins": None, "unreadable": True}
+
+
+def free_name(base: str) -> str:
+    name, i = base, 2
+    while os.path.exists(os.path.join(DATA, name)):
+        name, i = f"{base}-{i}", i + 1
+    return name
+
+
+def preflight(params: dict) -> str | None:
+    """Explain, before starting, why an existing run would refuse the requested setup (the engine never replaces
+    a world's history). Returns a note for the output when the run will simply continue, else None."""
+    run = _name(params)
+    have = describe_run(run)
+    if have is None or have.get("unreadable"):
+        return None
+    seed = _int(params, "seed", 0, 2**31 - 1, 1)
+    want_origins = _flag(params, "from_origins")
+    if want_origins:
+        myr = _num(params, "myr", 0, MAX_ORIGINS_MYR, 300)
+        oseed = _int(params, "origins_seed", 0, 2**31 - 1) if str(params.get("origins_seed", "")).strip() else seed
+        o = have["origins"]
+        if o is None:
+            raise ValueError(f"Run '{run}' already exists as a world around an ordinary Sun-like star, so it cannot "
+                             f"be switched to a star from origins. Use a new run name, for example "
+                             f"'{free_name(f'origins-{int(myr)}')}', or untick origins to continue '{run}'.")
+        if abs(o["myr"] - myr) > 1e-6 or (o["seed"], have["seed"]) != (oseed, seed):
+            raise ValueError(f"Run '{run}' was made from origins with {o['myr']:g} million years, origins seed "
+                             f"{o['seed']} and seed {have['seed']}. Use those values to continue it, or a new run "
+                             f"name, for example '{free_name(f'origins-{int(myr)}')}', for a new world.")
+        return None
+    if have["origins"]:
+        return (f"[launcher] run '{run}' continues with its own star from origins "
+                f"({have['origins']['myr']:g} million years)")
+    if have["seed"] is not None and have["seed"] != seed:
+        return f"[launcher] run '{run}' continues with its own seed {have['seed']} (the seed box is only used for new runs)"
+    return None
+
+
 # ------------------------------------------------------------------ browser
 def find_firefox() -> str | None:
     found = shutil.which("firefox")
@@ -205,11 +259,14 @@ class Launcher:
 
     def start_observatory(self, params):
         cmd = build("observatory", params)
+        note = preflight(params)
         view = "cosmos" if params.get("view") == "cosmos" else "map"
         with self.lock:
             if self.obs and self.obs["proc"].poll() is None:
                 raise ValueError(f"the observatory for run '{self.obs['run']}' is already running; stop it first")
         self.log(f"$ {shown(cmd)}", "observatory")
+        if note:
+            self.log(note, "observatory")
         proc = self._spawn(cmd, stdin=subprocess.PIPE)
         o = {"proc": proc, "url": None, "run": params.get("run"), "view": view, "exit": None, "cmd": shown(cmd)}
         with self.lock:
@@ -265,7 +322,7 @@ class Launcher:
                            if NAME_RE.match(n) and os.path.isdir(os.path.join(DATA, n, "branches")))
         except OSError:
             names = []
-        return names
+        return [describe_run(n) or {"name": n, "seed": None, "origins": None} for n in names]
 
     def state(self, since):
         with self.lock:

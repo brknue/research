@@ -5,7 +5,23 @@
 const token = document.querySelector('meta[name="launcher-token"]').content;
 const $ = id => document.getElementById(id);
 const out = $("out");
-let since = 0;
+let since = 0, runs = [];
+
+function describe(r) {
+  return r.origins ? `${r.name} (star from origins, ${r.origins.myr} million years, seed ${r.seed})`
+    : `${r.name} (ordinary Sun-like star${r.seed != null ? ", seed " + r.seed : ""})`;
+}
+
+// Typing the name of an existing world fills in its own settings, so it continues instead of being refused.
+function fillFromRun() {
+  const f = $("f-obs"), r = runs.find(x => x.name === f.elements.run.value.trim()), note = $("run-note");
+  if (!r) { note.textContent = f.elements.run.value.trim() ? "A new world will be created with this name." : ""; return; }
+  note.textContent = `Continues the existing world: ${describe(r)}.`;
+  if (r.seed != null) f.elements.seed.value = r.seed;
+  f.elements.from_origins.checked = !!r.origins;
+  if (r.origins) { f.elements.myr.value = r.origins.myr; f.elements.origins_seed.value = r.origins.seed === r.seed ? "" : r.origins.seed; }
+  f.elements.from_origins.dispatchEvent(new Event("change"));
+}
 
 async function api(path, body) {
   const opt = body === undefined ? { headers: { "X-Launcher-Token": token } }
@@ -42,6 +58,8 @@ document.querySelectorAll("form.cmd").forEach(f => f.addEventListener("submit", 
   poll();
 }));
 
+$("f-obs").elements.run.addEventListener("change", fillFromRun);
+$("f-obs").elements.run.addEventListener("input", () => { if (runs.some(x => x.name === $("f-obs").elements.run.value.trim())) fillFromRun(); else $("run-note").textContent = "A new world will be created with this name."; });
 $("f-obs").addEventListener("submit", async ev => {
   ev.preventDefault(); showError("");
   try { await api("/api/observatory/start", { params: values($("f-obs")) }); }
@@ -91,8 +109,12 @@ async function poll() {
   os_.className = "status" + (running ? " running" : "");
   $("obs-start").disabled = running; $("obs-stop").disabled = !running; $("obs-open").disabled = !(running && o.url);
   $("obs-start").textContent = s.browser === "firefox" && s.firefox ? "Start and open in Firefox" : "Start and open in the browser";
-  const dl = $("runs"); dl.replaceChildren(...s.runs.map(n => Object.assign(document.createElement("option"), { value: n })));
-  $("runlist").textContent = s.runs.length ? s.runs.join(", ") : "none yet";
+  const first = !runs.length && s.runs.length;
+  runs = s.runs;
+  const dl = $("runs"); dl.replaceChildren(...runs.map(r => Object.assign(document.createElement("option"), { value: r.name, label: describe(r) })));
+  $("runlist").replaceChildren(...runs.map(r => Object.assign(document.createElement("li"), { textContent: describe(r) })));
+  if (!runs.length) $("runlist").replaceChildren(Object.assign(document.createElement("li"), { textContent: "none yet" }));
+  if (first) fillFromRun();
 }
 
 const timer = setInterval(poll, 700);

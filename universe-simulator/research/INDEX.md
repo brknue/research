@@ -36,7 +36,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `ORIG-BRIDGE-01` | design | implemented | The inhabited settlement can take its star (mass, age) and planet orbit (semi-major axis, eccentricity) from an origins run; luminosity, year length, daily insolation and the rain season then follow that system instead of the Sun and Earth. | SRC-PRSA-2016 | GM checked against Prša 2016 (research/value_checks.json) | `test_candidates_are_rocky_liquid_water_planets_of_living_stars`<br>`test_star_system_carries_the_origins_star_and_orbit`<br>`test_refuses_a_planet_without_liquid_water`<br>`test_engine_resumes_a_bridged_run_and_refuses_a_different_star`<br>`test_world_uses_the_bridged_system_and_its_own_year`<br>`test_insolation_scales_with_luminosity_and_distance`<br>`test_bridge_gravity_matches_iau_nominal` |
+| `ORIG-BRIDGE-01` | design | implemented | The inhabited settlement can take its star (mass, age) and planet orbit (semi-major axis, eccentricity) from an origins run; luminosity, year length, daily insolation and the rain season then follow that system instead of the Sun and Earth. | SRC-PRSA-2016 | GM checked against Prša 2016 (research/value_checks.json) | `test_candidates_are_rocky_liquid_water_planets_of_living_stars`<br>`test_star_system_carries_the_origins_star_and_orbit`<br>`test_refuses_a_planet_without_liquid_water`<br>`test_engine_resumes_a_bridged_run_and_refuses_a_different_star`<br>`test_world_uses_the_bridged_system_and_its_own_year`<br>`test_insolation_scales_with_luminosity_and_distance`<br>`test_bridge_gravity_matches_iau_nominal`<br>`test_explains_a_refused_setup_before_starting`<br>`test_engine_refusal_is_one_line_not_a_traceback` |
 
 ### body
 
@@ -200,7 +200,7 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |
 |---|---|---|---|---|---|---|
-| `TOOL-LAUNCH-01` | design | implemented | A launcher page runs the simulator's commands with values typed into a form and opens the observatory in Firefox (or the default browser when Firefox is not found). It is a host tool outside every world: inhabitants cannot reach it. | - | not applicable | `test_commands_are_fixed_and_values_validated`<br>`test_finds_firefox_where_windows_installs_it_and_opens_the_url`<br>`test_api_needs_token_same_origin_and_own_host`<br>`test_runs_a_command_and_streams_its_output`<br>`test_observatory_starts_and_stop_saves_the_run` |
+| `TOOL-LAUNCH-01` | design | implemented | A launcher page runs the simulator's commands with values typed into a form and opens the observatory in Firefox (or the default browser when Firefox is not found). It is a host tool outside every world: inhabitants cannot reach it. | - | not applicable | `test_commands_are_fixed_and_values_validated`<br>`test_finds_firefox_where_windows_installs_it_and_opens_the_url`<br>`test_api_needs_token_same_origin_and_own_host`<br>`test_runs_a_command_and_streams_its_output`<br>`test_observatory_starts_and_stop_saves_the_run`<br>`test_explains_a_refused_setup_before_starting`<br>`test_engine_refusal_is_one_line_not_a_traceback` |
 
 ### vision
 

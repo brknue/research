@@ -152,7 +152,12 @@ def main(argv=None):
         from .astro import bridge
         config = bridge.world_config(a.origins_seed if a.origins_seed is not None else a.seed,
                                      a.from_origins_myr, a.seed)
-    eng = Engine(a.data, a.run, a.seed, config)
+    try:
+        eng = Engine(a.data, a.run, a.seed, config)
+    except (ValueError, OSError) as e:      # includes SaveError: a refusal, reported in one line
+        sys.stderr.write(f"worldsim: {e}\n")
+        sys.stderr.flush()
+        sys.exit(2)
     out = sys.stdout
     out.write(json.dumps({"ready": True, "selftest": st, "recovered": eng.recovered}) + "\n")
     out.flush()

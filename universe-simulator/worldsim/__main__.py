@@ -29,7 +29,11 @@ def cmd_run(a):
     from .server import serve
     origins = {"myr": a.from_origins, "seed": a.origins_seed if a.origins_seed is not None else a.seed} \
         if a.from_origins is not None else None
-    serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins, a.stop_on_stdin)
+    try:
+        serve(os.path.join(ROOT, "data"), a.run, a.seed, a.port, not a.no_sandbox, origins, a.stop_on_stdin)
+    except RuntimeError as e:
+        print(f"Could not start the observatory: {e}", flush=True)
+        return 1
 
 
 def cmd_headless(a):

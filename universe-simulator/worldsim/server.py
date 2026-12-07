@@ -58,7 +58,7 @@ class EngineClient:
         self.n = 0
         first = self.proc.stdout.readline()
         if not first:
-            raise RuntimeError("engine failed to start")
+            raise RuntimeError("the engine stopped before it was ready (its reason is printed above)")
         self.ready = json.loads(first)
 
     def call(self, cmd, args=None):

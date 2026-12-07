@@ -70,6 +70,11 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
 * **How the observatory is stopped.** Sending Ctrl+C to another process is unreliable on Windows, so the server gained `--stop-on-stdin`: the line "stop" ends it the same way Ctrl+C does, with a save.
 * **Safety.** The launcher runs only a fixed list of this project's commands, as argument lists built from validated values (no shell). Its API needs a per-session token, same origin, and its own Host name. The observatory now also refuses other Host names, which blocks DNS rebinding.
 * **Checks:** 5 unit tests, including a real observatory started, reached and stopped with a saved state; four mutations caught. A browser check of the page passed: refused values with their reason, streamed output, start and stop.
+* **Existing worlds (after a user report, 2026-12-07).** Asking for a star from origins under the name of an ordinary world was refused correctly but showed two tracebacks. The launcher now:
+  * checks an existing run before starting, and explains why it cannot change that world's star, with a free name to use instead;
+  * fills in a world's own seed and origins settings when you type its name;
+  * lists your worlds and what each was made with.
+  A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
 ## Universe in 3D (2026-12-06)

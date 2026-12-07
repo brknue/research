@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -97,6 +98,63 @@ class TestLauncherCommands(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
+class TestExistingRuns(unittest.TestCase):
+    def setUp(self):
+        self.names = [f"lt_plain_{os.getpid()}", f"lt_orig_{os.getpid()}"]
+        for n, cfg in zip(self.names, [{"mode": "inhabited"},
+                                      {"mode": "inhabited", "origins": {"origins_t_myr": 300.0, "origins_seed": 1}}]):
+            os.makedirs(os.path.join(L.DATA, n, "branches"), exist_ok=True)
+            with open(os.path.join(L.DATA, n, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump({"seed": 1, "config": cfg}, f)
+
+    def tearDown(self):
+        for n in self.names:
+            shutil.rmtree(os.path.join(L.DATA, n), ignore_errors=True)
+
+    def test_explains_a_refused_setup_before_starting(self):
+        """Rules: TOOL-LAUNCH-01, ORIG-BRIDGE-01. An existing world's star cannot change. Asking for origins under an
+        ordinary run's name, or different origins values, is refused before anything starts, with the reason and a
+        free name to use instead; the run's own settings continue it, with a note when a typed seed is ignored."""
+        plain, orig = self.names
+        with self.assertRaisesRegex(ValueError, r"ordinary Sun-like star.*'origins-300'"):
+            L.preflight({"run": plain, "seed": 1, "from_origins": True, "myr": 300})
+        with self.assertRaisesRegex(ValueError, r"300 million years, origins seed 1 and seed 1"):
+            L.preflight({"run": orig, "seed": 1, "from_origins": True, "myr": 1000})
+        with self.assertRaises(ValueError):
+            L.preflight({"run": orig, "seed": 2, "from_origins": True, "myr": 300})
+        self.assertIsNone(L.preflight({"run": orig, "seed": 1, "from_origins": True, "myr": "300"}))
+        self.assertIsNone(L.preflight({"run": plain, "seed": 1}))
+        self.assertIn("own seed 1", L.preflight({"run": plain, "seed": 7}))
+        self.assertIn("own star from origins", L.preflight({"run": orig, "seed": 1}))
+        self.assertIsNone(L.preflight({"run": "lt_does_not_exist_x", "seed": 1, "from_origins": True}))
+        app = L.Launcher(browser="none")
+        with self.assertRaises(ValueError):
+            app.start_observatory({"run": plain, "seed": 1, "from_origins": True, "myr": 300})
+        self.assertIsNone(app.obs)
+        listed = {r["name"]: r for r in app.runs()}
+        self.assertIsNone(listed[plain]["origins"])
+        self.assertEqual(listed[orig]["origins"], {"myr": 300.0, "seed": 1})
+
+    def test_engine_refusal_is_one_line_not_a_traceback(self):
+        """Rules: TOOL-LAUNCH-01, ORIG-BRIDGE-01. Started by hand, the same refusal prints the engine's reason in one
+        line and exits with code 1, without a traceback."""
+        from worldsim.engine import Engine
+        run = f"lt_engine_{os.getpid()}"
+        try:
+            e = Engine(L.DATA, run, seed=1)
+            e.save_checkpoint("autosave")
+            del e
+            r = subprocess.run([sys.executable, "-m", "worldsim", "run", "--run", run, "--port", str(free_port()),
+                                "--from-origins", "300"], cwd=L.ROOT, capture_output=True, text=True, timeout=180)
+            text = r.stdout + r.stderr
+            self.assertEqual(r.returncode, 1, text)
+            self.assertIn(f"worldsim: run '{run}' already exists with a different star_system", text)
+            self.assertIn("Could not start the observatory", text)
+            self.assertNotIn("Traceback", text)
+        finally:
+            shutil.rmtree(os.path.join(L.DATA, run), ignore_errors=True)
+
+
 class TestLauncherHttp(unittest.TestCase):
     def setUp(self):
         self.app = L.Launcher(browser="none")
@@ -176,7 +234,7 @@ class TestLauncherHttp(unittest.TestCase):
             self.assertTrue(s["observatory"]["running"])
             with NO_PROXY.open(f"http://127.0.0.1:{port}/api/status", timeout=10) as r:
                 self.assertEqual(r.status, 200)
-            self.assertIn(run, s["runs"])
+            self.assertIn(run, [r["name"] for r in s["runs"]])
             self.assertEqual(self.req("/api/observatory/stop", {})[0], 200)
             s = self.wait_state(lambda s: not s["observatory"]["running"] and s["observatory"]["exit"] is not None, 60)
             self.assertEqual(s["observatory"]["exit"], 0)

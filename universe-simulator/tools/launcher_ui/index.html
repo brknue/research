@@ -24,7 +24,9 @@
           <label>Run name <input name="run" value="default" list="runs" required pattern="[A-Za-z0-9_\-]{1,40}" autocomplete="off"></label>
           <label>Seed <input name="seed" type="number" min="0" step="1" value="1" inputmode="numeric"></label>
         </div>
-        <p class="hint">Use the same run name to continue a world. A new name starts a new world. Names you have used: <span id="runlist">none yet</span>.</p>
+        <p id="run-note" class="note" aria-live="polite"></p>
+        <details class="hint"><summary>Your worlds</summary><ul id="runlist"></ul></details>
+        <p class="hint">Use the same run name to continue a world; its own star and seed are kept. A new name starts a new world. A world's star cannot be changed later.</p>
         <fieldset>
           <legend>Where the star and planet come from</legend>
           <label class="check"><input type="checkbox" name="from_origins"> Simulate their origins first (needed for the region of stars in 3D)</label>

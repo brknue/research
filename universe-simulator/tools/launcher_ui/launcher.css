@@ -53,3 +53,5 @@ button.quiet { margin-left: auto; }
 #out .observatory { color: #d2a8ff; }
 .origins[hidden], .origins-inline[hidden] { display: none; }
 @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .out-card { position: static; } #out { height: 50vh; } }
+.note { margin: 6px 0 0; font-weight: 600; }
+#runlist { margin: 4px 0; padding-left: 1.2em; }
