@@ -54,6 +54,14 @@ supports = "Broken power-law mass-radius relation (Table 1): Terran constant 1.0
 support_check = "Crossref metadata matches (2026-12-07; Crossref gives issue date 2016-12-27 for the 2017 volume). Table 1 read in the full text (arXiv:1603.08614) on 2026-12-07."
 
 [[source]]
+id = "SRC-BARNES-2017"
+citation = "Barnes, R. (2017). Tidal locking of habitable exoplanets. Celestial Mechanics and Dynamical Astronomy 129, 509-536. arXiv:1708.02981."
+doi = "10.1007/s10569-017-9783-7"
+kind = "theory and numerical survey (equilibrium tide models, CPL and CTL)"
+supports = "CPL spin equation (Eq. 1, dOmega/dt line), Z' (Eq. 3), phase-lag signs (Eq. 5), CPL equilibrium spin (Eq. 6: synchronous for e < sqrt(1/19), else 3:2). Planet k2 = 0.3, Q = 12 (modern Earth). Three assumption sets (P0, obliquity, Q, tau) = (10 d, 0, 12, 640 s), (1 d, 23.5 deg, 34, 125 s), (8 h, 60 deg, 100, 64 s). An Earth without the Moon starting at a 3-day rotation with Q = 12 synchronises after 4.5 Gyr (abstract), 'within 5 Gyr' (sec. 3.4). Proxima b in CPL locks in less than 10^4 years (sec. 3.2)."
+support_check = "Full text read (arXiv:1708.02981v1) on 2026-12-07. The radius of gyration is not stated in the paper; 0.5 is the default in the author's public EQTIDE code (github.com/RoryBarnes/EqTide, options.c), whose CPL spin equation (eqtide.c, dDomegaDt_CPL2) and Z' (AssignZprime) match Eqs. (1) and (3)."
+
+[[source]]
 id = "SRC-HEATHCOTE-2000"
 citation = "Heathcote, A., Brown, S., Mewhort, D. J. K. (2000). The power law repealed: The case for an exponential law of practice. Psychonomic Bulletin & Review 7, 185-207."
 doi = "10.3758/BF03212979"
@@ -1624,16 +1632,16 @@ domain = "astrophysics"
 claim_type = "design"
 status = "implemented"
 claim = "The inhabited settlement can take its star (mass, age) and planet orbit (semi-major axis, eccentricity) from an origins run; luminosity, year length, daily insolation and the rain season then follow that system instead of the Sun and Earth."
-mechanism = "Candidates are rocky planets in the liquid-water state around a living star; one is chosen deterministically from a seed. GM_star = (GM)_sun nominal x M/Msun; the year is Kepler's period; the rain cycle is a fraction of the orbital year."
+mechanism = "Candidates are unlocked (ASTRO-TIDE-01) rocky planets in the liquid-water state around a living star; one is chosen deterministically from a seed. GM_star = (GM)_sun nominal x M/Msun; the year is Kepler's period; the rain cycle is a fraction of the orbital year."
 scale = "planetary system -> site"
 parameters = ["(GM)_sun = 1.3271244e20 m^3 s^-2", "wet-season peak 12/365.25 of the orbit after perihelion (design)"]
 sources = ["SRC-PRSA-2016"]
 evidence_quality = "GM is an IAU nominal constant; the choice of what to carry across is a design decision"
 population_context = "not applicable"
-uncertainty = "Obliquity, perihelion longitude, site latitude and day length are not modelled in origins mode and keep Earth design values. Close-in planets of K and M dwarfs would plausibly be tidally locked; this is not modelled. Settlement temperature, crops and people are Earth-tuned and are only used for planets within the energy-balance model's calibration range; others are refused."
+uncertainty = "Obliquity, perihelion longitude, site latitude and day length are not modelled in origins mode and keep Earth design values. Planets locked under the 'Earth-like' tidal assumptions are refused (ASTRO-TIDE-01); the day length of an unlocked planet is still a design value. Settlement temperature, crops and people are Earth-tuned and are only used for planets within the energy-balance model's calibration range; others are refused."
 validation = "unit tests: luminosity equals the stellar model, year equals Kepler's period, rain cycle follows the orbital year (mutation to a 365-day calendar caught), save/restore keeps the system, insolation scales as L/a^2"
 code = ["worldsim/astro/bridge.py", "worldsim/world/world.py", "worldsim/world/settlement.py"]
-tests = ["tests/test_bridge.py::TestBridge::test_candidates_are_rocky_liquid_water_planets_of_living_stars", "tests/test_bridge.py::TestBridge::test_star_system_carries_the_origins_star_and_orbit", "tests/test_bridge.py::TestBridge::test_refuses_a_planet_without_liquid_water", "tests/test_bridge.py::TestBridge::test_engine_resumes_a_bridged_run_and_refuses_a_different_star", "tests/test_bridge.py::TestBridge::test_world_uses_the_bridged_system_and_its_own_year", "tests/test_bridge.py::TestBridge::test_insolation_scales_with_luminosity_and_distance", "tests/test_source_values.py::TestSourceValues::test_bridge_gravity_matches_iau_nominal", "tests/test_launcher.py::TestExistingRuns::test_explains_a_refused_setup_before_starting", "tests/test_launcher.py::TestExistingRuns::test_engine_refusal_is_one_line_not_a_traceback"]
+tests = ["tests/test_bridge.py::TestBridge::test_candidates_are_rocky_liquid_water_planets_of_living_stars", "tests/test_tides.py::TestBridgeRotation::test_locked_planets_are_refused_and_the_rest_recorded", "tests/test_bridge.py::TestBridge::test_star_system_carries_the_origins_star_and_orbit", "tests/test_bridge.py::TestBridge::test_refuses_a_planet_without_liquid_water", "tests/test_bridge.py::TestBridge::test_engine_resumes_a_bridged_run_and_refuses_a_different_star", "tests/test_bridge.py::TestBridge::test_world_uses_the_bridged_system_and_its_own_year", "tests/test_bridge.py::TestBridge::test_insolation_scales_with_luminosity_and_distance", "tests/test_source_values.py::TestSourceValues::test_bridge_gravity_matches_iau_nominal", "tests/test_launcher.py::TestExistingRuns::test_explains_a_refused_setup_before_starting", "tests/test_launcher.py::TestExistingRuns::test_engine_refusal_is_one_line_not_a_traceback"]
 value_check = "GM checked against Prša 2016 (research/value_checks.json)"
 
 [[entry]]
@@ -1797,6 +1805,43 @@ validation = "unit test (1.008 at one Earth mass, continuity at both transitions
 code = ["worldsim/astro/massradius.py", "worldsim/cosmos.py"]
 tests = ["tests/test_cosmos.py::TestRealism::test_mass_radius_relation_follows_the_published_table"]
 value_check = "compared with Table 1 of the full text on 2026-12-07"
+
+[[entry]]
+id = "ASTRO-TIDE-01"
+domain = "astro"
+claim_type = "simplified"
+status = "implemented"
+claim = "A planet's spin is braked by its star's tides; under Barnes' (2017) constant-phase-lag model a planet can be locked within its star's age. The origins bridge refuses a planet that would be locked under his middle ('Earth-like') assumptions, because the settlement needs a day-night cycle."
+mechanism = "CPL spin equation with the phase-lag signs constant in each band of spin rate (above 2n, 1.5n-2n, n-1.5n), so the time to fall from the initial spin to the CPL equilibrium is summed exactly band by band. Orbit and obliquity held fixed; the star's tide ignored; radius from ASTRO-MR-01; radius of gyration 0.5. Locking time under each of the three published assumption sets is kept in the world's provenance."
+scale = "planet"
+parameters = ["k2 = 0.3", "assumption sets (P0, obliquity, Q): (10 d, 0, 12), (1 d, 23.5 deg, 34), (8 h, 60 deg, 100)", "radius of gyration 0.5 (EQTIDE default)", "refusal under the 'Earth-like' set (design choice)"]
+sources = ["SRC-BARNES-2017", "SRC-CHEN-2017"]
+evidence_quality = "low to moderate: equilibrium tide theory with parameters that span orders of magnitude; Barnes calls the results a range, not a prediction"
+population_context = "rocky planets of main-sequence stars"
+uncertainty = "Q and the initial spin are unknown for any exoplanet; locking times across the three sets differ by about 300x. The CTL model (not implemented) gives much longer times for G dwarfs. Holding the orbit and obliquity fixed ignores eccentricity and obliquity evolution. Earth's measured moment of inertia would lengthen every time by 32 percent. Proxima b (sec. 3.2) comes out at 1.5e4 yr at e = 0 against the paper's 'less than 10^4 years' (unresolved, within a factor of 2). In origins runs most candidates orbit K dwarfs at 0.25-0.45 AU and are locked under the 'Earth-like' set; seed 1 at 300 Myr keeps 2 of 7."
+validation = "unit tests: Barnes' Earth example reproduced (4.86 Gyr vs 4.5, 'within 5'); exact band sum equals a step-by-step integration within 0.2 percent; time proportional to Q and 1/k2; 3:2 end state above sqrt(1/19); a reversed torque gives no lock; bridge refuses locked planets with the reason and records all three sets; mutations caught (listed in STATUS)."
+code = ["worldsim/astro/tides.py", "worldsim/astro/bridge.py"]
+tests = ["tests/test_tides.py::TestTides::test_reproduces_barnes_earth_example", "tests/test_tides.py::TestTides::test_band_integration_equals_step_by_step_integration", "tests/test_tides.py::TestTides::test_scalings_equilibrium_and_stall", "tests/test_tides.py::TestBridgeRotation::test_locked_planets_are_refused_and_the_rest_recorded"]
+value_check = "Earth example of the paper reproduced within 8 percent (2026-12-07)"
+
+[[entry]]
+id = "ASTRO-GRAV-01"
+domain = "astro"
+claim_type = "established"
+status = "implemented"
+claim = "Surface gravity is G M / R^2, with the radius from the planet's mass by the mean mass-radius relation."
+mechanism = "g = G M / R^2; R from ASTRO-MR-01; recorded in the origins provenance. No body or movement rule uses it yet."
+scale = "planet"
+parameters = ["G (CODATA 2018)", "Earth mass from IERS GM", "mean Earth radius 6371.0 km"]
+sources = ["SRC-CHEN-2017"]
+evidence_quality = "Newtonian gravity; the radius carries the mass-radius relation's scatter (4 percent on the Terran branch)"
+population_context = "rocky planets"
+uncertainty = "For one Earth mass it gives 9.66 m/s^2 instead of 9.82, because the mean relation's radius is 1.008 Earth radii. Rotation is ignored. Candidates in origins runs span about 4-13 m/s^2, yet bodies are Earth-tuned: GAP, walking and carrying costs do not depend on gravity."
+validation = "unit test: Earth mass gives GM/(1.008 R)^2; mass scaling M^(1-2x0.279); a 2 percent mutation caught"
+code = ["worldsim/astro/tides.py", "worldsim/astro/bridge.py"]
+tests = ["tests/test_tides.py::TestTides::test_surface_gravity", "tests/test_tides.py::TestBridgeRotation::test_locked_planets_are_refused_and_the_rest_recorded"]
+value_check = "checked by computation"
+gaps = "GAP: no rule makes walking, carrying or falls depend on gravity; a source on metabolic cost versus gravity (for example reduced-gravity walking experiments) has not been read."
 
 [[entry]]
 id = "SKILL-LEARN-01"

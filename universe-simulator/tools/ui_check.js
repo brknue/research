@@ -90,6 +90,13 @@ const { chromium } = require("playwright");
   const drawnElev = Math.asin(pz.d.siteSunDot) * 180 / Math.PI;
   check("globe lights the settlement as the sky model does (star elevation)", Math.abs(drawnElev - pz.g.sun_elevation_deg) < 2,
         `drawn ${drawnElev.toFixed(2)}° vs model ${pz.g.sun_elevation_deg}°`);
+  if (cz.origins) {   // ASTRO-GRAV-01, ASTRO-TIDE-01: the panel states the provenance's gravity and locking times
+    const info = await page.textContent(".cosmos-info");
+    const gtxt = pz.g.surface_gravity_ms2 ? pz.g.surface_gravity_ms2.toFixed(1) : null;
+    check("planet panel gives the surface gravity and the three tidal locking times",
+          gtxt !== null && info.includes(`about ${gtxt} m/s²`) && /under three published sets/.test(info) &&
+          (info.match(/\((short|middle|long)\)/g) || []).length === 3, info.slice(info.indexOf("Surface"), info.indexOf("Surface") + 260));
+  }
   const g0 = await canvasSig();
   await page.locator("canvas.cosmos").focus();
   for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");

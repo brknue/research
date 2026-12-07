@@ -931,6 +931,12 @@ const Cosmos = (() => {
           (cl.ice_line_sinlat < 1 ? `Ice from latitude ${fmt(Math.asin(cl.ice_line_sinlat) * 180 / Math.PI, 0)}° toward the poles.` : "No permanent sea ice (the poles stay above the model's −10 °C ice threshold); ice shows only on high ground.")),
         el("p", {}, `Cloud today at the settlement: ${fmt(g.cloud_fraction * 100, 0)}%, used for the whole globe.`),
         g.mass_mearth ? el("p", {}, `Mass ${fmt(g.mass_mearth, 2)} Earth masses (from origins), radius about ${fmt(g.radius_rearth, 2)} Earth radii.`) : null,
+        g.surface_gravity_ms2 ? el("p", {}, `Surface gravity about ${fmt(g.surface_gravity_ms2, 1)} m/s² (Earth: 9.8). The inhabitants' bodies do not depend on it yet.`) : null,
+        g.tidal_lock ? el("p", {}, "Tides: the star would lock this planet's spin after " +
+          [["short", "short"], ["earth_like", "middle"], ["long", "long"]].map(([k, n]) => `${lockText(g.tidal_lock[k].lock_time_yr)} (${n})`).join(", ") +
+          " under three published sets of assumptions (Barnes 2017). " +
+          (g.tidal_lock.short.locked ? "By now it would be locked under the short set, but not under the middle one. " : "It would not be locked by now under any of them. ") +
+          "Planets locked under the middle set are not settled; the day length here is still an Earth-like design value.") : null,
         el("p", { class: "muted" }, "Continents, mountains and the cloud pattern are illustrative, generated from the world seed."));
       ariaBits.push(`Globe with the day side lit, illustrative continents, the spin axis and the settlement marked.`);
     }
@@ -938,6 +944,11 @@ const Cosmos = (() => {
     const notes = st.level === "galaxy" ? [d.galaxy.note] : st.level === "region" ? (d.region ? d.region.caveats : []) : st.level === "system" ? [d.system.note] : [d.planet.note];
     st.caveat.textContent = notes.length ? "Limits: " + notes.join("; ") + "." : "";
     st.canvas.setAttribute("aria-label", ariaBits.join(" ") + " Use the description beside it for the same information.");
+  }
+
+  function lockText(yr) {
+    if (yr === null || yr === undefined) return "never";
+    return yr >= 1e9 ? `${fmt(yr / 1e9, 1)} billion years` : `${fmt(yr / 1e6, yr < 1e7 ? 1 : 0)} million years`;
   }
 
   // For the browser check (tools/ui_check.js): what is drawn, so it can be compared with the server's numbers.

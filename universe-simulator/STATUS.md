@@ -77,6 +77,25 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
+## Tidal locking and surface gravity carried across from origins (2026-12-07)
+
+* **Tidal locking (ASTRO-TIDE-01).** Barnes (2017, *Celestial Mechanics and Dynamical Astronomy*; full text on arXiv) gives the constant-phase-lag equations. Only the planet's spin is evolved; the orbit and obliquity are held fixed. Between the spin rates where the torque changes sign the torque is constant, so the locking time is summed exactly.
+  * **Parameter check:** the paper does not state the radius of gyration. The author's public code (EQTIDE) uses 0.5 by default, and its spin equation matches the paper's.
+  * **Assumptions:** the tidal Q and the initial spin of an exoplanet are unknown. The paper's three assumption sets (short, middle, long) are all computed; their locking times differ by about 300×.
+* **Checks against the paper:**
+  * Earth without the Moon, starting at a 3-day spin with Q = 12: 4.86 Gyr, against 4.5 Gyr (abstract) and "within 5 Gyr" (text).
+  * Proxima b: 1.5×10⁴ years at e = 0, against "less than 10⁴ years". Within a factor of 2, not resolved.
+  * The exact sum equals a separate step-by-step integration within 0.2%.
+* **Effect on the world.** The settlement needs a day–night cycle, so the origins bridge now refuses a planet that would already be locked under the middle set. The provenance keeps all three locking times and the surface gravity, and the 3D planet panel shows them.
+  * Most origins candidates orbit K dwarfs at 0.25–0.45 AU and are locked under the middle set. Seed 1 at 300 Myr keeps 2 of its 7 earlier candidates; seeds 1–6 each keep at least one.
+  * Runs started from origins before this change keep the planet they already have. A new run from origins may get a different planet than before.
+* **Surface gravity (ASTRO-GRAV-01):** G M / R² with the Chen & Kipping radius. Candidates span about 4–13 m/s². GAP: walking and carrying do not depend on it yet. A source on metabolic cost versus gravity has not been read.
+* **Checks:**
+  * Five unit tests and one new browser check: 43/43 on an origins run, 38/38 on a plain run.
+  * Twelve mutations caught: radius of gyration, k2, Q, a phase-lag sign, no 3:2 state, torque taken at a band edge, no obliquity term, gravity 2% off, no refusal, refusal under the wrong set, an infinite time kept in the record, and the panel's gravity line removed.
+  * Two of those first escaped and the tests were strengthened. The infinite-time case needed a direct test. The no-3:2-state mutation sent the test's step-by-step integrator into an endless loop, and it now stops when the torque reverses.
+  * The default (non-origins) world is unchanged: same seed-1 week hash.
+
 ## Install as an app, and twilight light checked against measurements (2026-12-07)
 
 * **App install (TOOL-INSTALL-01).** One command installs or updates the simulator and adds a "Universe Simulator" shortcut that opens the launcher. The commands are in the README.
@@ -327,7 +346,7 @@ After that:
 
 1. ~~Culture and technology: lens-making as a learned and taught skill.~~ Done 2026-12-07 (SKILL-LEARN-01). Still open: aptitude differences, forgetting a skill, and teaching other crafts.
 2. Obtain participatory review of the disability scenarios.
-3. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
+3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
 4. Forget stale beliefs (the only remaining slow growth in a mind).
 5. Sharing in a shortage: asking neighbours for food, and the longer-term consequences of starvation (weight loss, illness, lower energy use). Read the two hunger and dehydration sources in full.
 

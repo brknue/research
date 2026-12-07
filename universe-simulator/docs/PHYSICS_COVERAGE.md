@@ -6,10 +6,12 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 |---|---|---|---|---|
 | Gravity, two-body orbits | implemented, calibrated | PHYS-KEPLER-01, ASTRO-ORBIT-01 | Bound orbits, dt much shorter than the period; period error 7e-8 relative to the measured sidereal year (acceptance F) | Year length, star distance, seasons |
 | Kepler's equation for position | implemented | ASTRO-KEPLER-02 | Exact to 1e-12; no perturbations or precession | Daily star distance and declination |
-| Star and orbit of the inhabited planet from origins | implemented (optional) | ORIG-BRIDGE-01 | Star mass and age, a and e from origins; GM = IAU nominal (GM)☉ × M (Prša 2016); obliquity, rotation and latitude are design values; no tidal locking | Year length, sunlight, seasons and rain cycle of the settlement |
+| Star and orbit of the inhabited planet from origins | implemented (optional) | ORIG-BRIDGE-01 | Star mass and age, a and e from origins; GM = IAU nominal (GM)☉ × M (Prša 2016); obliquity, day length and latitude are design values; planets tidally locked under Barnes' middle assumptions are refused (ASTRO-TIDE-01) | Year length, sunlight, seasons and rain cycle of the settlement |
 | Many-body dynamics, tides | deferred | — | — | — |
 | Cosmology (expansion, structure formation) | outside | — | The region is a static box | — |
 | Positions and motions of stars in the region | implemented (illustrative) | ASTRO-KIN-01 | Equilibrium draws in a static Plummer sphere; total mass and half-mass radius are design choices; no gas expulsion, relaxation, binaries or galactic tide | 3D view only; nothing in the world depends on it |
+| Tidal spin-down and locking | simplified | ASTRO-TIDE-01 | Barnes 2017 CPL model, orbit and obliquity fixed, three published assumption sets; reproduces the paper's Earth example (4.86 vs 4.5 Gyr); Proxima b within a factor of 2 | Which origins planets can be settled |
+| Surface gravity | implemented (recorded, not used by bodies) | ASTRO-GRAV-01 | G M / R² with the Chen & Kipping radius (9.66 m/s² for one Earth mass) | Shown in the 3D planet panel; GAP: no body rule uses it |
 | Planet radius from mass | implemented (view only) | ASTRO-MR-01 | Chen & Kipping 2017 mean relation; scatter not drawn; Jupiter and Saturn come out ~25 % large | 3D view only |
 | Galaxy structure (Milky Way) | illustrative | OBS-GALAXY-01 | Published structural values; arms and minor objects are design; no galactic dynamics | 3D view only |
 | Surface terrain, coastlines | illustrative | OBS-GLOBE-01 | Seeded noise, 32 % land (design); not a geology model | 3D view only |

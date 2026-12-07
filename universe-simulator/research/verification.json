@@ -42,6 +42,16 @@
    "year_match": true,
    "status": "ok"
   },
+  "SRC-BARNES-2017": {
+   "doi": "10.1007/s10569-017-9783-7",
+   "crossref_title": "Tidal locking of habitable exoplanets",
+   "crossref_year": 2017,
+   "crossref_container": "Celestial Mechanics and Dynamical Astronomy",
+   "first_author": "Barnes",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
   "SRC-HEATHCOTE-2000": {
    "doi": "10.3758/BF03212979",
    "crossref_title": "The power law repealed: The case for an exponential law of practice",

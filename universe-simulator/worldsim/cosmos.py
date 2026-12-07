@@ -158,6 +158,9 @@ def planet_snapshot(w) -> dict:
             "star_hour_angle_deg": round(360.0 * (frac - 0.5), 3), "solar_day_min": st.solar_day_min,
             "sun_elevation_deg": round(light["elev_deg"], 3), "cloud_fraction": w.env["cloud"],
             "mass_mearth": mass, **planet_size(mass),
+            # From the origins provenance (ASTRO-GRAV-01, ASTRO-TIDE-01); None for runs made before they existed.
+            "surface_gravity_ms2": (w.cfg.get("origins") or {}).get("surface_gravity_ms2"),
+            "tidal_lock": (w.cfg.get("origins") or {}).get("tidal_lock"),
             "climate": zonal_climate(round(s_rel, 5)),
             # Seed for the illustrative terrain; a pure hash of the world seed, so no world stream is drawn from.
             "terrain_seed": key_hash(w.seed, "cosmos-terrain") & 0xFFFFFFFF,
