@@ -77,6 +77,20 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
 
+## Sharing food in a shortage (2026-12-07)
+
+* **Rule (SOC-SHARE-01).** A person whose household store is low, and who believes the market is empty or is going hungry, can ask someone of another household for food.
+  * The asked person decides with a recorded choice. Sharing rises with affection, kinship, gratitude and agreeableness; declining rises with their own hunger and a small store of their own. Below 1,500 kcal they can only decline.
+  * If they agree, they promise, fetch up to 30 % of their store (at most 2,000 kcal) from their own home, and carry it over. The food leaves one store when fetched and arrives when delivered.
+  * The asker becomes grateful and records a kept promise. If the giver's store ran out first, nothing arrives and the promise is recorded as broken. Being turned down is remembered.
+* **Source.** Gurven (2004) is used only for which terms enter the choice and their direction (kinship, reciprocity, need). Its full text was not read; every number is a design value.
+* **Effect.**
+  * With one household emptied and no harvest or market food for two days (seed 1), its members ask neighbours and food reaches it (test).
+  * In an exploratory run with household 4 emptied: 32 requests, 29 answered, 3 gifts delivered.
+  * **Registered 90-day runs (8 seeds):** identical to before, apart from wall-clock time. No household's store fell low enough for anyone to ask, so the rule never fired. `docs/runs/` is therefore unchanged. The seed-1 week hash `0c7054cf…` is unchanged.
+* **Checks:** four tests; eleven mutations caught.
+* **Limitations:** weights and amounts are not calibrated. There are no sharing norms or debts beyond trust and gratitude. Starvation still has no longer-term effects (weight loss, illness, lower energy use).
+
 ## Forgetting what a person no longer remembers (2026-12-07)
 
 * **Rule (MIND-BELIEF-02).** Some beliefs are about a single episode, such as "she probably ignored me" about one missed greeting (key `snub:<event>`). Such a belief, and any intention to bring the episode up, is now forgotten when the person's last memory of that episode is forgotten.
@@ -371,7 +385,7 @@ After that:
 2. Obtain participatory review of the disability scenarios.
 3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
 4. ~~Forget stale beliefs~~ (done 2026-12-07, MIND-BELIEF-02, for beliefs about single episodes). Beliefs about people and places are bounded by the number of people and paths, and are not forgotten.
-5. Sharing in a shortage: asking neighbours for food, and the longer-term consequences of starvation (weight loss, illness, lower energy use). Read the two hunger and dehydration sources in full.
+5. Sharing in a shortage: ~~asking neighbours for food~~ (done 2026-12-07, SOC-SHARE-01). Still open: the longer-term consequences of starvation (weight loss, illness, lower energy use); read the two hunger and dehydration sources in full.
 
 ## Resume notes
 

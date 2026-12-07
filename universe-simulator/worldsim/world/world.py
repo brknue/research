@@ -941,6 +941,9 @@ class World:
         hh = self.households[sp["household"]]
         if sp["felt"]["unwell"] > 0.3 and hh["water_l"] < 8 and li["household"] != sp["household"]:
             cands.append(("ask_help_water", 0.3 + sp["felt"]["unwell"] - 0.3 * sp["traits"]["independence"], {}))
+        u_food = self._food_wanted(sp, li)
+        if u_food is not None:
+            cands.append(("ask_for_food", u_food, {"store_kcal": round(hh["food_kcal"])}))
         news = [mm for mm in m.memories[-60:] if mm["kind"] in ("observed_edge", "observed_well", "recognised", "missed_greeting", "read")
                 and self.t - mm["t"] < 3 * 1440 and li["id"] not in mm["about"]]
         if news:
@@ -1002,6 +1005,8 @@ class World:
             self._lens_request(sp, li, eid)
         elif topic == "ask_to_learn":
             self._apprentice_request(sp, li, eid)
+        elif topic == "ask_for_food":
+            self._food_request(sp, li, eid)
 
     def _offer_help(self, helper, person, cause_eid):
         hh = self.households[person["household"]]
@@ -1318,6 +1323,15 @@ class World:
                 q["mind"].remember(self.t, "helped_by", {"who": p["id"], "task": "water"}, "observed", 0.9, salience=0.4,
                                    event_id=eid, about=[p["id"]])
                 p["mind"].goals = [g for g in p["mind"].goals if not (g["kind"] == "help_water" and g["for"] == fp)]
+        elif k == "fetch_food_for":
+            d = a["data"]
+            take = min(float(d["kcal"]), hh["food_kcal"])
+            hh["food_kcal"] -= take
+            self.start_activity(p, "deliver_food", self.households[d["for_household"]]["home"], 3,
+                                {"for_person": d["for_person"], "for_household": d["for_household"], "kcal": take})
+            return
+        elif k == "deliver_food":
+            self._food_delivered(p, a["data"])
         elif k == "work":
             self._work_effects(p, a)
         elif k == "apprentice":
@@ -1400,6 +1414,71 @@ class World:
             return None
         kin = 0.25 if (sp["mind"].belief(f"kin:{maker['id']}") or {}).get("value") else 0.0
         return round(0.05 + 0.35 * sp["mind"].r(maker["id"])["affection"] + 0.25 * sp["traits"]["conscientiousness"] + kin, 4)
+
+    # ------------------------------------------------------------------ sharing food (SOC-SHARE-01)
+    def _food_wanted(self, sp, li):
+        """Utility of asking li for food, or None. Asked only from another household, when the asker's own store is
+        low and they believe no food is to be had at the market or are already going hungry."""
+        if li["household"] == sp["household"] or not li["alive"]:
+            return None
+        if self.households[sp["household"]]["food_kcal"] >= SC.ASK_FOOD_BELOW_KCAL:
+            return None
+        m = sp["mind"]
+        if not ((m.belief("market_empty") or {}).get("value") or (m.belief("self:going_hungry") or {}).get("value")):
+            return None
+        last = sp.get("asked_food", {}).get(str(li["id"]))
+        if last is not None and self.t - last < SC.ASK_FOOD_COOLDOWN_MIN:
+            return None
+        if any(g["kind"] == "give_food" and g["for"] == sp["id"] for g in li["mind"].goals):
+            return None
+        kin = 0.3 if (m.belief(f"kin:{li['id']}") or {}).get("value") else 0.0
+        return 0.3 + 1.2 * sp["felt"].get("weak_from_hunger", 0.0) + 0.3 * m.r(li["id"])["affection"] + kin \
+            - 0.4 * sp["traits"]["independence"]
+
+    def _food_request(self, asker, giver, eid):
+        """The giver decides from their own household's store (which they know) and how they feel about the asker."""
+        asker.setdefault("asked_food", {})[str(giver["id"])] = self.t
+        stock = self.households[giver["household"]]["food_kcal"]
+        spare = round(min(SC.SHARE_MAX_KCAL, SC.SHARE_FRACTION * stock)) if stock >= SC.SHARE_MIN_STOCK_KCAL else 0
+        rg = giver["mind"].r(asker["id"])
+        kin = 0.4 if (giver["mind"].belief(f"kin:{asker['id']}") or {}).get("value") else 0.0
+        own_weak = giver["felt"].get("weak_from_hunger", 0.0)
+        decline = ("decline_food", 0.45 + own_weak + 0.5 * max(0.0, 1.0 - stock / 8000.0),
+                   {"store_kcal": round(stock), "own_weak_from_hunger": own_weak, "nothing_to_spare": spare == 0})
+        if spare > 0:
+            opts = [("share_food", 0.2 + rg["affection"] + kin + 0.4 * rg["gratitude"] + 0.2 * giver["traits"]["agreeableness"],
+                     {"affection": round(rg["affection"], 3), "kin": bool(kin), "gratitude": round(rg["gratitude"], 3),
+                      "spare_kcal": spare}), decline]
+        else:
+            opts = [decline]
+        i, rec = self.choose(giver, f"{asker['name']} asks for food", opts)
+        answer = opts[i][0]
+        reid = self.add_event("food_request_answer", [giver["id"], asker["id"]],
+                              {"answer": answer, "kcal": spare if answer == "share_food" else 0, "decision": rec}, [cause(eid)])
+        if answer == "share_food":
+            giver["mind"].goals.append({"kind": "give_food", "for": asker["id"], "kcal": spare, "since": self.t, "cause": reid})
+            giver["mind"].adjust(self.t, asker["id"], "commitment", 0.05, reid, "promised food")
+            asker["mind"].believe(self.t, f"promise:{giver['id']}:food", True, 0.8, "told", [reid])
+        else:
+            asker["mind"].remember(self.t, "declined", {"who": giver["id"], "asked": "for food"}, "told", 0.9,
+                                   salience=0.4, event_id=reid, about=[giver["id"]])
+
+    def _food_delivered(self, p, d):
+        """SOC-SHARE-01: the food arrives (or the giver's store had run out, and the promise is not kept)."""
+        fp, kcal = d["for_person"], float(d["kcal"])
+        q = self.people[fp]
+        p["mind"].goals = [g for g in p["mind"].goals if not (g["kind"] == "give_food" and g["for"] == fp)]
+        if kcal <= 0.0:
+            eid = self.add_event("food_gift_failed", [p["id"], fp], {"reason": "their own store ran out"}, place=p["place"])
+            q["mind"].record_promise(self.t, p["id"], False, eid, "had no food left to bring")
+            return
+        self.households[d["for_household"]]["food_kcal"] += kcal
+        eid = self.add_event("food_given", [p["id"], fp], {"kcal": round(kcal)}, place=p["place"])
+        q["mind"].adjust(self.t, p["id"], "gratitude", 0.15, eid, "brought food")
+        q["mind"].adjust(self.t, p["id"], "dependence", 0.05, eid, "relied on them")
+        q["mind"].record_promise(self.t, p["id"], True, eid, "kept promise")
+        q["mind"].remember(self.t, "helped_by", {"who": p["id"], "task": "food"}, "observed", 0.9, salience=0.4,
+                           event_id=eid, about=[p["id"]])
 
     def _apprentice_request(self, learner, maker, eid):
         """The maker decides whether to teach; the choice and its terms are recorded for the observer."""
@@ -1604,6 +1683,10 @@ class World:
             if g["kind"] == "help_water" and not night:
                 opts.append(("help_water", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"]}))
                 break
+        for g in p["mind"].goals:
+            if g["kind"] == "give_food" and not night:
+                opts.append(("give_food", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"], "kcal": g["kcal"]}))
+                break
         if hh["food_kcal"] < 4000 and 8 <= hour < 18:
             weak = p["felt"].get("weak_from_hunger", 0.0)
             # Believing the market was empty a short while ago discourages another trip (design: 6 h).
@@ -1676,6 +1759,10 @@ class World:
                                 decision=rec)
         elif choice == "collect_food":
             self.start_activity(p, "collect_food", "square", 15, decision=rec)
+        elif choice == "give_food":
+            q = self.people[terms["for"]]
+            self.start_activity(p, "fetch_food_for", home, 5, {"for_person": q["id"], "for_household": q["household"],
+                                                               "kcal": terms["kcal"]}, decision=rec)
         elif choice == "work":
             place = p["work_place"]
             if p["role"] == "gardener":

@@ -62,6 +62,14 @@ supports = "CPL spin equation (Eq. 1, dOmega/dt line), Z' (Eq. 3), phase-lag sig
 support_check = "Full text read (arXiv:1708.02981v1) on 2026-12-07. The radius of gyration is not stated in the paper; 0.5 is the default in the author's public EQTIDE code (github.com/RoryBarnes/EqTide, options.c), whose CPL spin equation (eqtide.c, dDomegaDt_CPL2) and Z' (AssignZprime) match Eqs. (1) and (3)."
 
 [[source]]
+id = "SRC-GURVEN-2004"
+citation = "Gurven, M. (2004). To give and to give not: The behavioral ecology of human food transfers. Behavioral and Brain Sciences 27, 543-559."
+doi = "10.1017/S0140525X04000123"
+kind = "review (behavioural ecology of food sharing across societies)"
+supports = "Food transfers between households are explained by several models at once: kinship, reciprocity (giving to those who gave), and the giver's and receiver's need. Used here only for which terms enter the giver's choice and their direction; no number is taken from it."
+support_check = "Crossref metadata matches (2026-12-07). The full text was not read (no open copy found on a reachable host); the summary is from prior knowledge of the review and is recorded as a gap."
+
+[[source]]
 id = "SRC-HEATHCOTE-2000"
 citation = "Heathcote, A., Brown, S., Mewhort, D. J. K. (2000). The power law repealed: The case for an exponential law of practice. Psychonomic Bulletin & Review 7, 185-207."
 doi = "10.3758/BF03212979"
@@ -1677,7 +1685,7 @@ population_context = "Minnesota volunteers were young healthy men; children, old
 uncertainty = "Energy use does not fall with starvation (the Minnesota experiment found it did); weight loss, illness, death and long-term effects are not modelled (deferred). Felt hunger comes from the body record with interoceptive noise."
 validation = "integration test against an unchanged world (all affected in a 4-day famine, none in the control), isolated fatigue comparison, missed-greeting comparison; each mutation-checked; the registered 90-day runs never reach the threshold (largest daily-sample unmet need 933 kcal)"
 code = ["worldsim/world/body.py", "worldsim/world/world.py"]
-tests = ["tests/test_body_mind_settlement.py::TestBody::test_hunger_weakens_and_sends_people_to_look_for_food", "tests/test_body_mind_settlement.py::TestBody::test_hunger_makes_a_missed_greeting_look_more_like_a_snub"]
+tests = ["tests/test_body_mind_settlement.py::TestBody::test_hunger_weakens_and_sends_people_to_look_for_food", "tests/test_body_mind_settlement.py::TestBody::test_hunger_makes_a_missed_greeting_look_more_like_a_snub", "tests/test_sharing.py::TestSharing::test_in_a_shortage_neighbours_share"]
 value_check = "not applicable (design values)"
 
 [[entry]]
@@ -1860,6 +1868,24 @@ code = ["worldsim/astro/tides.py", "worldsim/astro/bridge.py"]
 tests = ["tests/test_tides.py::TestTides::test_surface_gravity", "tests/test_tides.py::TestBridgeRotation::test_locked_planets_are_refused_and_the_rest_recorded"]
 value_check = "checked by computation"
 gaps = "GAP: no rule makes walking, carrying or falls depend on gravity; a source on metabolic cost versus gravity (for example reduced-gravity walking experiments) has not been read."
+
+[[entry]]
+id = "SOC-SHARE-01"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "In a shortage a person can ask someone of another household for food; the asked person decides from their own household's store and their relationship with the asker, and if they agree they fetch the food from their own home and carry it over."
+mechanism = "Asking is a conversation topic, available when the asker's household store is under ASK_FOOD_BELOW_KCAL and they believe the market is empty or are going hungry; once a day per person; not while a promise is open. Its utility rises with weakness from hunger, affection and kinship and falls with independence. The giver offers SHARE_FRACTION of their store up to SHARE_MAX_KCAL, or can only decline below SHARE_MIN_STOCK_KCAL; sharing utility = 0.2 + affection + 0.4 kin + 0.4 gratitude + 0.2 agreeableness, declining = 0.45 + own weakness + 0.5 x shortfall of their own store. The choice is a recorded decision. A promise becomes a goal; the giver fetches food at home (it leaves their store then) and delivers it (it arrives then). Delivery makes the asker grateful and records a kept promise; if the store ran out first, nothing arrives and the promise is recorded as broken."
+scale = "household"
+parameters = ["ask below 1500 kcal (design)", "cool-down 1 day (design)", "share 30 percent of the store, at most 2000 kcal, nothing below 1500 kcal (design)", "utility weights as in the mechanism (design)"]
+sources = ["SRC-GURVEN-2004"]
+evidence_quality = "low: directions of the kin, reciprocity and need terms from a review not read in full; all numbers are design"
+population_context = "a small settlement of five households"
+uncertainty = "Weights and amounts are not calibrated. Sharing between members of one household is not modelled (they share a store). The giver knows only their own store, the asker's need only through being asked. Longer-term consequences of starvation (weight loss, illness, lower energy use) are still not modelled."
+validation = "unit tests (who asks and when; the giver's recorded options and terms, with kin and gratitude raising the share utility by their weights; nothing to spare leaves only declining; food conserved between the two stores; gratitude and a kept promise on delivery, a broken one when the store ran out); a two-day shortage of one household in seed 1 leads to requests and food reaching it; eleven mutations caught. Registered 90-day runs (8 seeds) are unchanged: no shortage deep enough for a request occurred in them."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
+tests = ["tests/test_sharing.py::TestSharing::test_who_asks", "tests/test_sharing.py::TestSharing::test_the_givers_choice_is_recorded_with_its_terms", "tests/test_sharing.py::TestSharing::test_food_is_carried_over_and_the_promise_judged", "tests/test_sharing.py::TestSharing::test_in_a_shortage_neighbours_share"]
+value_check = "not applicable (design values)"
 
 [[entry]]
 id = "SKILL-LEARN-01"

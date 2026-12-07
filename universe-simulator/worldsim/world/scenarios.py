@@ -119,6 +119,14 @@ ORDER_SKILL_MIN = 0.5               # skill needed before someone takes lens ord
 ASK_TO_LEARN_AGE = (14, 55)         # who might ask to learn a craft (years)
 ASK_TO_LEARN_COOLDOWN_MIN = 30 * 1440   # after being declined, no new request to the same maker for 30 days
 
+# Sharing food in a shortage (SOC-SHARE-01). Directions of the terms (kin, reciprocity, the giver's own need) follow
+# the food-transfer literature summarised by Gurven (2004); every number here is a design value.
+ASK_FOOD_BELOW_KCAL = 1500.0       # a household this low on food, with no food expected at the market, may ask
+ASK_FOOD_COOLDOWN_MIN = 1440       # no second request to the same person within a day
+SHARE_FRACTION = 0.3               # a giver offers this share of their household's store...
+SHARE_MAX_KCAL = 2000.0            # ...but no more than this
+SHARE_MIN_STOCK_KCAL = 1500.0      # below this store a household has nothing to spare
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,
