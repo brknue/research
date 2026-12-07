@@ -42,6 +42,26 @@
    "year_match": true,
    "status": "ok"
   },
+  "SRC-HEATHCOTE-2000": {
+   "doi": "10.3758/BF03212979",
+   "crossref_title": "The power law repealed: The case for an exponential law of practice",
+   "crossref_year": 2000,
+   "crossref_container": "Psychonomic Bulletin &amp; Review",
+   "first_author": "Heathcote",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-ERICSSON-1993": {
+   "doi": "10.1037/0033-295X.100.3.363",
+   "crossref_title": "The role of deliberate practice in the acquisition of expert performance.",
+   "crossref_year": 1993,
+   "crossref_container": "Psychological Review",
+   "first_author": "Ericsson",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
   "SRC-AARSETH-1974": {
    "doi": null,
    "status": "no_doi",

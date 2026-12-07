@@ -23,7 +23,7 @@ All eight acceptance demonstrations pass: **60/60 checks** in `docs/acceptance/R
 
 Measured on 4 Xeon cores at 2.30 GHz with Python 3.13.18:
 
-* **Headless, seed 1, 7 days:** 5.5–5.9 s, 13,894 events, peak RSS 94 MB. The state hash was identical in all three runs (`90508f55…`; `748559f8…` since the hunger and thirst rules).
+* **Headless, seed 1, 7 days:** 5.5–5.9 s, 13,894 events, peak RSS 94 MB. The state hash was identical in all three runs (`90508f55…`; `748559f8…` since the hunger and thirst rules; `0c7054cf…`, 12,914 events, since the apprenticeship and seating changes of 2026-12-07).
 * **One simulated year, seed 1:** 297 s, with process memory flat at about 206 MB after day 150 (`docs/runs/memory_one_year_seed1.txt`). Earlier, with the whole history in memory, weeks 2–4 took 15–16 s each.
 * **History:** about 10.5 MB per steady-state week as JSON lines, or 0.74 MB gzipped.
 * **Origins mode** (after the mass-luminosity correction): 300 Myr in 2.1 s and 1,000 Myr in 11.6 s. The mass budget error stayed at or below 4.3e-15.
@@ -76,6 +76,38 @@ The user ran everything on Windows 11 with Python 3.14, at commit `2ec1e1e`.
   * lists your worlds and what each was made with.
   A refusal started by hand now prints one line instead of a traceback. Two tests cover this; two mutations were caught.
 * **Limits:** tested on Linux only. The Windows Firefox lookup was tested with a stand-in file. Closing the console window, instead of Ctrl+C or Quit, ends the observatory without a save; the run then resumes from its newest keyframe.
+
+## Lens making can be learned and taught (2026-12-07)
+
+* **What changed (SKILL-LEARN-01):**
+  * Someone may ask the lens maker to teach them. Their interest comes from affection for the maker, kinship and conscientiousness; only ages 14–55 ask, and after asking they wait 30 days before asking again.
+  * The maker decides by a recorded choice (take or decline), with affection, kinship, open orders, agreeableness and fatigue as terms. She takes one apprentice at a time.
+  * An apprentice may spend 90-minute sessions at the workshop on workdays:
+    * with the teacher working there, a session closes a share of the gap to full skill and teaches the method;
+    * after that, practice alone closes a smaller share;
+    * before the method is learned, practice alone teaches nothing.
+  * Teaching slows the maker's own orders.
+  * Crossing skill 0.5 is a recorded milestone. From then on the apprentice can fill lens orders, and the teacher and the apprentice's household trust the skill. Lens requests now go to people *believed* able to make lenses, not to anyone who secretly has the skill.
+* **Sources:** the shape of the learning curve follows Heathcote et al. 2000 (exponential practice curves for individuals), and the guided-versus-unguided difference follows Ericsson et al. 1993. Both DOIs were verified on Crossref; neither paper was read. Every rate is a design value.
+* **What runs show:**
+  * Seed 1, 60 days (first rate setting): Ivo, the carpenter who already works in the workshop, became the apprentice.
+  * Seed 2, 200 days (final rates): Juno, Dara's sister, asked early; Dara accepted the third request, after two refusals. Juno had 212 taught and 180 solo sessions, crossed the order threshold partway through and reached skill 0.73. Dara's teaching skill rose from 0.3 to 0.63.
+  * No lens orders arose in these runs, so apprentice-made lenses are shown only by the unit test.
+  * The first rates (3% of the gap per taught session) took an apprentice almost to the maker's level in two months. They were cut sixfold.
+  * This is still far faster than historical apprenticeships, which lasted years. That figure was not sourced here.
+* **Checks:**
+  * Four unit tests: no learning without a teacher or the method; the exact gap-closing share per taught session from mid-way skill, and per solo session; the teaching cost; one's own trade work not teaching the craft; the recorded decision; the cool-down after refusal; survival across a save; the milestone.
+  * Six mutations caught. Two first survived, and both tests were strengthened:
+    * a linear rule was indistinguishable from the gap-closing rule at zero skill;
+    * the cool-down was never exercised after an acceptance.
+* **Found by the existing tests when behaviour changed:**
+  * **Seating bug:** a visitor seated 1.0 m from a friend, followed by a conversation seat 1.2 m further, put someone outside the building on the living map. Seats now stay inside the place's footprint (on the other side if there is no room). A direct test was added; reverting either seat is caught.
+  * **Fragile hunger test:** it compared fatigue at one instant, which depends on what each person happens to be doing. It now compares the hourly mean over the last 36 hours, ending at the same moment: famine 0.30 against 0.16 now, and 0.31 against 0.15 before the change. Removing hunger's fatigue term is still caught.
+* **Results changed:**
+  * The seed-1 week now has 12,914 events, state hash `0c7054cf…` and portable hash `389b172b…`.
+  * The Linux determinism reference was regenerated; two runs are identical and match it at 28 of 28 checkpoints.
+  * The saved Windows probe result predates this change. A new Windows run is needed to compare.
+  * Acceptance A–H (quick mode) passes: 60/60 checks.
 
 ## A more realistic, faster 3D universe (2026-12-07)
 
@@ -274,7 +306,7 @@ Together these decide dusk recognition. Candidate open papers on PMC were found 
 
 After that:
 
-1. Culture and technology: lens-making as a learned and taught skill.
+1. ~~Culture and technology: lens-making as a learned and taught skill.~~ Done 2026-12-07 (SKILL-LEARN-01). Still open: aptitude differences, forgetting a skill, and teaching other crafts.
 2. Obtain participatory review of the disability scenarios.
 3. Carry more across from origins: obliquity, rotation and tidal locking, and planet mass in surface gravity.
 4. Forget stale beliefs (the only remaining slow growth in a mind).

@@ -107,6 +107,18 @@ SKILLS = {1: {"pottery": 0.8}, 2: {"gardening": 0.75}, 3: {"storytelling": 0.9},
           "glazing": 0.6}, 5: {"trading": 0.8}, 6: {"music": 0.9, "teaching": 0.7}, 7: {}, 8: {"gardening": 0.7},
           9: {"carpentry": 0.8}, 10: {"water_carrying": 0.6}}
 
+# Apprenticeship (rule SKILL-LEARN-01; all values are design, compressed so that learning shows within months).
+# Skill approaches 1 exponentially with sessions (shape: Heathcote et al. 2000); a session with the teacher present
+# gains more than practice alone (direction: Ericsson et al. 1993); practice alone needs the method first.
+LEARN_RATE_TAUGHT = 0.005           # fraction of the remaining gap closed per taught 90-min session, at teaching 0.5
+LEARN_RATE_PRACTICE = 0.0015       # the same, practising alone after the method is known
+TEACHING_DEFAULT = 0.3              # teaching skill of a maker who has never taught
+TEACHING_GAIN = 0.003               # the teacher's teaching skill gains this fraction of its gap per lesson
+TEACHING_COST = 0.7                 # the teacher's own order progress is multiplied by this while teaching
+ORDER_SKILL_MIN = 0.5               # skill needed before someone takes lens orders
+ASK_TO_LEARN_AGE = (14, 55)         # who might ask to learn a craft (years)
+ASK_TO_LEARN_COOLDOWN_MIN = 30 * 1440   # after being declined, no new request to the same maker for 30 days
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,

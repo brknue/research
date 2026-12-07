@@ -54,6 +54,22 @@ supports = "Broken power-law mass-radius relation (Table 1): Terran constant 1.0
 support_check = "Crossref metadata matches (2026-12-07; Crossref gives issue date 2016-12-27 for the 2017 volume). Table 1 read in the full text (arXiv:1603.08614) on 2026-12-07."
 
 [[source]]
+id = "SRC-HEATHCOTE-2000"
+citation = "Heathcote, A., Brown, S., Mewhort, D. J. K. (2000). The power law repealed: The case for an exponential law of practice. Psychonomic Bulletin & Review 7, 185-207."
+doi = "10.3758/BF03212979"
+kind = "primary (re-analysis of practice data)"
+supports = "For individual learners, performance approaches its asymptote with practice in a way better described by an exponential function than by a power function (the power law appears mainly in averages over learners)."
+support_check = "Crossref metadata matches (2026-12-07). The claim is from prior knowledge of the paper's title and main result; the text was not read. Only the shape (a fixed share of the remaining gap per session) is taken; no rate."
+
+[[source]]
+id = "SRC-ERICSSON-1993"
+citation = "Ericsson, K. A., Krampe, R. T., Tesch-Romer, C. (1993). The role of deliberate practice in the acquisition of expert performance. Psychological Review 100, 363-406."
+doi = "10.1037/0033-295X.100.3.363"
+kind = "primary (empirical and theoretical)"
+supports = "Improvement depends on deliberate practice, typically designed and guided by a teacher, rather than on time spent on the activity alone."
+support_check = "Crossref metadata matches (2026-12-07). The claim is from prior knowledge; the text was not read. Only the direction (guided sessions teach more than unguided ones; ordinary work in another trade teaches nothing of the craft) is taken; no rate."
+
+[[source]]
 id = "SRC-AARSETH-1974"
 citation = "Aarseth, S. J., Henon, M., Wielen, R. (1974). A comparison of numerical methods for the study of star cluster dynamics. Astronomy and Astrophysics 37, 183-187."
 doi = ""
@@ -1661,7 +1677,7 @@ population_context = "not applicable"
 uncertainty = "Paths are drawn straight, though their true lengths differ from the straight-line distance. Walking position is an approximation: the engine only records when a leg ends. The engine can place a conversation partner up to 1.2 m outside a small house's footprint."
 validation = "unit tests (positions inside places at the engine's offsets, walkers on their segment with rising progress, partners point at each other, state hash unchanged when the map is read every minute; each mutation-checked); browser check tools/ui_check.js, 20 checks including keyboard selection and zoom (needs Node and Playwright)"
 code = ["worldsim/views.py", "observatory/map.js"]
-tests = ["tests/test_living_map.py::TestLivingMap::test_people_stand_inside_their_place_and_walkers_lie_on_their_path", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world"]
+tests = ["tests/test_living_map.py::TestLivingMap::test_people_stand_inside_their_place_and_walkers_lie_on_their_path", "tests/test_living_map.py::TestLivingMap::test_map_reads_without_changing_the_world", "tests/test_living_map.py::TestLivingMap::test_seated_partners_stay_inside_the_place"]
 value_check = "not applicable"
 
 [[entry]]
@@ -1753,6 +1769,24 @@ validation = "unit test (1.008 at one Earth mass, continuity at both transitions
 code = ["worldsim/astro/massradius.py", "worldsim/cosmos.py"]
 tests = ["tests/test_cosmos.py::TestRealism::test_mass_radius_relation_follows_the_published_table"]
 value_check = "compared with Table 1 of the full text on 2026-12-07"
+
+[[entry]]
+id = "SKILL-LEARN-01"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "Lens making can be learned and taught. Someone who wants to learn asks the lens maker, who decides by an explained choice whether to take an apprentice. Skill grows in sessions at the workshop: faster with the teacher present, slowly by practice alone once the method has been taught, and not at all before that. An apprentice above a skill threshold makes lenses, with an error that shrinks with skill, and the people who know it start to ask them."
+mechanism = "Conversation topic ask_to_learn (interest from affection for the maker, kinship and conscientiousness; ages 14-55; not children or makers; 30-day cool-down after asking). The maker's options take_apprentice / decline_apprentice with affection, kinship, open orders, agreeableness and fatigue as terms; one apprentice at a time. On workdays an apprentice may choose learn_craft: a 90-minute session at the workshop. At its end, skill s becomes s + r (1 - s) with r = 0.005 x teaching/0.5 if the teacher is working in the workshop (the method is then known and the teacher's teaching skill grows), r = 0.0015 if practising alone with the method, else 0. The maker's order progress is multiplied by 0.7 while an apprentice is at a lesson. Crossing skill 0.5 is a recorded milestone: the teacher and the learner's household then trust the skill, and lens requests go to people believed able to make lenses."
+scale = "individual, sessions of 90 minutes"
+parameters = ["taught rate 0.005 of the gap per session at teaching 0.5 (design)", "practice rate 0.0015 (design)", "teaching skill of a new teacher 0.3, growth 0.003 of the gap per lesson (design)", "teaching cost: maker's progress x 0.7 (design)", "order threshold 0.5 (design)", "asking ages 14-55, cool-down 30 days (design)"]
+sources = ["SRC-HEATHCOTE-2000", "SRC-ERICSSON-1993"]
+evidence_quality = "low for the rates (design); the shape and direction follow the cited work, read only from prior knowledge"
+population_context = "a craft workshop in a small settlement; no historical apprenticeship data was consulted"
+uncertainty = "Timescales are compressed: in runs an apprentice reaches the order threshold within months, whereas historical apprenticeships lasted years (not sourced here). The teacher counts as present if working in the workshop when the session ends. Skill is one number; no forgetting, no differences in aptitude, and the apprentice's eyesight enters only through the near-work quality of the lenses they make."
+validation = "unit tests (no gain without teacher or method; each taught session closes the stated share of the gap from mid-way skill; practice alone closes its smaller share; teaching slows the maker's orders by the stated factor; the apprentice's own trade work does not teach the craft; the maker's answer is a recorded choice; refusal starts the cool-down; the apprenticeship, skill and method survive a save; the milestone is recorded, trusted by teacher and household, and only then do sessions advance the apprentice's orders); six mutations caught. Runs of 60-200 days for seeds 1 and 2 recorded in STATUS."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
+tests = ["tests/test_apprenticeship.py::TestApprenticeship::test_skill_closes_a_fixed_share_of_the_gap_and_needs_a_teacher_or_the_method", "tests/test_apprenticeship.py::TestApprenticeship::test_teaching_slows_the_makers_orders_and_own_work_does_not_teach_the_craft", "tests/test_apprenticeship.py::TestApprenticeship::test_asking_records_the_makers_choice_and_the_apprenticeship_survives_a_save", "tests/test_apprenticeship.py::TestApprenticeship::test_crossing_the_threshold_is_known_and_lets_the_apprentice_make_lenses"]
+value_check = "not applicable (design values)"
 
 [[entry]]
 id = "ASTRO-KIN-01"

@@ -216,6 +216,7 @@ ACTIVITY_WORDS = {
     "draw_water": "drawing water", "work": "working", "rest": "resting", "conversation": "talking",
     "collect_food": "collecting food", "attend_gathering": "at the gathering", "help_water": "helping carry water",
     "visit": "visiting", "harvest": "harvesting", "market": "at the market", "idle": "idle",
+    "apprentice": "learning a craft",
 }
 
 

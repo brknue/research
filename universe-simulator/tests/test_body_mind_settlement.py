@@ -52,8 +52,9 @@ class TestBody(unittest.TestCase):
 
     def test_hunger_weakens_and_sends_people_to_look_for_food(self):
         """Rules: BODY-FAST-01. With every household store, the market and the harvest emptied, everyone feels weak
-        from hunger within four days (event and belief), is more fatigued than the same people in the unchanged
-        world at the same moment, and their decisions to look for food record the weakness as a term. A trip
+        from hunger within four days (event and belief), is more fatigued on average over the last 36 hours than the
+        same people in the unchanged world (an hourly mean: fatigue at one instant depends on what each person
+        happens to be doing), and their decisions to look for food record the weakness as a term. A trip
         to the empty market is remembered, so trips stay few. In the unchanged world nobody feels it."""
         worlds = {}
         orig_daily = S.env_daily
@@ -70,20 +71,23 @@ class TestBody(unittest.TestCase):
                 w.market_food_kcal = 0.0
                 w.env["garden_kcal"] = 0.0
                 S.env_daily = no_harvest
+            fat = []
             try:
-                w.run_until(w.t + 4 * 1440 + 11 * 60)
+                w.run_until(w.t + 2 * 1440 + 23 * 60)
+                for _ in range(36):
+                    w.run_until(w.t + 60)
+                    fat.append(sum(p["felt"]["fatigue"] for p in w.people.values()) / len(w.people))
             finally:
                 S.env_daily = orig_daily
-            worlds[famine] = w
-        w, ctrl = worlds[True], worlds[False]
+            worlds[famine] = (w, sum(fat) / len(fat))
+        (w, fat_famine), (ctrl, fat_ctrl) = worlds[True], worlds[False]
         weak = {e["actors"][0] for e in w.log.events if e["kind"] == "felt_weak_from_hunger"}
         self.assertEqual(weak, set(w.people))
         self.assertFalse([e for e in ctrl.log.events if e["kind"] == "felt_weak_from_hunger"])
         for p in w.people.values():
             self.assertGreater(p["body"].hunger_effect(), 0.0)
             self.assertTrue(p["mind"].belief("self:going_hungry")["value"])
-        mean = lambda ww: sum(p["felt"]["fatigue"] for p in ww.people.values()) / len(ww.people)
-        self.assertGreater(mean(w), mean(ctrl) + 0.1)
+        self.assertGreater(fat_famine, fat_ctrl + 0.1)
         terms = [o for p in w.people.values() for d in p["decisions"] for o in d["options"]
                  if o["action"] == "collect_food" and o["terms"].get("weak_from_hunger", 0) > 0]
         self.assertTrue(terms)

@@ -235,7 +235,7 @@ class World:
     def noise(self, place: str) -> float:
         n_awake = sum(1 for q in self.at(place) if not self.people[q]["body"].asleep)
         extra = 0.0
-        if place == "workshop" and any(self.people[q]["act"] and self.people[q]["act"]["kind"] == "work" for q in self.at(place)):
+        if place == "workshop" and any(self.people[q]["act"] and self.people[q]["act"]["kind"] in ("work", "apprentice") for q in self.at(place)):
             extra = 55.0
         return S.place_noise_db(self.places, place, n_awake, extra)
 
@@ -330,7 +330,7 @@ class World:
         p = self.people[pid]
         b = p["body"]
         act = p["act"]["kind"] if p["act"] else "idle"
-        exert = {"travel": 3.0, "fetch_water": 4.0, "work": 2.0, "sleep": 0.0, "rest": 0.2}.get(act, 1.0)
+        exert = {"travel": 3.0, "fetch_water": 4.0, "work": 2.0, "apprentice": 2.0, "sleep": 0.0, "rest": 0.2}.get(act, 1.0)
         b.energy_kcal += BODY_TICK_MIN * (1.1 + exert * b.fatigue_multiplier() * 0.5)
         b.water_l += BODY_TICK_MIN * (2.4 / 1440.0) * (1.0 + 0.3 * max(0.0, S.temperature_c(self.env, self.t) - 22) / 10)
         b.update_sleep(BODY_TICK_MIN)
@@ -884,7 +884,7 @@ class World:
             self.people[pid]["act"] = {"kind": "conversation", "conv": cid, "start": self.t, "end": self.t + minutes,
                                        "place": self.people[pid]["place"], "data": {}, "id": self._act_id()}
         a, b = self.people[ids[0]], self.people[ids[1]]
-        b["pos"] = [a["pos"][0] + 1.2, a["pos"][1]]
+        b["pos"] = self._beside(a["pos"], 1.2, a["place"])
         self.convs[cid] = {"id": cid, "members": list(ids), "start": self.t, "planned_end": self.t + minutes,
                            "turn": 0, "topics": [], "place": a["place"]}
         eid = self.add_event("conversation_started", list(ids), {"conv": cid, "planned_min": minutes},
@@ -945,9 +945,14 @@ class World:
                 and self.t - mm["t"] < 3 * 1440 and li["id"] not in mm["about"]]
         if news:
             cands.append(("news", 0.35, {"memory": news[-1]["id"], "kind": news[-1]["kind"], "content": news[-1]["content"]}))
-        if sp["near_struggles"] >= 3 and self.people[li["id"]]["mind"].skills.get("lens_grinding") and \
+        # Asked of someone the speaker believes can make lenses: the lens maker, or someone whose skill they trust.
+        believed_maker = li["role"] == "lens maker" or m.r(li["id"])["trust_skill"].get("lens_grinding", 0.0) >= SC.ORDER_SKILL_MIN
+        if sp["near_struggles"] >= 3 and believed_maker and li["mind"].skills.get("lens_grinding", 0.0) > 0.0 and \
                 not any(o["for"] == sp["id"] for o in self.orders.values()):
             cands.append(("request_lenses", 0.9, {}))
+        u_learn = self._learn_interest(sp, li)
+        if u_learn is not None:
+            cands.append(("ask_to_learn", u_learn, {"craft": "lens_grinding"}))
         cands.append(("small_talk", 0.3, {}))
         cands.append(("joke", 0.15 + 0.2 * sp["traits"]["extraversion"], {}))
         i, _ = self.choose(sp, f"talking with {li['name']}", [(t, u, {}) for t, u, _ in cands], temp=0.2)
@@ -995,6 +1000,8 @@ class World:
             self._resolve_grievance(sp, li, content, eid, c)
         elif topic == "request_lenses":
             self._lens_request(sp, li, eid)
+        elif topic == "ask_to_learn":
+            self._apprentice_request(sp, li, eid)
 
     def _offer_help(self, helper, person, cause_eid):
         hh = self.households[person["household"]]
@@ -1157,7 +1164,7 @@ class World:
         if kind == "visit":
             f = self.people[data["friend"]]
             if f["place"] == place and not f["body"].asleep and f["alive"]:
-                p["pos"] = [f["pos"][0] + 1.0, f["pos"][1]]
+                p["pos"] = self._beside(f["pos"], 1.0, place)
                 self.greeted[_pair(p["id"], f["id"])] = self.t
                 eid = self.add_event("visited", [p["id"], f["id"]], {"friend_home": True}, [cause(aev)], place=place)
                 f["mind"].remember(self.t, "visited_by", {"who": p["id"]}, "observed", 0.9, salience=0.3, event_id=eid, about=[p["id"]])
@@ -1313,6 +1320,8 @@ class World:
                 p["mind"].goals = [g for g in p["mind"].goals if not (g["kind"] == "help_water" and g["for"] == fp)]
         elif k == "work":
             self._work_effects(p, a)
+        elif k == "apprentice":
+            self._lesson(p, a)
         elif k == "harvest":
             take = min(self.env["garden_kcal"], S.HARVEST_KCAL_PER_SESSION * b.hand_dexterity,
                        max(0.0, S.MARKET_STOCK_TARGET_KCAL - self.market_food_kcal))
@@ -1334,16 +1343,34 @@ class World:
         elif k == "attend_gathering":
             pass
 
+    def _near_task(self, p, detail_m, with_lenses=True):
+        return binocular_task(p["body"].eyes, self.lenses(p) if with_lenses else None,
+                              age_years=p["body"].age_years, detail_m=detail_m, dist_m=0.35,
+                              contrast=0.5, lum_cd_m2=S.sky.surface_luminance_cd_m2(self.lux(p["place"]), 0.5),
+                              pupil_scale=p["body"].pupil_scale)
+
+    def _beside(self, pos, gap: float, place: str) -> list:
+        """A spot `gap` metres to the side of pos, inside the place's footprint (the other side if there is no
+        room); used when seating a visitor or a conversation partner (OBS-MAP-01 draws people inside places)."""
+        h = self.places[place]["half"]
+        x = pos[0] + gap if pos[0] + gap <= h else pos[0] - gap
+        return [max(-h, min(h, x)), max(-h, min(h, pos[1]))]
+
+    def _apprentices_of(self, maker_id: int) -> list[int]:
+        return [q for q in sorted(self.people) if self.people[q].get("apprentice_of") == maker_id]
+
     def _work_effects(self, p, a):
         m = p["mind"]
+        # Work keeps up the skills of one's own trade. A craft being learned as an apprentice grows only in its
+        # lessons, and teaching grows only by teaching (SKILL-LEARN-01).
+        learning = "lens_grinding" if p.get("apprentice_of") is not None else None
         for sk in list(m.skills):
+            if sk == learning or (sk == "teaching" and "teach" not in p["role"]):
+                continue
             m.skills[sk] = round(m.skills[sk] + 0.002 * (1 - m.skills[sk]), 5)
         near_roles = {"carpenter": 0.0008, "potter": 0.001, "lens maker": 0.0004}
         if p["role"] in near_roles:
-            r = binocular_task(p["body"].eyes, self.lenses(p) if p["role"] != "potter" else None,
-                               age_years=p["body"].age_years, detail_m=near_roles[p["role"]], dist_m=0.35,
-                               contrast=0.5, lum_cd_m2=S.sky.surface_luminance_cd_m2(self.lux(p["place"]), 0.5),
-                               pupil_scale=p["body"].pupil_scale)
+            r = self._near_task(p, near_roles[p["role"]], p["role"] != "potter")
             quality = round(r["p"], 3)
             a["data"]["near_task_quality"] = quality
             if quality < 0.6:
@@ -1352,7 +1379,85 @@ class World:
                                                                        "lux": round(self.lux(p["place"]), 1)}, place=p["place"])
                 p["mind"].remember(self.t, "struggled", {"task": "close work", "quality": quality}, "felt", 0.8, event_id=eid)
             if p["role"] == "lens maker":
-                self._advance_orders(p, quality)
+                # Teaching an apprentice in the workshop slows the maker's own orders (SKILL-LEARN-01).
+                teaching = any(self.people[q]["place"] == "workshop" and (self.people[q]["act"] or {}).get("kind") == "apprentice"
+                               for q in self._apprentices_of(p["id"]))
+                self._advance_orders(p, quality * (SC.TEACHING_COST if teaching else 1.0))
+
+    # ------------------------------------------------------------------ learning a craft (SKILL-LEARN-01)
+    def _learn_interest(self, sp, maker):
+        """How much the speaker wants to ask this maker to teach lens making; None when it does not arise."""
+        if maker["role"] != "lens maker" or maker["mind"].skills.get("lens_grinding", 0.0) < SC.ORDER_SKILL_MIN:
+            return None
+        if sp.get("apprentice_of") is not None or sp["role"] in ("lens maker", "child") or \
+                sp["mind"].skills.get("lens_grinding", 0.0) >= SC.ORDER_SKILL_MIN:
+            return None
+        lo, hi = SC.ASK_TO_LEARN_AGE
+        if not lo <= sp["body"].age_years <= hi:
+            return None
+        last = sp.get("asked_to_learn", {}).get(str(maker["id"]))
+        if last is not None and self.t - last < SC.ASK_TO_LEARN_COOLDOWN_MIN:
+            return None
+        kin = 0.25 if (sp["mind"].belief(f"kin:{maker['id']}") or {}).get("value") else 0.0
+        return round(0.05 + 0.35 * sp["mind"].r(maker["id"])["affection"] + 0.25 * sp["traits"]["conscientiousness"] + kin, 4)
+
+    def _apprentice_request(self, learner, maker, eid):
+        """The maker decides whether to teach; the choice and its terms are recorded for the observer."""
+        learner.setdefault("asked_to_learn", {})[str(maker["id"])] = self.t
+        rm = maker["mind"].r(learner["id"])
+        already = self._apprentices_of(maker["id"])
+        open_orders = sum(1 for o in self.orders.values() if o["maker"] == maker["id"] and not o.get("done"))
+        kin = 0.3 if (maker["mind"].belief(f"kin:{learner['id']}") or {}).get("value") else 0.0
+        opts = [("take_apprentice", 0.2 + rm["affection"] + kin + 0.2 * maker["traits"]["agreeableness"] + 0.15 * min(2, open_orders)
+                 - 0.5 * maker["felt"]["fatigue"], {"affection": round(rm["affection"], 3), "kin": bool(kin), "open_orders": open_orders}),
+                ("decline_apprentice", 0.45 + (1.5 if already else 0.0), {"already_teaching": already})]
+        i, rec = self.choose(maker, f"{learner['name']} asks to learn lens making", opts)
+        reid = self.add_event("apprentice_answer", [maker["id"], learner["id"]],
+                              {"answer": opts[i][0], "craft": "lens_grinding", "decision": rec}, [cause(eid)])
+        if opts[i][0] == "take_apprentice":
+            learner["apprentice_of"] = maker["id"]
+            learner["mind"].skills.setdefault("lens_grinding", 0.0)
+            learner["mind"].believe(self.t, f"apprentice_of:{maker['id']}", "lens_grinding", 0.95, "told", [reid])
+            maker["mind"].believe(self.t, f"teaching:{learner['id']}", "lens_grinding", 0.95, "told", [reid])
+            maker["mind"].adjust(self.t, learner["id"], "commitment", 0.1, reid, "agreed to teach them")
+            learner["mind"].adjust(self.t, maker["id"], "gratitude", 0.1, reid, "agreed to teach me")
+        else:
+            learner["mind"].remember(self.t, "declined", {"who": maker["id"], "asked": "to learn lens making"}, "told", 0.9,
+                                     salience=0.4, event_id=reid, about=[maker["id"]])
+
+    def _lesson(self, p, a):
+        """A taught session, or practice alone once the method is known; nothing is learned without either."""
+        m, craft, t_id = p["mind"], a["data"]["craft"], a["data"]["teacher"]
+        teacher = self.people[t_id]
+        s0 = m.skills.get(craft, 0.0)
+        # Design simplification: the teacher counts as present if working in the workshop when the session ends.
+        present = teacher["alive"] and teacher["place"] == "workshop" and (teacher["act"] or {}).get("kind") == "work"
+        method = f"{craft}_method"
+        if present:
+            tskill = teacher["mind"].skills.get("teaching", SC.TEACHING_DEFAULT)
+            rate = SC.LEARN_RATE_TAUGHT * tskill / 0.5
+            m.knowledge.setdefault(method, {"how": "taught", "by": t_id, "since": self.t})
+            teacher["mind"].skills["teaching"] = round(tskill + SC.TEACHING_GAIN * (1 - tskill), 5)
+            kind = "lesson"
+        elif method in m.knowledge:
+            rate, kind = SC.LEARN_RATE_PRACTICE, "practised_alone"
+        else:
+            rate, kind = 0.0, "could_not_practise"
+        s1 = round(s0 + rate * (1 - s0), 5)
+        m.skills[craft] = s1
+        eid = self.add_event(kind, [p["id"]] + ([t_id] if present else []),
+                             {"craft": craft, "skill_before": s0, "skill_after": s1, "teacher_present": present}, place="workshop")
+        if kind == "could_not_practise":
+            m.remember(self.t, "struggled", {"task": "practise " + craft, "why": "no teacher and the method not yet learned"},
+                       "felt", 0.8, event_id=eid, about=[t_id])
+        if s0 < SC.ORDER_SKILL_MIN <= s1:
+            mid = self.add_event("skill_milestone", [p["id"], t_id], {"craft": craft, "skill": s1, "can_take_orders": True}, [cause(eid)])
+            m.remember(self.t, "learned", {"craft": craft, "skill": s1}, "felt", 0.9, salience=0.6, event_id=mid)
+            # The teacher and the learner's household now trust the learner's skill.
+            for q in [t_id] + [q for q in sorted(self.people) if self.people[q]["household"] == p["household"] and q != p["id"]]:
+                self.people[q]["mind"].r(p["id"])["trust_skill"][craft] = s1
+        if s1 >= SC.ORDER_SKILL_MIN and craft == "lens_grinding":
+            self._advance_orders(p, round(self._near_task(p, 0.0004)["p"], 3))
 
     def _lens_request(self, sp, maker, eid):
         rm = maker["mind"].r(sp["id"])
@@ -1511,6 +1616,10 @@ class World:
         workday = (self.t // 1440) % 7 != 0
         if workday and 8 <= hour < 16 and p["role"] not in ("child",):
             opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain, {"role": p["role"]}))
+        if workday and 8 <= hour < 16 and p.get("apprentice_of") is not None:
+            mk = p["apprentice_of"]
+            opts.append(("learn_craft", 0.25 + 0.6 * tr["conscientiousness"] + 0.2 * p["mind"].r(mk)["affection"] - 1.2 * unwell - 0.5 * fat,
+                         {"teacher": mk, "craft": "lens_grinding", "skill": round(p["mind"].skills.get("lens_grinding", 0.0), 4)}))
         if 9 <= hour < 19:
             opts.append(("market", 0.15 + 0.45 * tr["extraversion"] - unwell - 0.04 * pain, {}))
             best_f, best_u = None, -9
@@ -1573,6 +1682,8 @@ class World:
                 self.start_activity(p, "harvest", "garden", 120, decision=rec)
             else:
                 self.start_activity(p, "work", place, 90, {"role": p["role"]}, decision=rec)
+        elif choice == "learn_craft":
+            self.start_activity(p, "apprentice", "workshop", 90, {"teacher": terms["teacher"], "craft": terms["craft"]}, decision=rec)
         elif choice == "market":
             self.start_activity(p, "market", "square", self._draw(f"dec{p['id']}", lambda s: s.randint(20, 60)), decision=rec)
         elif choice == "visit_friend":
