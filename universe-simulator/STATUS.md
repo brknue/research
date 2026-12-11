@@ -136,6 +136,26 @@ The newcomers run above found that nobody outside his family became fond of Fen.
 * Registered 90-day runs (8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism rerun equal; max resentment in the last week 0.50–0.65; week 12 / week 4 activity 0.86–1.06. Linux determinism reference regenerated (the Windows one again needs a fresh Windows run).
 * **A registered flag on the way, reported as it came out:** the first set of runs after the cane and returned-greeting changes (before the walk-up fix) flagged M2, resentment rising over weeks 9–12 in 5 of 8 runs (the rule flags more than half). Looking at the weekly series, the flag came from the 4-point slope of a noisy weekly maximum: over weeks 4–12 no run's slope reached 0.02 (largest 0.0096). The rule was not changed. In the final runs, 3 of 8 are rising and the rule does not flag; one run (seed 28) has a weeks 4–12 slope of 0.06, which is worth watching.
 
+## How complete is it: a scope checklist (2026-12-11)
+
+Asked to continue until the simulation is 60 % done. There was no written definition of "done", so `docs/SCOPE.md` now lists 53 items that make up the full simulation (cosmos, environment, bodies, minds, society, infrastructure), each scored 0, 0.5 or 1, with equal weights; `tools/scope_score.py` computes the total. It was written and committed before any work toward the target, at 30 / 53 = 56.6 %. It is one reasonable reading of the brief; another list would give another number. A score says a part is present, not that it is right.
+
+## Moods and loneliness (2026-12-11)
+
+MIND-MOOD-01, design values, no source (gap recorded):
+* Mood rises when someone comes to feel warmer toward or more grateful to another person, falls with new resentment, and drifts over about a day toward a level set by how the body feels (illness, pain, weakness from hunger).
+* Loneliness grows with time out of conversation, faster for extraverts, and eases in conversation and when a greeting is exchanged.
+* Loneliness draws people to company (visiting, the market, greeting, talking, going up to strangers); a low mood draws them to rest and away from work. Each effect is a recorded term of the choice.
+* The observatory's person view shows mood, loneliness and the last causes.
+
+**Checks:** 5 new tests (`test_mood.py`); 18 mutations, all caught.
+
+**Found by the checks:**
+* Acceptance demo B failed: on the gathering evening Dara was chatting at the market through the whole 66-minute window, so she never chose an activity in it and the gathering was never among her options. The check now asks a copy of the world what she would choose at the gathering hour (and also requires her own choices in the window, if any, to agree). It still catches offering the gathering without a route (mutation).
+* Making that copy showed that `World.from_dict(world.to_dict())` shares objects with the original, so acting in the copy changed the original run. Loading and branching in the engine read fresh data from disk and are not affected. Documented on `to_dict`; the check copies through JSON.
+
+**Results** (registered 90-day runs, 8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism equal. Max resentment in the last week 0.29–0.61. Activity in week 12 relative to week 4 is lower than before (0.67–0.99, before 0.86–1.06), within the registered rule. Glasses are now made in every run (before: one of 8). Newcomers, seed 1: 26 cross-family fondness pairs by day 20 (before 10), 74 by day 90; all 78 names known by day 80.
+
 ## Names can be forgotten (2026-12-07)
 
 Before, a name was learned at one hearing and kept for ever. Now (SOC-NAME-02, design values; direction from McWeeny et al. 1987, not read in full):

@@ -48,7 +48,7 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | S27 | Minds | Perception becoming belief | 1 | Percepts, identification, versioned beliefs |
 | S28 | Minds | Episodic memory and forgetting | 1 | MIND-BELIEF-02, SOC-NAME-02 |
 | S29 | Minds | Decisions with recorded reasons | 1 | Every choice records options and terms |
-| S30 | Minds | Emotions and moods | 0.5 | Feelings toward people and bodily states; no moods |
+| S30 | Minds | Emotions and moods | 1 | MIND-MOOD-01 (2026-12-11): mood and loneliness, moved by events and the body, changing choices; one dimension each |
 | S31 | Minds | Skills and learning | 1 | SKILL-LEARN-01, practice |
 | S32 | Minds | Preferences learned from experience | 1 | Liking for work, habits |
 | S33 | Minds | Personality changing over a life | 0 | Traits fixed |
@@ -78,3 +78,4 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | Date | Score | Percent | Change |
 |---|---|---|---|
 | 2026-12-11 | 30 / 53 | 56.6 % | First scoring, before any work toward it |
+| 2026-12-11 | 30.5 / 53 | 57.5 % | S30 moods: 0.5 → 1 |
