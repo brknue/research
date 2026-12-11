@@ -127,6 +127,8 @@ def person(w, pid: int) -> dict:
                                                          "correct": h[-1]["value"] == w.people[int(k[5:])]["name"]}
                            for k, h in sorted(m.beliefs.items()) if k.startswith("name:")}},
         "liking_for_work": p.get("liking", {}),
+        "mood": {"valence": p["mind"].mood["valence"], "loneliness": p["mind"].mood["loneliness"],   # MIND-MOOD-01
+                 "recent_causes": [h["why"] for h in p["mind"].mood_history[-5:]]},
         "working_memory": m.working[-10:],
         "decisions": p["decisions"][-30:],
         "recent_events": w.log.for_actor(pid, limit=60),

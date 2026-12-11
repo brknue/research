@@ -264,6 +264,13 @@ def demo_b():
         day = x.t // 1440
         while day % 7:
             day += 1
+        # At the gathering hour, ask a copy of the world what Dara would choose if she chose now: whether the option
+        # is offered must not depend on whether she happens to be free (e.g. chatting at the market) in the window.
+        x.run_until(day * 1440 + 17 * 60 + 18)
+        probe = World.from_dict(json.loads(json.dumps(x.to_dict())))     # a real copy: to_dict shares objects
+        probe.people[DARA]["act"] = None
+        probe.decide(probe.people[DARA])
+        probed = probe.people[DARA]["decisions"][-1]
         x.run_until(day * 1440 + 21 * 60)
         evs = [e for e in x.log.events if DARA in e["actors"] and e["t"] >= day * 1440 + 16 * 60]
         decs = [d for d in x.people[DARA]["decisions"] if day * 1440 + 17.2 * 60 <= d["t"] < day * 1440 + 18.3 * 60
@@ -271,13 +278,15 @@ def demo_b():
         first = decs[0] if decs else None
         trav = [e for e in evs if e["kind"] in ("travel_started", "arrived") and "hall" in json.dumps(e["data"])]
         # What she believed about the side door by the evening, and from whom: others can tell her too.
-        hist = [v for v in x.people[DARA]["mind"].beliefs.get("edge:hall_side_door", []) if v["t"] < day * 1440 + 17.2 * 60]
+        hist = [v for v in x.people[DARA]["mind"].beliefs.get("edge:hall_side_door", []) if v["t"] <= day * 1440 + 17 * 60 + 18]
         believes = bool(hist) and hist[-1]["value"]["steps"] == 0 and hist[-1]["value"]["open"]
         return {"told": told, "levelled": levelled, "gathering_day": day, "believes_step_free_by_evening": believes,
                 "belief_source": hist[-1].get("note") or hist[-1]["source"] if hist else None,
                 "first_evening_decision": {"options": [(o["action"], o["utility"]) for o in first["options"]],
                                            "chosen": first["chosen"], "inputs": first["inputs"]} if first else None,
-                "attend_option_offered": any(o["action"] == "attend_gathering" for d in decs for o in d["options"]),
+                "attend_option_offered": any(o["action"] == "attend_gathering" for o in probed["options"]),
+                "offered_in_own_decisions": any(o["action"] == "attend_gathering" for d in decs for o in d["options"]),
+                "own_decisions_in_window": len(decs),
                 "attended": any(e["kind"] == "took_seat" for e in evs),
                 "hall_travel_events": [(e["t"], e["kind"], e["data"]) for e in trav][:6]}
 
@@ -301,8 +310,11 @@ def demo_b():
         check("condition, skills and identity unchanged by the environmental change", ident_before == ident_after),
         check("integration: the gathering option is offered only when she believes a route exists",
               run_told["attend_option_offered"] and not run_unchanged["attend_option_offered"] and
-              all(r["attend_option_offered"] == r["believes_step_free_by_evening"] for r in (run_told, run_untold, run_unchanged)),
+              all(r["attend_option_offered"] == r["believes_step_free_by_evening"] for r in (run_told, run_untold, run_unchanged)) and
+              all(r["offered_in_own_decisions"] == r["believes_step_free_by_evening"]
+                  for r in (run_told, run_untold, run_unchanged) if r["own_decisions_in_window"]),
               {"untold_run_learned_it_anyway": run_untold["believes_step_free_by_evening"],
+               "own_decisions_in_window": [r["own_decisions_in_window"] for r in (run_told, run_untold, run_unchanged)],
                "untold_run_belief_source": run_untold["belief_source"]}),
     ]
     return {"label": "CONTROLLED (route arithmetic and the told-belief are arranged; the evening runs unscripted)",

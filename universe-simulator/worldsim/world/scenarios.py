@@ -201,6 +201,15 @@ NAME_SECURE_FAMILIARITY = 0.6
 NAME_BLANK_MIN = 60                     # a name one could not recall can be asked for again within this time
 NAME_ASK_AGAIN_COST = 0.2               # asking again is a little embarrassing (design)
 
+# Mood and loneliness (MIND-MOOD-01, design; no source consulted on their size or time course: gap).
+MOOD_TAU_MIN = 1440                     # mood drifts back to its bodily baseline over about a day
+MOOD_W_UNWELL, MOOD_W_PAIN, MOOD_W_WEAK = 0.4, 0.03, 0.3
+LONELY_TAU_MIN = 1440                   # time alone before loneliness is about 0.63, for extraversion 0.5
+LONELY_RELIEF_MIN = 30                  # in conversation, loneliness falls by 1/e in this time
+LONELY_GREET_RELIEF = 0.03              # a greeting exchanged (both noticed)
+W_LONELY_VISIT, W_LONELY_MARKET, W_LONELY_TALK, W_LONELY_ACCEPT, W_LONELY_STRANGER, W_LONELY_GREET = 0.6, 0.3, 0.4, 0.3, 0.4, 0.2
+W_LOW_MOOD_REST, W_LOW_MOOD_WORK, W_MOOD_TALK = 0.4, 0.2, 0.2
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,

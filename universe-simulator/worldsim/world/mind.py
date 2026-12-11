@@ -39,6 +39,12 @@ BELIEF_VERSIONS_KEEP = 50     # versions per belief
 # Beliefs about people, places and things (kin:, seen:, edge:, health:, ...) are not episode beliefs.
 EPISODE_BELIEF_PREFIXES = ("snub:",)
 
+# Mood (MIND-MOOD-01, design). A change in how one feels toward someone also moves one's mood: warmth and gratitude
+# lift it, resentment lowers it, by MOOD_W x the change. Valence is kept in [-1, 1].
+MOOD_W_WARM = 1.0
+MOOD_W_RESENT = 1.0
+MOOD_HISTORY_KEEP = 40
+
 REL_FIELDS = ("familiarity", "affection", "trust_promises", "trust_skill", "resentment",
               "gratitude", "attraction", "dependence", "commitment")
 
@@ -57,6 +63,8 @@ class Mind:
         self.knowledge: dict[str, dict] = {}      # topic -> {how: source, since: t}
         self.goals: list[dict] = []
         self.working: list[dict] = []             # last few percepts (minutes)
+        self.mood: dict = {"valence": 0.0, "loneliness": 0.0}   # MIND-MOOD-01
+        self.mood_history: list[dict] = []
 
     # --- memory -------------------------------------------------------------------
     def remember(self, t: int, kind: str, content: dict, source: str, confidence: float,
@@ -141,6 +149,20 @@ class Mind:
             delta *= (hi - old) / hi
         r[fld] = round(max(lo, min(hi, old + delta)), 6)
         self._log_rel(str(other), {"t": t, "field": fld, "from": old, "to": r[fld], "event": event_id, "why": why})
+        d = r[fld] - old
+        if why != "time passed" and d > 0 and fld in ("affection", "gratitude"):
+            self.mood_impulse(t, MOOD_W_WARM * d, why, event_id, other)
+        elif why != "time passed" and d > 0 and fld == "resentment":
+            self.mood_impulse(t, -MOOD_W_RESENT * d, why, event_id, other)
+
+    def mood_impulse(self, t: int, delta: float, why: str, event_id=None, about=None):
+        """MIND-MOOD-01: an experience moves the mood; logged with its cause."""
+        old = self.mood["valence"]
+        self.mood["valence"] = round(max(-1.0, min(1.0, old + delta)), 6)
+        if self.mood["valence"] != old:
+            self.mood_history.append({"t": t, "from": old, "to": self.mood["valence"], "why": why, "event": event_id,
+                                      "about": about})
+            del self.mood_history[:-MOOD_HISTORY_KEEP]
 
     def _log_rel(self, k: str, entry: dict):
         h = self.rel_history.setdefault(k, [])
@@ -198,7 +220,7 @@ class Mind:
                 "beliefs": self.beliefs, "rel": self.rel, "rel_history": self.rel_history,
                 "history_dropped": self.history_dropped,
                 "prefs": self.prefs, "skills": self.skills, "knowledge": self.knowledge,
-                "goals": self.goals, "working": self.working}
+                "goals": self.goals, "working": self.working, "mood": self.mood, "mood_history": self.mood_history}
 
     @classmethod
     def from_dict(cls, d):
@@ -207,4 +229,6 @@ class Mind:
                   "knowledge", "goals", "working"):
             setattr(m, k, d[k])
         m.history_dropped = dict(d.get("history_dropped", {}))
+        m.mood = dict(d.get("mood", {"valence": 0.0, "loneliness": 0.0}))
+        m.mood_history = list(d.get("mood_history", []))
         return m

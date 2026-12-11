@@ -350,6 +350,23 @@ class World:
                               [cause(cause_eid, "inferred", "probable exposure")] if cause_eid is not None else [])
 
     # ------------------------------------------------------------------ body
+    def _mood_tick(self, p):
+        """MIND-MOOD-01: mood drifts toward a baseline set by how the body feels; loneliness grows with time out of
+        conversation (faster for extraverts) and falls in conversation. Asleep, loneliness does not change."""
+        mood, f = p["mind"].mood, p["felt"]
+        target = -(SC.MOOD_W_UNWELL * f["unwell"] + SC.MOOD_W_PAIN * f["pain"] + SC.MOOD_W_WEAK * f["weak_from_hunger"])
+        k = 1.0 - math.exp(-BODY_TICK_MIN / SC.MOOD_TAU_MIN)
+        mood["valence"] = round(max(-1.0, min(1.0, mood["valence"] + (target - mood["valence"]) * k)), 6)
+        if p["body"].asleep:
+            return
+        L = mood["loneliness"]
+        if p["act"] and p["act"]["kind"] == "conversation":
+            L *= math.exp(-BODY_TICK_MIN / SC.LONELY_RELIEF_MIN)
+        else:
+            tau = SC.LONELY_TAU_MIN * (1.5 - p["traits"]["extraversion"])
+            L += (1.0 - L) * (1.0 - math.exp(-BODY_TICK_MIN / tau))
+        mood["loneliness"] = round(min(1.0, max(0.0, L)), 6)
+
     def h_body(self, pl):
         pid = pl["p"]
         p = self.people[pid]
@@ -395,6 +412,7 @@ class World:
         p["felt"]["thirst"] = round(max(0.0, min(1.0, b.water_l / 1.5 + noise * 0.1)), 4)
         p["felt"]["weak_from_hunger"] = round(hunger_fx, 4)
         p["felt"]["dehydrated"] = round(dehyd_fx, 4)
+        self._mood_tick(p)
         # Noticed on waking if it began during sleep; the belief records that the person knows.
         knows_hungry = (p["mind"].belief("self:going_hungry") or {}).get("value")
         knows_dry = (p["mind"].belief("self:very_thirsty") or {}).get("value")
@@ -731,10 +749,12 @@ class World:
             p["considered"][ck] = p["visit_place_since"]
             r = p["mind"].r(q["id"])
             tr = p["traits"]
-            u_greet = 0.25 + r["affection"] + 0.3 * tr["extraversion"] - 0.8 * r["resentment"] - self._busy(p)
+            lonely = p["mind"].mood["loneliness"]
+            u_greet = 0.25 + r["affection"] + 0.3 * tr["extraversion"] - 0.8 * r["resentment"] - self._busy(p) + SC.W_LONELY_GREET * lonely
             blind = self.believes_blind(p, q["id"])
             u_wait = 0.35 + 0.25 * (1 - tr["extraversion"]) + 0.5 * r["resentment"] - (SC.WAIT_IF_BLIND if blind else 0.0)
-            opts = [("greet", u_greet, {"affection": r["affection"], "resentment": r["resentment"], "busy": self._busy(p)}),
+            opts = [("greet", u_greet, {"affection": r["affection"], "resentment": r["resentment"], "busy": self._busy(p),
+                                        "loneliness": round(lonely, 3)}),
                     ("wait_to_be_greeted", u_wait, {"shyness": 1 - tr["extraversion"], **({"they_cannot_see_me": True} if blind else {})})]
             i, rec = self.choose(p, f"recognised {self.called(p, q)} nearby", opts, {"percept_event": percept_eid}, temp=0.12)
             if opts[i][0] == "greet":
@@ -808,6 +828,8 @@ class World:
         if says_who:
             self._hear_name(q, p["id"], p["name"], hq, eid, "self")
         if q_knows:
+            for a in (p, q):                             # MIND-MOOD-01: a greeting exchanged eases loneliness a little
+                a["mind"].mood["loneliness"] = round(max(0.0, a["mind"].mood["loneliness"] - SC.LONELY_GREET_RELIEF), 6)
             q["mind"].adjust(self.t, p["id"], "affection", 0.01, eid, "was greeted", saturating=True)
             self._return_greeting(q, p, eid)
             q["mind"].remember(self.t, "greeted_by", {"who": p["id"]}, "observed", 0.9, event_id=eid, about=[p["id"]])
@@ -1104,7 +1126,8 @@ class World:
         tr = p["traits"]
         acquainted = sum(1 for k, r in p["mind"].rel.items() if r["familiarity"] >= SC.STRANGER_FAMILIARITY)
         opts = [("approach_stranger", 0.1 + 0.5 * tr["extraversion"] + 0.3 * (1 - acquainted / max(1, len(self.people) - 1))
-                 - self._busy(p), {"extraversion": tr["extraversion"], "people_known": acquainted}),
+                 - self._busy(p) + SC.W_LONELY_STRANGER * p["mind"].mood["loneliness"],
+                 {"extraversion": tr["extraversion"], "people_known": acquainted, "loneliness": round(p["mind"].mood["loneliness"], 3)}),
                 ("keep_to_self", 0.4 + 0.3 * (1 - tr["extraversion"]) + self._busy(p), {"busy": round(self._busy(p), 3)})]
         i, rec = self.choose(p, f"{self.called(p, q)} is nearby", opts)
         if opts[i][0] != "approach_stranger":
@@ -1135,12 +1158,16 @@ class World:
         rp, rq = p["mind"].r(q["id"]), q["mind"].r(p["id"])
         has_agenda = any(g["kind"] == "raise_grievance" and g["with"] == q["id"] for g in p["mind"].goals) or \
             any(g["kind"] == "raise_grievance" and g["with"] == p["id"] for g in q["mind"].goals)
-        opts = [("propose_talk", 0.1 + rp["affection"] + 0.3 * p["traits"]["extraversion"] - self._busy(p) + (0.4 if has_agenda else 0), {}),
+        mp, mq = p["mind"].mood, q["mind"].mood
+        opts = [("propose_talk", 0.1 + rp["affection"] + 0.3 * p["traits"]["extraversion"] - self._busy(p) + (0.4 if has_agenda else 0)
+                 + SC.W_LONELY_TALK * mp["loneliness"] + SC.W_MOOD_TALK * mp["valence"],
+                 {"loneliness": round(mp["loneliness"], 3), "mood": round(mp["valence"], 3)}),
                 ("move_on", 0.45 + self._busy(p), {})]
         i, rec = self.choose(p, f"after greeting {self.called(p, q)}", opts)
         if opts[i][0] != "propose_talk":
             return
-        opts_q = [("accept", 0.15 + rq["affection"] + 0.2 * q["traits"]["extraversion"] - self._busy(q) - 0.6 * rq["resentment"], {}),
+        opts_q = [("accept", 0.15 + rq["affection"] + 0.2 * q["traits"]["extraversion"] - self._busy(q) - 0.6 * rq["resentment"]
+                   + SC.W_LONELY_ACCEPT * mq["loneliness"], {"loneliness": round(mq["loneliness"], 3)}),
                   ("decline", 0.4 + self._busy(q) + 0.3 * q["felt"]["unwell"], {"unwell": q["felt"]["unwell"]})]
         j, recq = self.choose(q, f"{self.called(q, p)} wants to talk", opts_q)
         if opts_q[j][0] == "decline":
@@ -2137,13 +2164,17 @@ class World:
         workday = (self.t // 1440) % 7 != 0
         if workday and 8 <= hour < 16:
             # Rules: SOC-WORK-01. Whether to work now; which craft is a second, recorded choice (_choose_craft).
-            opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain, {}))
+            low = max(0.0, -p["mind"].mood["valence"])          # MIND-MOOD-01
+            opts.append(("work", 0.3 + 0.6 * tr["conscientiousness"] - 1.2 * unwell - 0.5 * fat - 0.05 * pain - SC.W_LOW_MOOD_WORK * low,
+                         {"low_mood": round(low, 3)} if low else {}))
         if workday and 8 <= hour < 16 and p.get("apprentice_of") is not None:
             mk = p["apprentice_of"]
             opts.append(("learn_craft", 0.25 + 0.6 * tr["conscientiousness"] + 0.2 * p["mind"].r(mk)["affection"] - 1.2 * unwell - 0.5 * fat,
                          {"teacher": mk, "craft": "lens_grinding", "skill": round(p["mind"].skills.get("lens_grinding", 0.0), 4)}))
         if 9 <= hour < 19:
-            opts.append(("market", 0.15 + 0.45 * tr["extraversion"] - unwell - 0.04 * pain, {}))
+            lonely = p["mind"].mood["loneliness"]
+            opts.append(("market", 0.15 + 0.45 * tr["extraversion"] - unwell - 0.04 * pain + SC.W_LONELY_MARKET * lonely,
+                         {"loneliness": round(lonely, 3)}))
             best_f, best_u = None, -9
             for k in sorted(p["mind"].rel, key=int):
                 r = p["mind"].rel[k]
@@ -2154,11 +2185,11 @@ class World:
                 missing = min(3.0, (self.t - last) / 1440.0)
                 ill = 0.5 if "unwell" in str((p["mind"].belief(f"health:{f}") or {}).get("value", "")) or \
                     (p["mind"].belief(f"health:{f}") or {}).get("value") == "coughing" else 0.0
-                u = 0.2 * missing + r["affection"] * 0.4 + ill - unwell - 0.25
+                u = 0.2 * missing + r["affection"] * 0.4 + ill - unwell - 0.25 + SC.W_LONELY_VISIT * lonely
                 if u > best_u:
                     best_f, best_u = f, u
             if best_f is not None:
-                opts.append(("visit_friend", best_u, {"friend": best_f}))
+                opts.append(("visit_friend", best_u, {"friend": best_f, "loneliness": round(lonely, 3)}))
         day = self.t // 1440
         # The gathering is a village custom; newcomers have none to go to (SCEN-NEW-01).
         if not self.newcomers and day % SC.GATHERING_EVERY_DAYS == 0 and 17.2 <= hour < 18.3 and not self.gathering_attended(p):
@@ -2168,7 +2199,9 @@ class World:
             else:
                 u = 0.5 + 0.4 * p["mind"].r(3)["affection"] + 0.2 * tr["extraversion"] - route["effort"] / 60 - unwell - 0.08 * pain
                 opts.append(("attend_gathering", u, {"route_effort": round(route["effort"], 2), "steps": route["steps"]}))
-        opts.append(("rest", 0.1 + 1.2 * fat + 1.5 * unwell + 0.06 * pain, {"fatigue": fat, "unwell": unwell, "pain": pain}))
+        low = max(0.0, -p["mind"].mood["valence"])
+        opts.append(("rest", 0.1 + 1.2 * fat + 1.5 * unwell + 0.06 * pain + SC.W_LOW_MOOD_REST * low,
+                     {"fatigue": fat, "unwell": unwell, "pain": pain, **({"low_mood": round(low, 3)} if low else {})}))
         opts.append(("idle", 0.15, {}))
         if infeasible:
             opts_note = {"infeasible": infeasible}
@@ -2247,6 +2280,8 @@ class World:
 
     # ------------------------------------------------------------------ persistence
     def to_dict(self) -> dict:
+        """The world's state for saving. The result shares objects with the live world: to make an independent copy
+        in memory, round-trip it through JSON (as saving and loading do) before World.from_dict."""
         people = {}
         for pid, p in self.people.items():
             d = dict(p)

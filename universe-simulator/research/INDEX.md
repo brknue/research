@@ -117,6 +117,12 @@ Engineering and security rules (clock, saves, sandbox) are listed under their ow
 |---|---|---|---|---|---|---|
 | `ILL-RESP-01` | simplified | implemented | A respiratory viral infection has a lognormal incubation (median 1.4 d, dispersion 1.51), a symptomatic phase with rising then falling severity, a convalescent phase and recovery; close contact with a symptomatic person transmits at a design rate. | SRC-LESSLER-2009 | incubation median and dispersion checked against source text 2026-12-04 (influenza A row); symptomatic duration and transmission remain design | `test_respiratory_incubation_distribution`<br>`test_body_record_separate_from_felt_and_observed`<br>`test_incubation_matches_lessler` |
 
+### mind
+
+| ID | Type | Status | Claim | Sources | Value check | Tests |
+|---|---|---|---|---|---|---|
+| `MIND-MOOD-01` | design | implemented | Each person has a mood and a degree of loneliness. Mood rises when they come to feel warmer toward or more grateful to someone, falls when they come to resent someone, and drifts over about a day toward a level set by how their body feels. Loneliness grows with time spent out of conversation, faster for extraverts, and falls in conversation and when a greeting is exchanged. Loneliness draws people toward company; a low mood draws them toward rest and away from work. | - | not applicable (design values) | `test_feelings_toward_people_move_the_mood`<br>`test_mood_relaxes_toward_the_body_and_loneliness_follows_company`<br>`test_loneliness_and_low_mood_change_daily_choices`<br>`test_loneliness_and_mood_change_social_choices`<br>`test_in_a_running_world_moods_stay_in_range_and_have_causes` |
+
 ### observatory
 
 | ID | Type | Status | Claim | Sources | Value check | Tests |

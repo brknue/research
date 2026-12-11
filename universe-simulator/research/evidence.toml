@@ -2020,6 +2020,24 @@ tests = ["tests/test_name_forgetting.py::TestNameForgetting::test_retention_fade
 value_check = "not applicable (design values)"
 
 [[entry]]
+id = "MIND-MOOD-01"
+domain = "mind"
+claim_type = "design"
+status = "implemented"
+claim = "Each person has a mood and a degree of loneliness. Mood rises when they come to feel warmer toward or more grateful to someone, falls when they come to resent someone, and drifts over about a day toward a level set by how their body feels. Loneliness grows with time spent out of conversation, faster for extraverts, and falls in conversation and when a greeting is exchanged. Loneliness draws people toward company; a low mood draws them toward rest and away from work."
+mechanism = "Mood valence in [-1, 1]: every non-decay increase d in affection or gratitude adds 1.0 x d; every increase d in resentment subtracts 1.0 x d (logged with its cause, last 40 kept). Each 15-minute body tick moves valence toward -(0.4 unwell + 0.03 pain + 0.3 weakness from hunger) by 1 - exp(-15/1440). Loneliness L in [0, 1]: awake and not in conversation, L closes 1 - exp(-15/tau) of the gap to 1 with tau = 1 day x (1.5 - extraversion); in conversation L is multiplied by exp(-15/30); a noticed greeting lowers both people's L by 0.03; asleep, L does not change. Effects on utilities: visiting a friend +0.6 L, market +0.3 L, greeting someone recognised +0.2 L, going up to a stranger +0.4 L, proposing to talk after a greeting +0.4 L + 0.2 valence, accepting +0.3 L; rest +0.4 x max(0, -valence), work -0.2 x max(0, -valence). Each appears among the option's recorded terms."
+scale = "individual, minutes to days"
+parameters = ["mood weights 1.0 (warmth, gratitude), 1.0 (resentment) (design)", "mood time constant 1 day; bodily baseline weights 0.4, 0.03, 0.3 (design)", "loneliness time constant 1 day x (1.5 - extraversion); relief 30 min in conversation; 0.03 per greeting (design)", "utility weights 0.6, 0.3, 0.2, 0.4, 0.4, 0.2, 0.3; rest 0.4, work 0.2 (design)"]
+sources = []
+evidence_quality = "none: no source consulted on mood dynamics, on the time course of loneliness or on how either changes behaviour; directions follow common understanding only. Gap recorded."
+population_context = "adults in a small settlement"
+uncertainty = "One dimension of mood and one of loneliness; no anxiety, anger, sadness or joy as separate states, no lasting depression, no seasonal or circadian mood. Company without conversation (being near family) does not ease loneliness. Mood does not change perception or memory. Traits other than extraversion do not affect mood."
+validation = "unit tests (warmth and gratitude lift and resentment lowers the mood by the stated weights, decay with time does not, the log is bounded and the state survives a save; the mood relaxes toward the bodily baseline at the stated rate; loneliness grows, falls in conversation, and stays still asleep, at the stated rates; each utility effect has the stated size and appears in the terms; a noticed greeting eases both people's loneliness; in two weeks of seed 1 values stay in range and every change names a cause); 18 mutations caught. Runs recorded in STATUS."
+code = ["worldsim/world/mind.py", "worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/views.py"]
+tests = ["tests/test_mood.py::TestMood::test_feelings_toward_people_move_the_mood", "tests/test_mood.py::TestMood::test_mood_relaxes_toward_the_body_and_loneliness_follows_company", "tests/test_mood.py::TestMood::test_loneliness_and_low_mood_change_daily_choices", "tests/test_mood.py::TestMood::test_loneliness_and_mood_change_social_choices", "tests/test_mood.py::TestMood::test_in_a_running_world_moods_stay_in_range_and_have_causes"]
+value_check = "not applicable (design values)"
+
+[[entry]]
 id = "SKILL-LEARN-01"
 domain = "society"
 claim_type = "design"
