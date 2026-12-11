@@ -324,6 +324,7 @@ class World:
             p["body"].age_years += 1 / 365.0
             p["mind"].relax_resentment(self.t, 1.0)
             self._update_role_label(p)
+        self._spoil_food()
         # Rules: SIM-LOG-01. Keep only a recent window of events in memory, so memory and save size
         # stay bounded however long the world runs. On a fixed simulated-time schedule, so the world's
         # state never depends on when it is observed or saved.
@@ -1265,6 +1266,9 @@ class World:
         u_food = self._food_wanted(sp, li)
         if u_food is not None:
             cands.append(("ask_for_food", u_food, {"store_kcal": round(hh["food_kcal"])}))
+        u_item = self._item_wanted(sp, li)
+        if u_item is not None:
+            cands.append(("ask_for_item", u_item, {"kind": "pot"}))
         news = [mm for mm in m.memories[-60:] if mm["kind"] in ("observed_edge", "observed_well", "recognised", "missed_greeting", "read")
                 and self.t - mm["t"] < 3 * 1440 and li["id"] not in mm["about"]]
         if news:
@@ -1333,6 +1337,8 @@ class World:
             self._apprentice_request(sp, li, eid)
         elif topic == "ask_for_food":
             self._food_request(sp, li, eid)
+        elif topic == "ask_for_item":
+            self._item_request(sp, li, eid)
         elif topic == "offer_gift":
             self._gift_answer(sp, li, content, eid)
 
@@ -1747,6 +1753,10 @@ class World:
                 held = self._held(p["id"], spec["goods"])
                 u -= SC.GOODS_SATURATION * max(0, held - SC.GOODS_KEEP)
                 terms["already_holding"] = held
+                asked = sum(1 for q in p.get("requests", []) if q["kind"] == spec["goods"] and self.t - q["t"] < SC.REQUEST_MEMORY_MIN)
+                if asked:                                    # SOC-ASK-01: people have asked me for these
+                    u += SC.REQUEST_NEED * min(2, asked)
+                    terms["asked_for"] = asked
             place = spec["place"] or p["home"]
             if not self.places.get(place, {}).get("indoor", False):          # BODY-THERM-01: outdoor work in cold or heat
                 cold, hot = self.thermal(self.felt_temperature(place, exerting=True))
@@ -1901,6 +1911,85 @@ class World:
         q["mind"].record_promise(self.t, p["id"], True, eid, "kept promise")
         q["mind"].remember(self.t, "helped_by", {"who": p["id"], "task": "food"}, "observed", 0.9, salience=0.4,
                            event_id=eid, about=[p["id"]])
+
+    # ------------------------------------------------------------------ pots and asking for things (SOC-ASK-01)
+    def _household_pots(self, hh_id) -> int:
+        members = set(self.households[hh_id]["members"])
+        return sum(1 for o in self.objects.values() if o["kind"] == "pot" and o["condition"] == "intact" and o.get("owner") in members)
+
+    def _spoil_food(self):
+        """SOC-ASK-01: food kept at home spoils unless pots protect it. Members see it spoil and want a pot; once
+        nothing spoils they no longer do."""
+        for hid in sorted(self.households):
+            hh = self.households[hid]
+            pots = self._household_pots(hid)
+            unprotected = max(0.0, hh["food_kcal"] - SC.POT_PROTECT_KCAL * pots)
+            loss = round(SC.SPOIL_RATE_PER_DAY * unprotected, 1)
+            hh["food_kcal"] = round(hh["food_kcal"] - loss, 1)
+            want = loss >= SC.SPOIL_NOTICE_KCAL
+            eid = None
+            if want:
+                eid = self.add_event("food_spoiled", sorted(hh["members"]), {"kcal": loss, "pots": pots}, place=hh["home"])
+            for pid in sorted(hh["members"]):
+                m = self.people[pid]["mind"]
+                had = (m.belief("want:pot") or {}).get("value")
+                if want and not had:
+                    m.believe(self.t, "want:pot", True, 0.8, "observed", [eid], note="food spoiled for want of pots")
+                elif not want and had:
+                    m.believe(self.t, "want:pot", False, 0.8, "observed", note="food keeps")
+
+    def _item_wanted(self, sp, li):
+        """Utility of asking li for a pot, or None: only when the speaker wants one, believes li is a potter, has
+        not asked li in the last week, and li has not already promised them something."""
+        m = sp["mind"]
+        if li["household"] == sp["household"] or not (m.belief("want:pot") or {}).get("value"):
+            return None
+        if (m.belief(f"role:{li['id']}") or {}).get("value") != SC.CRAFTS["pottery"]["label"]:
+            return None
+        last = sp.get("asked_item", {}).get(str(li["id"]))
+        if last is not None and self.t - last < SC.ASK_ITEM_COOLDOWN_MIN:
+            return None
+        if any(g["kind"] == "give_item" and g["for"] == sp["id"] for g in li["mind"].goals):
+            return None
+        return round(SC.ASK_ITEM_BASE + SC.ASK_ITEM_W_AFFECTION * m.r(li["id"])["affection"]
+                     - SC.ASK_ITEM_W_INDEPENDENCE * sp["traits"]["independence"], 6)
+
+    def _item_request(self, asker, holder, eid):
+        """SOC-ASK-01: the person asked decides whether to give a pot of theirs, with the terms recorded. Keeping
+        one for their own household's food weighs against it. With none to give, they remember the request, and
+        it makes pottery more worth their while (see _craft_options)."""
+        asker.setdefault("asked_item", {})[str(holder["id"])] = self.t
+        promised = {g["object"] for g in holder["mind"].goals if g["kind"] == "give_item"}
+        pots = sorted((o for o in self.objects.values() if o["kind"] == "pot" and o["condition"] == "intact"
+                       and o.get("owner") == holder["id"] and o["id"] not in promised),
+                      key=lambda o: (o.get("made_at", 0), o["id"]))
+        own_need = bool((holder["mind"].belief("want:pot") or {}).get("value"))
+        r = holder["mind"].r(asker["id"])
+        decline = ("decline_request", SC.REFUSE_ASKED_BASE + SC.REFUSE_ASKED_W_RESENTMENT * r["resentment"]
+                   + (SC.REFUSE_ASKED_OWN_NEED if own_need else 0.0),
+                   {"resentment": round(r["resentment"], 3), "own_household_needs_pots": own_need, "pots_to_give": len(pots)})
+        opts = [decline]
+        if pots:
+            opts.insert(0, ("give_pot", SC.GIVE_ASKED_BASE + SC.GIVE_ASKED_W_AFFECTION * r["affection"]
+                            + SC.GIVE_ASKED_W_GRATITUDE * r["gratitude"] + SC.GIVE_ASKED_W_AGREEABLENESS * holder["traits"]["agreeableness"],
+                            {"affection": round(r["affection"], 3), "gratitude": round(r["gratitude"], 3)}))
+        i, rec = self.choose(holder, f"{self.called(holder, asker)} asks me for a pot", opts)
+        answer = opts[i][0]
+        oid = pots[-1]["id"] if answer == "give_pot" else None
+        reid = self.add_event("item_request_answer", [holder["id"], asker["id"]],
+                              {"kind": "pot", "answer": answer, "object": oid, "decision": rec}, [cause(eid)])
+        if answer == "give_pot":
+            holder["mind"].goals.append({"kind": "give_item", "for": asker["id"], "object": oid, "since": self.t,
+                                         "cause": reid, "asked": True})
+            holder["mind"].adjust(self.t, asker["id"], "commitment", 0.05, reid, "promised a pot")
+            asker["mind"].believe(self.t, f"promise:{holder['id']}:gift", True, 0.8, "told", [reid])
+            return
+        if not pots:
+            reqs = holder.setdefault("requests", [])
+            reqs.append({"kind": "pot", "by": asker["id"], "t": self.t})
+            del reqs[:-10]
+        asker["mind"].remember(self.t, "declined", {"who": holder["id"], "asked": "for a pot"}, "told", 0.9,
+                               salience=0.4, event_id=reid, about=[holder["id"]])
 
     # ------------------------------------------------------------------ gifts (SOC-GIFT-01)
     def _spare_item(self, p):

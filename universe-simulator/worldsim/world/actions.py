@@ -31,7 +31,7 @@ ALLOWED_DATA = {
 }
 UTTERANCE_TOPICS = {"grievance", "ask_health", "mention_unwell", "ask_help_water", "news", "request_lenses", "ask_to_learn",
                     "ask_for_food", "small_talk", "joke", "introduce_self", "ask_name", "ask_who",
-                    "offer_gift"}
+                    "offer_gift", "ask_for_item"}      # ask_for_item: SOC-ASK-01
 MAX_TEXT = 500
 
 

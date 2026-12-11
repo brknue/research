@@ -1980,7 +1980,7 @@ population_context = "a small settlement without money"
 uncertainty = "Goods have no use yet beyond being owned and given; their value to the recipient is not modelled. People do not ask for things, trade or keep accounts. Only goods made in the settlement (pots, wooden bowls) and food (SOC-SHARE-01) change hands. The giver does not know what the recipient already holds; the recipient does."
 validation = "unit tests (which item is offered and to whom; the offer utility and its gratitude term; the recipient's recorded choice with each term; a promise becomes the giver's goal; the item changes owner with its history, gratitude, affection and a kept promise, or the promise is broken if it is gone; in 40 days of seed 1 every item that changed hands did so by a recorded gift and ownership survives a save); mutations and runs recorded in STATUS."
 code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
-tests = ["tests/test_gifts.py::TestGifts::test_who_offers_what", "tests/test_gifts.py::TestGifts::test_the_recipients_choice_is_recorded", "tests/test_gifts.py::TestGifts::test_the_gift_is_carried_over_or_the_promise_broken", "tests/test_gifts.py::TestGifts::test_in_a_running_world_things_change_hands_only_as_gifts"]
+tests = ["tests/test_gifts.py::TestGifts::test_who_offers_what", "tests/test_gifts.py::TestGifts::test_the_recipients_choice_is_recorded", "tests/test_gifts.py::TestGifts::test_the_gift_is_carried_over_or_the_promise_broken", "tests/test_gifts.py::TestGifts::test_in_a_running_world_things_change_hands_only_as_gifts", "tests/test_asking.py::TestAsking::test_in_a_running_village_people_ask_and_pots_change_hands_only_as_gifts"]
 value_check = "not applicable (design values)"
 
 [[entry]]
@@ -2053,6 +2053,24 @@ uncertainty = "No body core temperature, no clothing or fire, no wind, no age or
 validation = "unit tests (felt temperature with each adjustment; cold and heat at the thresholds, halfway and clipped; cold felt awake in the square and less while working, none asleep in bed; the mood baseline effect; market, fetching water and outdoor crafts lowered by the stated amounts and indoor crafts not, with the terms recorded; in two weeks of seed 1 cold is felt more often out of doors than in); 12 mutations caught. Runs recorded in STATUS."
 code = ["worldsim/world/world.py", "worldsim/world/scenarios.py"]
 tests = ["tests/test_thermal.py::TestThermal::test_felt_temperature_and_comfort", "tests/test_thermal.py::TestThermal::test_what_is_felt_and_the_mood", "tests/test_thermal.py::TestThermal::test_cold_and_heat_change_outdoor_choices", "tests/test_thermal.py::TestThermal::test_in_a_running_world_cold_is_felt_out_of_doors"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "SOC-ASK-01"
+domain = "society"
+claim_type = "design"
+status = "implemented"
+claim = "Pots keep food: stored food that no pot protects slowly spoils. A household that sees its food spoil wants a pot; its members may ask someone of another household they believe is a potter. The person asked decides, by a recorded choice, whether to give one; giving makes a promise carried out like a gift. A potter with nothing to give remembers the request, and requests make pottery more worth their while."
+mechanism = "Daily, each household loses 2 % of the food not protected by its intact pots (3000 kcal each, counting pots owned by members). A loss of at least 50 kcal is an event seen by the members, who come to believe they want a pot; when nothing spoils, they stop wanting one. Conversation topic ask_for_item: available when the speaker wants a pot, believes the listener's role is potter, the listener is of another household, they have not asked them in 7 days and no gift from them is promised; utility 0.3 + 0.3 affection - 0.3 independence. The person asked chooses give_pot (0.1 + 1.0 affection + 0.4 gratitude + 0.2 agreeableness; only with an unpromised pot) or decline_request (0.4 + 0.8 resentment + 0.5 if their own household wants pots). Giving promises their newest pot (goal give_item, delivered as SOC-GIFT-01). With no pot, the request is remembered for 14 days and each (up to two) adds 0.3 to pottery's utility in the choice of work (SOC-WORK-01)."
+scale = "household and individual, days"
+parameters = ["spoilage 2 % per day of unprotected food; 3000 kcal per pot; noticed from 50 kcal (design)", "asking 0.3 + 0.3 affection - 0.3 independence; 7-day cool-down (design)", "giving 0.1 + 1.0 affection + 0.4 gratitude + 0.2 agreeableness; declining 0.4 + 0.8 resentment + 0.5 own need (design)", "a remembered request adds 0.3 to pottery, at most two, for 14 days (design)"]
+sources = []
+evidence_quality = "none: no source consulted on food storage losses, on how much a storage jar protects, or on asking and giving among neighbours; all values are design. Gap recorded."
+population_context = "households without money in a small settlement"
+uncertainty = "Only pots are asked for, and only of someone believed to be a potter: people do not ask around who has pots, so among newcomers, where nobody yet thinks of anyone as the potter, nobody asks. Nothing is given in return at the time; any return comes later through gratitude (SOC-GIFT-01). There are no prices, debts or trade. Spoilage ignores temperature, kind of food and the pot's quality. Food spoilage changes the village's food balance (registered runs report subsistence)."
+validation = "unit tests (the stated loss with and without pots; the want arises from a noticed loss, not from a small one, and goes when nothing spoils; who asks whom, with the cool-down and promise conditions and the stated utility; the potter's recorded options, own need weighing against giving, the newest pot promised and marked as asked; with none, only declining, the request remembered and pottery raised by the stated amount, capped, and forgotten after 14 days; in 40 days of seed 1 food spoils, people ask, every answer is a recorded choice, pots change hands only as gifts, and requests survive a save); 15 mutations caught. Runs recorded in STATUS."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
+tests = ["tests/test_asking.py::TestAsking::test_food_spoils_unless_pots_protect_it", "tests/test_asking.py::TestAsking::test_who_asks_whom", "tests/test_asking.py::TestAsking::test_the_potter_decides", "tests/test_asking.py::TestAsking::test_in_a_running_village_people_ask_and_pots_change_hands_only_as_gifts"]
 value_check = "not applicable (design values)"
 
 [[entry]]

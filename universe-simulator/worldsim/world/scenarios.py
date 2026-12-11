@@ -218,6 +218,19 @@ COMFORT_LOW_C, COMFORT_HIGH_C, COLD_SPAN_C, HOT_SPAN_C = 16.0, 27.0, 10.0, 8.0
 W_COLD_OUT, W_HOT_OUT, W_COLD_FETCH, MOOD_W_THERMAL = 0.6, 0.5, 0.3, 0.2
 EXERTING = ("travel", "fetch_water", "draw_water", "deliver_water", "work", "harvest")
 
+# Pots keep food, and people ask for things (SOC-ASK-01, design; no source on storage losses or on asking: gap).
+# Food kept at home spoils at SPOIL_RATE_PER_DAY of what is not protected; each intact pot a household holds
+# protects POT_PROTECT_KCAL. A household that sees food spoil wants a pot and may ask someone it believes is a potter.
+SPOIL_RATE_PER_DAY = 0.02
+POT_PROTECT_KCAL = 3000.0
+SPOIL_NOTICE_KCAL = 50.0
+ASK_ITEM_BASE, ASK_ITEM_W_AFFECTION, ASK_ITEM_W_INDEPENDENCE = 0.3, 0.3, 0.3
+ASK_ITEM_COOLDOWN_MIN = 7 * 1440
+GIVE_ASKED_BASE, GIVE_ASKED_W_AFFECTION, GIVE_ASKED_W_GRATITUDE, GIVE_ASKED_W_AGREEABLENESS = 0.1, 1.0, 0.4, 0.2
+REFUSE_ASKED_BASE, REFUSE_ASKED_W_RESENTMENT, REFUSE_ASKED_OWN_NEED = 0.4, 0.8, 0.5
+REQUEST_NEED = 0.3                      # a request remembered by the maker counts like an order (per request, up to 2)
+REQUEST_MEMORY_MIN = 14 * 1440
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,
