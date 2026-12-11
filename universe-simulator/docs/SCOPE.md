@@ -44,7 +44,7 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | S23 | Bodies | Ageing over years | 0.5 | Age advances and changes the eyes; nothing else ages |
 | S24 | Bodies | Pregnancy, birth, childhood development | 0 | Absent |
 | S25 | Bodies | Death and mortality | 0 | Absent: nobody can die |
-| S26 | Bodies | Heat and cold | 0 | Absent: temperature affects only thirst |
+| S26 | Bodies | Heat and cold | 0.5 | BODY-THERM-01 (2026-12-11): felt cold and heat change outdoor choices and mood; no body temperature, clothing, fire or harm |
 | S27 | Minds | Perception becoming belief | 1 | Percepts, identification, versioned beliefs |
 | S28 | Minds | Episodic memory and forgetting | 1 | MIND-BELIEF-02, SOC-NAME-02 |
 | S29 | Minds | Decisions with recorded reasons | 1 | Every choice records options and terms |
@@ -79,3 +79,4 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 |---|---|---|---|
 | 2026-12-11 | 30 / 53 | 56.6 % | First scoring, before any work toward it |
 | 2026-12-11 | 30.5 / 53 | 57.5 % | S30 moods: 0.5 → 1 |
+| 2026-12-11 | 31 / 53 | 58.5 % | S26 heat and cold: 0 → 0.5 |

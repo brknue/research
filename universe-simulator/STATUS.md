@@ -156,6 +156,17 @@ MIND-MOOD-01, design values, no source (gap recorded):
 
 **Results** (registered 90-day runs, 8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism equal. Max resentment in the last week 0.29–0.61. Activity in week 12 relative to week 4 is lower than before (0.67–0.99, before 0.86–1.06), within the registered rule. Glasses are now made in every run (before: one of 8). Newcomers, seed 1: 26 cross-family fondness pairs by day 20 (before 10), 74 by day 90; all 78 names known by day 80.
 
+## Cold and heat (2026-12-11)
+
+BODY-THERM-01, design values, no source (gap recorded):
+* People feel cold or heat from the temperature where they are: the air temperature, 4 °C warmer indoors, 3 °C colder out of doors in rain, 2 °C warmer while exerting. Comfortable is 16–27 °C. Asleep indoors, under bedding, they feel neither.
+* Cold or heat out of doors makes the market, outdoor crafts (gardening, storytelling, trading) and fetching water less attractive, and lowers the mood.
+* The seeded climate cools through the 90 days (the daily mean falls from about 17 °C to about 12 °C in seed 1's first month), so in the runs cold is what matters; heat is rare.
+
+**Checks:** 4 new tests (`test_thermal.py`); 12 mutations, all caught (one, exertion warming in the body tick, at first survived; a test was added).
+
+**Results** (registered 90-day runs, code frozen): no defect candidate; determinism equal; max resentment in the last week 0.43–0.65; week 12 / week 4 activity 0.71–1.09. Newcomers, seed 1: 74 cross-family fondness pairs by day 90.
+
 ## Names can be forgotten (2026-12-07)
 
 Before, a name was learned at one hearing and kept for ever. Now (SOC-NAME-02, design values; direction from McWeeny et al. 1987, not read in full):
