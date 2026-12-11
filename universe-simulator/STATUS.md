@@ -156,6 +156,19 @@ MIND-MOOD-01, design values, no source (gap recorded):
 
 **Results** (registered 90-day runs, 8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism equal. Max resentment in the last week 0.29–0.61. Activity in week 12 relative to week 4 is lower than before (0.67–0.99, before 0.86–1.06), within the registered rule. Glasses are now made in every run (before: one of 8). Newcomers, seed 1: 26 cross-family fondness pairs by day 20 (before 10), 74 by day 90; all 78 names known by day 80.
 
+## Pots keep food; people ask for things (2026-12-11)
+
+SOC-ASK-01, design values, no source (gap recorded). Goods now have a use, and people ask for them:
+* Food kept at home spoils at 2 % a day of what no pot protects; each intact pot a household holds protects 3,000 kcal.
+* Members who see food spoil want a pot. They may ask someone of another household they believe is a potter (not more than once a week each, and not while a gift from them is promised).
+* The person asked chooses, by a recorded choice, between giving their newest pot (more likely with affection, gratitude, agreeableness) and declining (more likely with resentment, or if their own household needs pots). A pot given is carried over like a gift.
+* A potter with no pot to give remembers the request for two weeks; each (up to two) makes pottery more worth choosing.
+* Among newcomers nobody asks: nobody yet thinks of anyone as the potter, and people do not ask around who has pots. Recorded as a limitation.
+
+**Checks:** 4 new tests (`test_asking.py`); 15 mutations, all caught (one, the threshold for noticing spoilage, at first survived; a test was added). In 60 days of seed 1 village: 144 spoilage events, 11 requests (6 pots given, 5 declined).
+
+**Results** (registered 90-day runs, code frozen): no defect candidate, nobody short of food (M3), determinism equal; max resentment in the last week 0.36–0.70; week 12 / week 4 activity 0.73–1.09. Newcomers, seed 1: 76 cross-family fondness pairs by day 90.
+
 ## Cold and heat (2026-12-11)
 
 BODY-THERM-01, design values, no source (gap recorded):
@@ -490,7 +503,7 @@ After that:
 3. Carry more across from origins: ~~tidal locking and surface gravity~~ (done 2026-12-07, ASTRO-TIDE-01, ASTRO-GRAV-01). Still open: obliquity, the day length of an unlocked planet, and making walking and carrying depend on gravity (needs a source on metabolic cost versus gravity).
 4. ~~Forget stale beliefs~~ (done 2026-12-07, MIND-BELIEF-02, for beliefs about single episodes). Beliefs about people and places are bounded by the number of people and paths, and are not forgotten.
 5. Sharing in a shortage: ~~asking neighbours for food~~ (done 2026-12-07, SOC-SHARE-01). Still open: the longer-term consequences of starvation (weight loss, illness, lower energy use); read the two hunger and dehydration sources in full.
-6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01, SOC-BLIND-01, SOC-NAME-02). Still open: giving goods a use, asking for things and trade, naming places and children, births and newcomers arriving, and any source on how people choose work.
+6. Free will and society (started 2026-12-07: SOC-WORK-01, SOC-NAME-01, SOC-GIFT-01, SCEN-NEW-01, SOC-BLIND-01, SOC-NAME-02). Still open (asking for pots and a use for pots: SOC-ASK-01, 2026-12-11): trade and prices, naming places and children, births and newcomers arriving, and any source on how people choose work.
 
 ## Resume notes
 

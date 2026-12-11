@@ -61,7 +61,7 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | S40 | Society | Language: words learned or invented | 0 | Everyone shares one language |
 | S41 | Society | Courtship, partners, new households | 0 | Households fixed |
 | S42 | Society | Conflict and its resolution | 0.5 | Grievances raised and answered; no escalation or mediation |
-| S43 | Society | Asking for things, exchange, value | 0 | Only unprompted gifts |
+| S43 | Society | Asking for things, exchange, value | 0.5 | SOC-ASK-01 (2026-12-11): pots keep food, people ask potters, requests raise pottery; no prices, debts or trade |
 | S44 | Society | Norms, customs, institutions | 0 | The gathering is seeded; nothing arises |
 | S45 | Society | Technology and invention | 0 | Lens making is taught, never invented |
 | S46 | Society | Building and changing places | 0 | Places fixed (one door can be levelled) |
@@ -80,3 +80,4 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | 2026-12-11 | 30 / 53 | 56.6 % | First scoring, before any work toward it |
 | 2026-12-11 | 30.5 / 53 | 57.5 % | S30 moods: 0.5 → 1 |
 | 2026-12-11 | 31 / 53 | 58.5 % | S26 heat and cold: 0 → 0.5 |
+| 2026-12-11 | 31.5 / 53 | 59.4 % | S43 asking for things: 0 → 0.5 |
