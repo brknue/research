@@ -29,6 +29,13 @@ TWILIGHT_TABLE = [(-18.0, 0.001), (-12.0, 0.008), (-9.0, 0.3), (-6.0, 3.0),
                   (-3.0, 30.0), (0.0, 200.0)]
 NIGHT_FLOOR_LUX = 0.001
 
+# Moonlight (ASTRO-MOON-01). The planet is assumed to have one moon like Earth's (an assumption, not derived from
+# origins). Its brightness by phase angle follows the magnitude law in Krisciunas & Schaefer (1991), and its light
+# reaches the ground through the same atmosphere and clouds as starlight.
+MOON_SYNODIC_DAYS = 29.530589          # Earth's Moon
+MOON_NEW_DAY = 0.0                     # days after the calendar epoch of a new moon (design)
+LUX_PER_FOOTCANDLE = 10.764
+
 
 @dataclass
 class StarSystem:
@@ -72,6 +79,28 @@ def solar_elevation_deg(sys: StarSystem, t_min: int) -> float:
     phi = math.radians(sys.latitude_deg)
     s = math.sin(phi) * math.sin(pos["dec_rad"]) + math.cos(phi) * math.cos(pos["dec_rad"]) * math.cos(h)
     return math.degrees(math.asin(max(-1.0, min(1.0, s))))
+
+
+def moon_state(sys: StarSystem, t_min: int) -> dict:
+    """ASTRO-MOON-01: the moon's elongation from the star, phase angle, elevation and the illuminance it gives on
+    the ground under a clear sky. The moon is taken to move on the ecliptic (its orbital tilt is ignored)."""
+    days = t_min / 1440.0
+    psi = 2.0 * math.pi * (((days - MOON_NEW_DAY) / MOON_SYNODIC_DAYS) % 1.0)     # elongation, 0 at new moon
+    alpha = abs(180.0 - math.degrees(psi))                                          # phase angle, 0 at full moon
+    lam = star_position(sys, t_min)["lambda_rad"] + psi
+    dec = math.asin(math.sin(math.radians(sys.obliquity_deg)) * math.sin(lam))
+    frac = (t_min % sys.solar_day_min) / sys.solar_day_min
+    h = 2.0 * math.pi * (frac - 0.5) - psi                                         # the moon lags the star by psi
+    phi = math.radians(sys.latitude_deg)
+    sin_el = math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(h)
+    elev = math.degrees(math.asin(max(-1.0, min(1.0, sin_el))))
+    mag = -12.73 + 0.026 * alpha + 4e-9 * alpha ** 4                                # K&S 1991, Allen's law
+    e_normal = 10 ** (-0.4 * (mag + 16.57)) * LUX_PER_FOOTCANDLE                    # K&S 1991 eq. 8 (footcandles)
+    lux = e_normal * math.sin(math.radians(elev)) * 0.7 ** (air_mass(elev) ** 0.678) if elev > 0 else 0.0
+    return {"elongation_deg": math.degrees(psi), "phase_angle_deg": alpha,
+            "illuminated_fraction": (1.0 + math.cos(math.radians(alpha))) / 2.0, "elev_deg": elev,
+            "dec_deg": math.degrees(dec), "e_normal_lux": e_normal,
+            "magnitude": mag, "lux": lux}
 
 
 def air_mass(elev_deg: float) -> float:
@@ -119,8 +148,10 @@ def outdoor_lux(sys: StarSystem, t_min: int, cloud_fraction: float, lum_w: float
     else:
         a, b = math.log10(_twilight(0.0)), math.log10(clear_sky_lux(lum, pos["r_au"], 2.0))
         lux = 10 ** (a + (b - a) * elev / 2.0)
-    lux = max(NIGHT_FLOOR_LUX, lux * cloud_factor(cloud_fraction))
-    return {"lux": lux, "elev_deg": elev, "r_au": pos["r_au"], "dec_deg": math.degrees(pos["dec_rad"])}
+    moon = moon_state(sys, t_min)
+    lux = max(NIGHT_FLOOR_LUX, (lux + moon["lux"]) * cloud_factor(cloud_fraction))     # ASTRO-MOON-01
+    return {"lux": lux, "elev_deg": elev, "r_au": pos["r_au"], "dec_deg": math.degrees(pos["dec_rad"]),
+            "moon_lux": moon["lux"], "moon_phase_angle_deg": moon["phase_angle_deg"]}
 
 
 def surface_luminance_cd_m2(illuminance_lux: float, reflectance: float) -> float:

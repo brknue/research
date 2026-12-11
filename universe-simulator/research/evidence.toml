@@ -78,6 +78,14 @@ supports = "People find it harder to learn a word as a person's name than the sa
 support_check = "Crossref metadata matches (2026-12-07). The full text was not read; the finding is stated from prior knowledge and used for no number."
 
 [[source]]
+id = "SRC-KRISCIUNAS-1991"
+citation = "Krisciunas, K. & Schaefer, B. E. (1991). A model of the brightness of moonlight. Publications of the Astronomical Society of the Pacific 103, 1033-1039."
+doi = "10.1086/132921"
+kind = "model paper (moonlight brightness and sky brightness)"
+supports = "The moon's apparent magnitude as a function of phase angle, m = -12.73 + 0.026 a + 4e-9 a^4, and illuminance in footcandles from magnitude, 10^(-0.4 (m + 16.57)). Used for ASTRO-MOON-01."
+support_check = "Crossref metadata matches (2026-12-11). The full text was not read: both formulas are stated from prior knowledge and must be checked against the paper."
+
+[[source]]
 id = "SRC-ALGOE-2012"
 citation = "Algoe, S. B. (2012). Find, remind, and bind: The functions of gratitude in everyday relationships. Social and Personality Psychology Compass 6(6), 455-469."
 doi = "10.1111/j.1751-9004.2012.00439.x"
@@ -1182,7 +1190,7 @@ population_context = "young adults"
 uncertainty = "Slope uncertain by perhaps a factor of 2."
 validation = "sign test in dim light"
 code = ["worldsim/world/vision.py"]
-tests = ["tests/test_sky_vision_hearing.py::TestVision::test_sign_readability_distance_light_correction"]
+tests = ["tests/test_sky_vision_hearing.py::TestVision::test_sign_readability_distance_light_correction", "tests/test_moon.py::TestMoon::test_a_friend_is_easier_to_make_out_by_full_moon"]
 value_check = "not yet"
 gaps = "GAP (2026-12-07): the slope and knee are unchecked. Candidate open papers PMC11037493 (scotopic and photopic acuity) and PMC7545082 (mesopic resolution) could not be read: PMC served a CAPTCHA, and Europe PMC is not reachable from this environment's network. An arXiv search found no acuity-versus-luminance data set. Shlaer (1937) has no known open full text."
 
@@ -2072,6 +2080,24 @@ validation = "unit tests (the stated loss with and without pots; the want arises
 code = ["worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/world/actions.py"]
 tests = ["tests/test_asking.py::TestAsking::test_food_spoils_unless_pots_protect_it", "tests/test_asking.py::TestAsking::test_who_asks_whom", "tests/test_asking.py::TestAsking::test_the_potter_decides", "tests/test_asking.py::TestAsking::test_in_a_running_village_people_ask_and_pots_change_hands_only_as_gifts"]
 value_check = "not applicable (design values)"
+
+[[entry]]
+id = "ASTRO-MOON-01"
+domain = "astro"
+claim_type = "simplified"
+status = "implemented"
+claim = "The planet has a moon like Earth's. Its phase and place in the sky follow its synodic month, and its light adds to starlight at night, through the same atmosphere and clouds as sunlight, so people can see better on moonlit nights."
+mechanism = "Elongation psi = 2 pi x fraction of the synodic month (29.530589 days) since a new moon at the calendar epoch. The moon moves on the ecliptic: ecliptic longitude = the star's + psi, declination from the obliquity, hour angle = the star's - psi. Phase angle = |180 - psi in degrees|. Magnitude m = -12.73 + 0.026 a + 4e-9 a^4; illuminance at normal incidence above the air 10^(-0.4 (m + 16.57)) footcandles x 10.764 lux per footcandle (Krisciunas & Schaefer 1991). On the ground: that x sin(elevation) x 0.7^(AM^0.678) (the same direct-beam transmission used for the star, Meinel & Meinel). Outdoor illuminance = (star or twilight light + moonlight) x the cloud factor, not below the starlight floor of 0.001 lux."
+scale = "planet surface, minutes"
+parameters = ["synodic month 29.530589 days (Earth's Moon)", "first new moon at the epoch (design)", "phase law and footcandle conversion from Krisciunas & Schaefer 1991 (not read in full)", "transmission reused from the star (approximation)"]
+sources = ["SRC-KRISCIUNAS-1991"]
+evidence_quality = "low to moderate: an established published model, cited from prior knowledge without reading the paper; the geometry is simplified."
+population_context = "an Earth-like planet with an Earth-like moon; for a planet from origins mode the moon is an assumption, not derived"
+uncertainty = "The moon's orbital tilt, distance changes, libration and the opposition surge's details are ignored; its declination is that of the ecliptic point it is on. Moonlight is treated as direct light only (no scattered sky light from the moon). The moon does not raise tides. Whether a planet from origins mode has a moon is not modelled. Full-moon ground illuminance (about 0.18 lux high in a clear sky) has not been compared with a measurement here."
+validation = "unit tests (the magnitude law at several phases and the full and quarter illuminance; the synodic month pinned; full moon high at midnight and opposite the star in declination, new moon below the horizon at midnight; daily delay of the moon's highest point equal to a day divided by the month, within 6 minutes; ground illuminance equals the stated extinction formula; outdoor light at midnight is starlight plus moonlight times the cloud factor, floored; a friend 4 m away at midnight is far more likely to be noticed and recognised under a full moon than a new moon); 9 mutations caught. Runs recorded in STATUS."
+code = ["worldsim/astro/sky.py"]
+tests = ["tests/test_moon.py::TestMoon::test_brightness_follows_the_phase_law", "tests/test_moon.py::TestMoon::test_phase_and_place_in_the_sky", "tests/test_moon.py::TestMoon::test_moonlight_reaches_the_ground_through_cloud", "tests/test_moon.py::TestMoon::test_a_friend_is_easier_to_make_out_by_full_moon"]
+value_check = "not done: the paper was not read; the formulas are as remembered"
 
 [[entry]]
 id = "SKILL-LEARN-01"

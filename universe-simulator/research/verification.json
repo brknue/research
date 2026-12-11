@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-07",
+ "checked_at": "2026-12-11",
  "method": "Crossref /works/{doi}; title word overlap >= 0.6 and year +/- 1",
  "sources": {
   "SRC-PLUMMER-1911": {
@@ -68,6 +68,16 @@
    "crossref_year": 1987,
    "crossref_container": "British Journal of Psychology",
    "first_author": "McWeeny",
+   "title_overlap": 1.0,
+   "year_match": true,
+   "status": "ok"
+  },
+  "SRC-KRISCIUNAS-1991": {
+   "doi": "10.1086/132921",
+   "crossref_title": "A model of the brightness of moonlight",
+   "crossref_year": 1991,
+   "crossref_container": "Publications of the Astronomical Society of the Pacific",
+   "first_author": "Krisciunas",
    "title_overlap": 1.0,
    "year_match": true,
    "status": "ok"
@@ -599,7 +609,7 @@
    "doi": "10.1167/iovs.07-1492",
    "crossref_title": "Minus-Lens–Stimulated Accommodative Amplitude Decreases Sigmoidally with Age: A Study of Objectively Measured Accommodative Amplitudes from Age 3",
    "crossref_year": 2008,
-   "crossref_container": "Investigative Opthalmology &amp; Visual Science",
+   "crossref_container": "Investigative Ophthalmology &amp; Visual Science",
    "first_author": "Anderson",
    "title_overlap": 0.94,
    "year_match": true,
