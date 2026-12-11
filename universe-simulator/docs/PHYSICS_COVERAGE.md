@@ -30,7 +30,7 @@ Status values: **implemented** (affects the world, tested), **approximated** (in
 | Daylight illuminance | approximated | SKY-ILLUM-01 | Clear-sky factor ~1.5; no aerosols | Light on every outdoor place → vision |
 | Twilight illuminance | checked at −6° and −12°, approximated elsewhere | SKY-TWILIGHT-01 | Within 12% of measured horizontal illuminance at −6° (3.4 lux) and −12° (8.1 mlux), Hänel et al. 2018 Table 2 (a review); above the zenith-sky lower bound from Patat et al. 2006 at 5–15°; −9°, −3° and 0° rows unchecked | Dusk recognition |
 | Cloud attenuation | approximated | SKY-CLOUD-01 | One station's statistics | Light under cloud |
-| Moonlight, starlight | deferred | — | Night floor 0.001 lux | — |
+| Moonlight, starlight | approximated (moonlight); starlight a fixed floor | ASTRO-MOON-01 (Krisciunas & Schaefer 1991, not read in full) | Earth-like moon assumed; orbital tilt and distance changes ignored; full-moon ground light not compared with a measurement | Night illuminance, so who can be seen and recognised at night |
 | Weather (rain occurrence, temperature) | approximated (design parameters) | ENV-WEATHER-01, ENV-TEMP-01 | Not fitted to a station | Mud, water, crops, pain hypothesis |
 | Hydrology (well bucket, river) | approximated (design) | ENV-WATER-01 | Bucket model | Water fetching, well-low belief |
 | Soil and crop growth | approximated (design) | ENV-CROP-01 | Bucket soil, 5 C base | Food in the market |
