@@ -156,6 +156,22 @@ MIND-MOOD-01, design values, no source (gap recorded):
 
 **Results** (registered 90-day runs, 8 seeds, code frozen; `docs/runs/LONG_REPORT.md`): no defect candidate; determinism equal. Max resentment in the last week 0.29–0.61. Activity in week 12 relative to week 4 is lower than before (0.67–0.99, before 0.86–1.06), within the registered rule. Glasses are now made in every run (before: one of 8). Newcomers, seed 1: 26 cross-family fondness pairs by day 20 (before 10), 74 by day 90; all 78 names known by day 80.
 
+## Moonlight (2026-12-11)
+
+ASTRO-MOON-01. Night was a fixed 0.001 lux of starlight. Now the planet has a moon like Earth's (an assumption; whether a planet from origins mode has a moon is not modelled):
+* Its phase follows a 29.53-day synodic month; it moves on the ecliptic, lags the star by its elongation (so it rises about 50 minutes later each day), and a full moon stands opposite the star in the sky.
+* Its brightness by phase follows the magnitude law of Krisciunas & Schaefer (1991). The DOI was checked on Crossref but the paper was not read; the formulas are as remembered and are marked unchecked in the register.
+* Its light reaches the ground through the same atmosphere and clouds as sunlight, on top of starlight. A clear full moon high in the sky gives about 0.18 lux; a quarter moon about a tenth of that. This has not been compared with a measurement.
+* In the square at midnight, 4 m apart, a friend is noticed with probability 0.99 by full moon and 0.06 by new moon.
+
+**Checks:** 4 new tests (`test_moon.py`); 9 mutations, all caught (three at first survived, among them a check of the month that only compared the constant with itself; tests added). Acceptance demo F (twilight against measurements) still passes.
+
+**Results** (registered 90-day runs, code frozen): no defect candidate; determinism equal; max resentment in the last week 0.37–0.68; week 12 / week 4 activity 0.71–1.26. Missed greetings read as possible snubs fell from 1,922 to 1,657 in total across the 8 runs (6 seeds fewer, 2 more). Newcomers, seed 1: all 78 cross-family pairs fond of each other (affection ≥ 0.3) by day 80.
+
+## Scope after this session: 32 / 53 = 60.4 %
+
+Moods (S30, 0.5 → 1), heat and cold (S26, 0 → 0.5), asking for things (S43, 0 → 0.5) and the night sky (S14, 0 → 0.5) took the checklist in `docs/SCOPE.md` from 30 to 32 of 53. Largest gaps: births, deaths and population change (S24, S25, S47), language (S40), courtship and new households (S41), norms and institutions (S44), invention (S45), building (S46), ecology and evolution (S12, S13), and the planet's atmosphere, geology and moons' tides (S04–S06).
+
 ## Pots keep food; people ask for things (2026-12-11)
 
 SOC-ASK-01, design values, no source (gap recorded). Goods now have a use, and people ask for them:

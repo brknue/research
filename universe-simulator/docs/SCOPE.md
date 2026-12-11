@@ -32,7 +32,7 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | S11 | Environment | Soil and crops | 0.5 | Design crop and granary model |
 | S12 | Environment | Wild plants and animals, ecology | 0 | Deferred |
 | S13 | Environment | Evolution of life | 0 | Deferred |
-| S14 | Environment | Night sky: moonlight and starlight | 0 | Deferred |
+| S14 | Environment | Night sky: moonlight and starlight | 0.5 | ASTRO-MOON-01 (2026-12-11): moonlight by phase and position changes night vision; starlight a fixed floor; moon assumed |
 | S15 | Bodies | Vision | 1 | Calibrated optics, identification by light and distance |
 | S16 | Bodies | Hearing | 1 | Speech in noise, voice recognition |
 | S17 | Bodies | Mobility and disability | 1 | Wheelchair, steps, slopes, cane, blindness |
@@ -81,3 +81,4 @@ real world is in `research/evidence.toml` and `docs/COVERAGE.md`.
 | 2026-12-11 | 30.5 / 53 | 57.5 % | S30 moods: 0.5 → 1 |
 | 2026-12-11 | 31 / 53 | 58.5 % | S26 heat and cold: 0 → 0.5 |
 | 2026-12-11 | 31.5 / 53 | 59.4 % | S43 asking for things: 0 → 0.5 |
+| 2026-12-11 | 32 / 53 | 60.4 % | S14 night sky: 0 → 0.5 |
