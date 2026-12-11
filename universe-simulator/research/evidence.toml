@@ -2034,7 +2034,25 @@ population_context = "adults in a small settlement"
 uncertainty = "One dimension of mood and one of loneliness; no anxiety, anger, sadness or joy as separate states, no lasting depression, no seasonal or circadian mood. Company without conversation (being near family) does not ease loneliness. Mood does not change perception or memory. Traits other than extraversion do not affect mood."
 validation = "unit tests (warmth and gratitude lift and resentment lowers the mood by the stated weights, decay with time does not, the log is bounded and the state survives a save; the mood relaxes toward the bodily baseline at the stated rate; loneliness grows, falls in conversation, and stays still asleep, at the stated rates; each utility effect has the stated size and appears in the terms; a noticed greeting eases both people's loneliness; in two weeks of seed 1 values stay in range and every change names a cause); 18 mutations caught. Runs recorded in STATUS."
 code = ["worldsim/world/mind.py", "worldsim/world/world.py", "worldsim/world/scenarios.py", "worldsim/views.py"]
-tests = ["tests/test_mood.py::TestMood::test_feelings_toward_people_move_the_mood", "tests/test_mood.py::TestMood::test_mood_relaxes_toward_the_body_and_loneliness_follows_company", "tests/test_mood.py::TestMood::test_loneliness_and_low_mood_change_daily_choices", "tests/test_mood.py::TestMood::test_loneliness_and_mood_change_social_choices", "tests/test_mood.py::TestMood::test_in_a_running_world_moods_stay_in_range_and_have_causes"]
+tests = ["tests/test_mood.py::TestMood::test_feelings_toward_people_move_the_mood", "tests/test_mood.py::TestMood::test_mood_relaxes_toward_the_body_and_loneliness_follows_company", "tests/test_mood.py::TestMood::test_loneliness_and_low_mood_change_daily_choices", "tests/test_mood.py::TestMood::test_loneliness_and_mood_change_social_choices", "tests/test_mood.py::TestMood::test_in_a_running_world_moods_stay_in_range_and_have_causes", "tests/test_thermal.py::TestThermal::test_what_is_felt_and_the_mood"]
+value_check = "not applicable (design values)"
+
+[[entry]]
+id = "BODY-THERM-01"
+domain = "body"
+claim_type = "design"
+status = "implemented"
+claim = "People feel cold or heat from the temperature where they are. Feeling cold or hot out of doors makes outdoor activities (the market, outdoor crafts, fetching water) less attractive and lowers the mood."
+mechanism = "Felt temperature = air temperature (ENV-WEATHER-01 daily mean with a daily cycle) + 4 C indoors - 3 C outdoors in rain + 2 C while exerting (travelling, carrying water, working, harvesting). Cold = clip((16 - T) / 10, 0, 1); heat = clip((T - 27) / 8, 0, 1). Asleep indoors, under bedding, neither is felt. Each body tick records them in what the person feels. Utilities: market -0.6 cold - 0.5 heat as felt in the square now; an outdoor craft (gardening, storytelling, trading) -0.6 cold - 0.5 heat as felt at its place while working; fetching water -0.3 x the cold felt at the source while carrying. The mood's bodily baseline falls by 0.2 x (cold + heat) (MIND-MOOD-01)."
+scale = "individual, 15-minute ticks"
+parameters = ["indoor +4 C, rain outdoors -3 C, exertion +2 C (design)", "comfort 16-27 C; cold reaches 1 at 6 C, heat at 35 C (design)", "utility weights 0.6, 0.5, 0.3; mood weight 0.2 (design)"]
+sources = []
+evidence_quality = "none: no thermal-comfort standard or physiology source consulted; all values are design. Gap recorded."
+population_context = "lightly dressed adults in a temperate settlement with unheated houses"
+uncertainty = "No body core temperature, no clothing or fire, no wind, no age or body-size differences, no illness or death from cold or heat. Heat is rare at the seeded climate. Bedding removes cold entirely during sleep indoors. People judge the weather out of doors without having been outside."
+validation = "unit tests (felt temperature with each adjustment; cold and heat at the thresholds, halfway and clipped; cold felt awake in the square and less while working, none asleep in bed; the mood baseline effect; market, fetching water and outdoor crafts lowered by the stated amounts and indoor crafts not, with the terms recorded; in two weeks of seed 1 cold is felt more often out of doors than in); 12 mutations caught. Runs recorded in STATUS."
+code = ["worldsim/world/world.py", "worldsim/world/scenarios.py"]
+tests = ["tests/test_thermal.py::TestThermal::test_felt_temperature_and_comfort", "tests/test_thermal.py::TestThermal::test_what_is_felt_and_the_mood", "tests/test_thermal.py::TestThermal::test_cold_and_heat_change_outdoor_choices", "tests/test_thermal.py::TestThermal::test_in_a_running_world_cold_is_felt_out_of_doors"]
 value_check = "not applicable (design values)"
 
 [[entry]]

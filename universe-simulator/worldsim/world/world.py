@@ -125,7 +125,7 @@ class World:
                 "work_place": sp["work_place"], "traits": sp["traits"], "coat": sp["coat"],
                 "body": body, "mind": mind, "place": sp["home"], "pos": [0.0, 0.0], "act": None,
                 "glasses": None, "glasses_worn": False, "glasses_habit": sp.get("glasses_habit", 0.0),
-                "felt": {"unwell": 0.0, "pain": 0.0, "fatigue": 0.0}, "steps_24h": 0.0,
+                "felt": {"unwell": 0.0, "pain": 0.0, "fatigue": 0.0, "cold": 0.0, "hot": 0.0}, "steps_24h": 0.0,
                 "condition_note": sp.get("condition_note", ""), "alive": True, "near_struggles": 0,
                 "decisions": [], "visit_place_since": self.t, "last_seen": {},
             }
@@ -350,11 +350,24 @@ class World:
                               [cause(cause_eid, "inferred", "probable exposure")] if cause_eid is not None else [])
 
     # ------------------------------------------------------------------ body
+    def felt_temperature(self, place, exerting=False) -> float:
+        """BODY-THERM-01: the temperature a person would feel at a place now."""
+        indoor = self.places.get(place, {}).get("indoor", False)
+        return (S.temperature_c(self.env, self.t) + (SC.THERM_INDOOR_C if indoor else 0.0)
+                - (SC.THERM_WET_C if self.env["wet"] and not indoor else 0.0) + (SC.THERM_EXERT_C if exerting else 0.0))
+
+    @staticmethod
+    def thermal(temp_c):
+        """BODY-THERM-01: (cold, heat) felt at this temperature, each in [0, 1]."""
+        return (round(max(0.0, min(1.0, (SC.COMFORT_LOW_C - temp_c) / SC.COLD_SPAN_C)), 4),
+                round(max(0.0, min(1.0, (temp_c - SC.COMFORT_HIGH_C) / SC.HOT_SPAN_C)), 4))
+
     def _mood_tick(self, p):
         """MIND-MOOD-01: mood drifts toward a baseline set by how the body feels; loneliness grows with time out of
         conversation (faster for extraverts) and falls in conversation. Asleep, loneliness does not change."""
         mood, f = p["mind"].mood, p["felt"]
-        target = -(SC.MOOD_W_UNWELL * f["unwell"] + SC.MOOD_W_PAIN * f["pain"] + SC.MOOD_W_WEAK * f["weak_from_hunger"])
+        target = -(SC.MOOD_W_UNWELL * f["unwell"] + SC.MOOD_W_PAIN * f["pain"] + SC.MOOD_W_WEAK * f["weak_from_hunger"]
+                   + SC.MOOD_W_THERMAL * (f.get("cold", 0.0) + f.get("hot", 0.0)))      # BODY-THERM-01
         k = 1.0 - math.exp(-BODY_TICK_MIN / SC.MOOD_TAU_MIN)
         mood["valence"] = round(max(-1.0, min(1.0, mood["valence"] + (target - mood["valence"]) * k)), 6)
         if p["body"].asleep:
@@ -412,6 +425,10 @@ class World:
         p["felt"]["thirst"] = round(max(0.0, min(1.0, b.water_l / 1.5 + noise * 0.1)), 4)
         p["felt"]["weak_from_hunger"] = round(hunger_fx, 4)
         p["felt"]["dehydrated"] = round(dehyd_fx, 4)
+        if b.asleep and self.places.get(p["place"], {}).get("indoor", False):
+            p["felt"]["cold"], p["felt"]["hot"] = 0.0, 0.0          # BODY-THERM-01: in bed, under bedding
+        else:
+            p["felt"]["cold"], p["felt"]["hot"] = self.thermal(self.felt_temperature(p["place"], act in SC.EXERTING))
         self._mood_tick(p)
         # Noticed on waking if it began during sleep; the belief records that the person knows.
         knows_hungry = (p["mind"].belief("self:going_hungry") or {}).get("value")
@@ -1730,6 +1747,12 @@ class World:
                 held = self._held(p["id"], spec["goods"])
                 u -= SC.GOODS_SATURATION * max(0, held - SC.GOODS_KEEP)
                 terms["already_holding"] = held
+            place = spec["place"] or p["home"]
+            if not self.places.get(place, {}).get("indoor", False):          # BODY-THERM-01: outdoor work in cold or heat
+                cold, hot = self.thermal(self.felt_temperature(place, exerting=True))
+                u -= SC.W_COLD_OUT * cold + SC.W_HOT_OUT * hot
+                if cold or hot:
+                    terms["cold_or_heat"] = round(cold + hot, 4)
             opts.append((c, round(u, 6), terms))
         return opts
 
@@ -2137,9 +2160,11 @@ class World:
                 infeasible["fetch_water"] = "no route the person can use"
             else:
                 effort = (route["effort"] * 2 + route["steps"] * 0.05) / 40.0
-                u = (10 - hh["water_l"]) / 10 * 1.3 + 0.5 * p["mind"].skills.get("water_carrying", 0.0) - effort * (1 + 2 * unwell) - 0.6 * unwell
+                cold_w = self.thermal(self.felt_temperature(src, exerting=True))[0]       # BODY-THERM-01
+                u = (10 - hh["water_l"]) / 10 * 1.3 + 0.5 * p["mind"].skills.get("water_carrying", 0.0) - effort * (1 + 2 * unwell) - 0.6 * unwell \
+                    - SC.W_COLD_FETCH * cold_w
                 opts.append(("fetch_water", u, {"jar_l": round(hh["water_l"], 1), "felt_effort": round(effort, 3), "source": src,
-                                                "unwell": unwell}))
+                                                "unwell": unwell, **({"cold_outside": cold_w} if cold_w else {})}))
         for g in list(p["mind"].goals):
             if g["kind"] == "help_water" and not night:
                 opts.append(("help_water", 0.8 + p["mind"].r(g["for"])["commitment"], {"for": g["for"]}))
@@ -2173,8 +2198,11 @@ class World:
                          {"teacher": mk, "craft": "lens_grinding", "skill": round(p["mind"].skills.get("lens_grinding", 0.0), 4)}))
         if 9 <= hour < 19:
             lonely = p["mind"].mood["loneliness"]
-            opts.append(("market", 0.15 + 0.45 * tr["extraversion"] - unwell - 0.04 * pain + SC.W_LONELY_MARKET * lonely,
-                         {"loneliness": round(lonely, 3)}))
+            cold_out, hot_out = self.thermal(self.felt_temperature("square"))     # BODY-THERM-01: out of doors now
+            opts.append(("market", 0.15 + 0.45 * tr["extraversion"] - unwell - 0.04 * pain + SC.W_LONELY_MARKET * lonely
+                         - SC.W_COLD_OUT * cold_out - SC.W_HOT_OUT * hot_out,
+                         {"loneliness": round(lonely, 3), **({"cold_outside": cold_out} if cold_out else {}),
+                          **({"heat_outside": hot_out} if hot_out else {})}))
             best_f, best_u = None, -9
             for k in sorted(p["mind"].rel, key=int):
                 r = p["mind"].rel[k]

@@ -210,6 +210,14 @@ LONELY_GREET_RELIEF = 0.03              # a greeting exchanged (both noticed)
 W_LONELY_VISIT, W_LONELY_MARKET, W_LONELY_TALK, W_LONELY_ACCEPT, W_LONELY_STRANGER, W_LONELY_GREET = 0.6, 0.3, 0.4, 0.3, 0.4, 0.2
 W_LOW_MOOD_REST, W_LOW_MOOD_WORK, W_MOOD_TALK = 0.4, 0.2, 0.2
 
+# Cold and heat (BODY-THERM-01, design; no thermal-comfort source consulted: gap). The temperature a person feels is
+# the air temperature, warmer indoors, colder in the rain outdoors, warmer while exerting. Below COMFORT_LOW_C it is
+# felt as cold (1 at COLD_SPAN_C below), above COMFORT_HIGH_C as heat (1 at HOT_SPAN_C above).
+THERM_INDOOR_C, THERM_WET_C, THERM_EXERT_C = 4.0, 3.0, 2.0
+COMFORT_LOW_C, COMFORT_HIGH_C, COLD_SPAN_C, HOT_SPAN_C = 16.0, 27.0, 10.0, 8.0
+W_COLD_OUT, W_HOT_OUT, W_COLD_FETCH, MOOD_W_THERMAL = 0.6, 0.5, 0.3, 0.2
+EXERTING = ("travel", "fetch_water", "draw_water", "deliver_water", "work", "harvest")
+
 GATHERING_EVERY_DAYS = 7
 GATHERING_HOUR = 18
 SIGN = {"place": "square", "x": 0.0, "y": 19.0, "letter_height_m": 0.05, "contrast": 0.7,
