@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/apps/intro/intro.js?v=3"></script>
+<script src="/apps/intro/intro.js?v=5"></script>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#030303" id="themeColor">
 <title>Research — CRB</title>
@@ -51,7 +51,8 @@
   footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   footer a { color: inherit; }
 </style>
-<link rel="stylesheet" href="/apps/crb.css?v=3">
+<link rel="stylesheet" href="/apps/crb.css?v=5">
+<script defer src="/apps/directory.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -77,7 +78,9 @@
     <button class="iconbtn" id="theme" type="button" aria-label="Dark mode"></button>
     </div>
   </header>
-  <h1 class="vh">Research</h1>
+  <h1 class="crb-heading">Research</h1>
+  <input type="search" class="crb-filter" id="paperQuery" aria-label="Search papers" placeholder="Search papers">
+  <div id="paperTotal" class="crb-counter" role="status"></div>
   <ul id="list"><li class="empty" data-t="loading">Loading…</li></ul>
   <footer><span data-t="footer">PDFs open in a new tab.</span> <span data-t="made">Made by CRB with Claude.</span> <span data-t="source">Source</span>: <a href="https://github.com/brknue/research" id="repo">GitHub</a></footer>
 </main>
@@ -144,11 +147,23 @@
   const easy = document.getElementById('easy');
   let papers = [];
 
-  easy.checked = localStorage.getItem('easyMode') === '1' || location.hash === '#easy';
+  const filter=document.getElementById('paperQuery');
+  try{easy.checked=localStorage.getItem('easyMode')==='1'}catch{}
+  if(location.hash==='#easy')easy.checked=true;
+  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+  filter.oninput=render;
 
   function render() {
     const easyMode = easy.checked;
-    const items = papers.filter(p => easyMode ? p.easy : p.paper);
+    filter.placeholder=({de:'Titel oder Thema suchen',tr:'Başlık veya konu ara',fr:'Rechercher par sujet',es:'Buscar por tema'})[lang]||'Search titles or topics';
+    filter.setAttribute('aria-label',filter.placeholder);
+    const parts=fold(filter.value).split(/\s+/).filter(Boolean);
+    const items = papers.filter(p=>{
+      if(!(easyMode?p.easy:p.paper))return false;
+      const text=fold([p.title,p.topic,...tr(p),...(I18N.en.p[KEYS.indexOf(p.title)]||[])].join(' '));
+      return parts.every(q=>text.includes(q));
+    });
+    document.getElementById('paperTotal').textContent=items.length+' / '+papers.length;
     list.innerHTML = '';
     if (!items.length) {
       list.innerHTML = '';
@@ -177,7 +192,8 @@
   }
 
   easy.addEventListener('change', () => {
-    localStorage.setItem('easyMode', easy.checked ? '1' : '0');
+    try{localStorage.setItem('easyMode',easy.checked?'1':'0')}catch{}
+    if(!easy.checked&&location.hash==='#easy')history.replaceState(null,'',location.pathname+location.search);
     render();
   });
 
@@ -185,10 +201,13 @@
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
   if (m) document.getElementById('repo').href = `https://github.com/${m[1]}/${location.pathname.split('/')[1]}`;
 
+  function loadPapers(){
   fetch('papers.json')
     .then(r => r.json())
     .then(data => { papers = data; render(); })
-    .catch(() => { list.innerHTML = ''; const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('loadfail'); list.append(li); });
+    .catch(() => { list.innerHTML = ''; const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('loadfail')+' ';const retry=document.createElement('button');retry.type='button';retry.className='crb-extra';retry.textContent='↻';retry.setAttribute('aria-label','Retry');retry.onclick=loadPapers;li.append(retry);list.append(li); });
+  }
+  loadPapers();
   fillLangSelect(); applyLang();
 </script>
 </body>
