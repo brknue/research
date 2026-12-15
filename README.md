@@ -4,6 +4,7 @@ Research papers as PDFs, each with an "easy explained" version.
 
 | Thema | Inhalt | Research paper | Easy explained |
 |---|---|---|---|
+| Trisomie 21 (Down-Syndrom) | Chromosom 21, Diagnose, Gesundheit und Alltag | [PDF](papers/Trisomie_21_Research_Paper.pdf) | [PDF](papers/Trisomie_21_Einfach_Erklaert.pdf) |
 | Lithium | Wasser in der Atacama und wer profitiert | [PDF](papers/Lithium_Research_Paper.pdf) | [PDF](papers/Lithium_Einfach_Erklaert.pdf) |
 | Kobalt und Nickel | Kleinbergbau im Kongo und Lieferkettenzertifikate | [PDF](papers/Kobalt_Nickel_Research_Paper.pdf) | [PDF](papers/Kobalt_Nickel_Einfach_Erklaert.pdf) |
 | Seltene Erden | Warum „selten“? Wie abhängig ist Europa von China? | [PDF](papers/Seltene_Erden_Research_Paper.pdf) | [PDF](papers/Seltene_Erden_Einfach_Erklaert.pdf) |

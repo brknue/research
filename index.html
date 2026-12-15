@@ -47,6 +47,13 @@
   .title { font-weight: 500; }
   .sub { color: var(--muted); font-size: 14px; }
   .tag { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .mode input:focus-visible + .switch { outline: 2px solid currentColor; outline-offset: 3px; }
+  #list li a > div { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 480px) {
+    #list li a { flex-direction: column; gap: 5px; }
+    #list .tag { white-space: normal; text-align: start; }
+    #list .gl { display: inline; margin-inline-start: 6px; }
+  }
   .empty { color: var(--muted); padding: 16px 8px; }
   footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   footer a { color: inherit; }
@@ -84,7 +91,7 @@
   <ul id="list"><li class="empty" data-t="loading">Loading…</li></ul>
   <footer><span data-t="footer">PDFs open in a new tab.</span> <span data-t="made">Made by CRB with Claude.</span> <span data-t="source">Source</span>: <a href="https://github.com/brknue/research" id="repo">GitHub</a></footer>
 </main>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=trisomie21"></script>
 <script>
   const I18N = window.RESEARCH_I18N || { en: {} }, KEYS = window.RESEARCH_KEYS || [];
   const pickLang = () => {
@@ -151,7 +158,15 @@
   try{easy.checked=localStorage.getItem('easyMode')==='1'}catch{}
   if(location.hash==='#easy')easy.checked=true;
   const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
-  filter.oninput=render;
+  filter.value = new URLSearchParams(location.search).get('q') || '';
+  filter.oninput = () => {
+    const current = new URL(location.href);
+    if (current.searchParams.has('q')) {
+      current.searchParams.delete('q');
+      history.replaceState(null, '', current);
+    }
+    render();
+  };
 
   function render() {
     const easyMode = easy.checked;
@@ -160,7 +175,7 @@
     const parts=fold(filter.value).split(/\s+/).filter(Boolean);
     const items = papers.filter(p=>{
       if(!(easyMode?p.easy:p.paper))return false;
-      const text=fold([p.title,p.topic,...tr(p),...(I18N.en.p[KEYS.indexOf(p.title)]||[])].join(' '));
+      const text=fold([p.title,p.title.replace(/[-()]/g, ' '),p.topic,...tr(p),...(I18N.en.p[KEYS.indexOf(p.title)]||[])].join(' '));
       return parts.every(q=>text.includes(q));
     });
     document.getElementById('paperTotal').textContent=items.length+' / '+papers.length;
@@ -202,7 +217,7 @@
   if (m) document.getElementById('repo').href = `https://github.com/${m[1]}/${location.pathname.split('/')[1]}`;
 
   function loadPapers(){
-  fetch('papers.json')
+  fetch('papers.json?v=trisomie21')
     .then(r => r.json())
     .then(data => { papers = data; render(); })
     .catch(() => { list.innerHTML = ''; const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('loadfail')+' ';const retry=document.createElement('button');retry.type='button';retry.className='crb-extra';retry.textContent='↻';retry.setAttribute('aria-label','Retry');retry.onclick=loadPapers;li.append(retry);list.append(li); });
