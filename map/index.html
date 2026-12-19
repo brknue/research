@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Rohstoff-Karte — Research</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#ddd;--land:#e8e8e8;--hit:#d9480f;--hit2:#f08c00}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#eee;--mut:#999;--line:#333;--land:#1f1f1f;--hit:#ff6b35;--hit2:#ffa94d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+a{color:inherit}h1{font-size:28px;margin:8px 0}
+.lead{color:var(--mut);margin:0 0 12px}
+svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px}
+path.c{fill:var(--land);stroke:var(--bg);stroke-width:.4}
+path.on{fill:var(--hit2);cursor:pointer}path.on.many{fill:var(--hit)}path.on:hover,path.on:focus{outline:none;fill:var(--fg)}
+path.sel{fill:var(--fg)!important}
+#panel{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-height:80px}
+#panel h2{margin:0 0 6px;font-size:20px}#panel ul{margin:0;padding-left:20px}#panel small{color:var(--mut)}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.topics button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer}
+.topics button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../">← Research</a>
+  <h1>Rohstoff-Karte</h1>
+  <p class="lead">Wo die Rohstoffe der Research Papers herkommen und wo die Folgen sichtbar sind. Tippe ein Land an oder wähle ein Thema.</p>
+  <div class="topics" id="topics" role="group" aria-label="Thema"></div>
+  <svg id="map" viewBox="0 0 960 500" role="img" aria-label="Weltkarte mit den Ländern aus den Research Papers"></svg>
+  <div id="panel" aria-live="polite"><small>Kein Land gewählt.</small></div>
+  <p class="lead" style="margin-top:12px"><small>Karte: Natural Earth (gemeinfrei) über world-atlas, gezeichnet mit d3-geo. Trisomie 21 hat keinen Ort und steht deshalb nicht auf der Karte.</small></p>
+</div>
+<script src="/learning/assets/vendor/d3-array.min.js"></script>
+<script src="/learning/assets/vendor/d3-geo.min.js"></script>
+<script src="/learning/assets/vendor/topojson-client.min.js"></script>
+<script src="/learning/assets/geo/world50m.js"></script>
+<script>
+(function () {
+  'use strict';
+  // ISO numeric code -> [[paper title, what happens there]]
+  var PLACES = {
+    152: [['Lithium', 'Salar de Atacama: Sole, Wasser, Novandino und Albemarle'], ['Kupfer, Silizium und Co.', 'Große Kupferminen, Abraum in trockenen Regionen']],
+    32: [['Lithium', 'Proteste 2023 mit vielen Verletzten']], 68: [['Lithium', 'Große Lithium-Verträge gestoppt']],
+    180: [['Kobalt und Nickel', 'Etwa 72 % des Kobalts, Kleinbergbau, Räumung von Kamilombe'], ['Kupfer, Silizium und Co.', 'Kupferminen']],
+    360: [['Kobalt und Nickel', 'Nickel, zu mindestens 75 % in chinesischer Hand'], ['Kupfer, Silizium und Co.', 'Kupferminen']],
+    156: [['Seltene Erden', 'Etwa 70 % des Abbaus, über 90 % der Verarbeitung, Bayan Obo'], ['Kupfer, Silizium und Co.', 'Fast das ganze Polysilizium, teils aus Xinjiang'], ['Phosphor', 'Größter Abbau, Dünger-Exportstopp'], ['Batterie-Recycling', 'Kauft europäische Schwarzmasse']],
+    276: [['Kohle und Tagebau', 'Rheinland, Lausitz, Mitteldeutschland'], ['Erdgas und Fracking', 'Schiefer-Fracking seit 2017 verboten'], ['Grüner Wasserstoff', 'Ziel 10 GW Elektrolyse, Kernnetz 9.040 km'], ['Batterie-Recycling', 'Sammelquoten und Akku-Brände'], ['Rohstoffgerechtigkeit', 'Lieferkettengesetz und BAFA'], ['Phosphor', 'Pflicht zur Rückgewinnung ab 2029'], ['Sand und Kies', 'Genug Kies, wenig Platz'], ['Kleinwasserkraftwerk', 'Bauplan mit Genehmigung der Wasserbehörde']],
+    124: [['Öl und Teersand', 'Teersand in Alberta, Athabasca River, Fort Chipewyan']],
+    840: [['Öl und Teersand', 'Deepwater Horizon im Golf von Mexiko (2010)'], ['Erdgas und Fracking', 'Beben in Oklahoma, Fracking-Gas für Deutschland'], ['Seltene Erden', 'Mine Mountain Pass'], ['Tiefseebergbau', 'Will Abbau ohne die ISA erlauben']],
+    604: [['Kupfer, Silizium und Co.', 'Große Kupferminen']], 894: [['Kupfer, Silizium und Co.', '2025: Säureschlamm vergiftet einen Fluss']],
+    76: [['Kupfer, Silizium und Co.', 'Dammbruch 2019, rund 270 Tote'], ['Rohstoffgerechtigkeit', 'Brumadinho, TÜV SÜD als Prüfer']],
+    710: [['Rohstoffgerechtigkeit', 'Marikana, BASF als großer Kunde']], 324: [['Rohstoffgerechtigkeit', 'Bauxit: erste Erfolge des Lieferkettengesetzes']],
+    792: [['Rohstoffgerechtigkeit', 'Gewerkschaften, unterstützt durch das Lieferkettengesetz']], 250: [['Rohstoffgerechtigkeit', 'Gericht verpflichtet TotalEnergies zu besserem Klimaplan']],
+    504: [['Phosphor', 'Rund zwei Drittel der Vorräte der Welt']], 732: [['Phosphor', 'Umstrittenes Gebiet, EuGH-Urteil 2024']], 246: [['Phosphor', 'Einziger nennenswerter Abbau in der EU']],
+    704: [['Sand und Kies', 'Mekong-Delta: Flussbett sinkt, Felder versalzen']], 702: [['Sand und Kies', 'Größter Sandkäufer der Welt']],
+    458: [['Sand und Kies', 'Sand-Exportverbot'], ['Seltene Erden', 'Verarbeitung von Seltenen Erden']], 116: [['Sand und Kies', 'Sand-Exportverbot']],
+    578: [['Tiefseebergbau', 'Hat den eigenen Tiefseebergbau gestoppt']], 392: [['Tiefseebergbau', 'Testet schon in eigenen Gewässern']], 184: [['Tiefseebergbau', 'Erkundet in eigenen Gewässern']],
+    818: [['Grüner Wasserstoff', 'Grünes Ammoniak für H2Global']], 208: [['Grüner Wasserstoff', 'Gewinner der Wasserstoffbank-Förderung']],
+    528: [['Erdgas und Fracking', 'Groningen: Beben durch normale Gasförderung']], 826: [['Erdgas und Fracking', 'England: Fracking-Beben der Stärke 2,9']],
+    36: [['Seltene Erden', 'Abbau außerhalb Chinas']], 304: [['Seltene Erden', 'Vorkommen in Grönland']]
+  };
+  var PDF = {};
+  fetch('../papers.json').then(function (r) { return r.json(); }).then(function (ps) { ps.forEach(function (p) { PDF[p.title] = p; }); }).catch(function () {});
+  var topicsOf = {}; Object.keys(PLACES).forEach(function (id) { PLACES[id].forEach(function (t) { (topicsOf[t[0]] = topicsOf[t[0]] || []).push(+id); }); });
+  var svg = document.getElementById('map'), panel = document.getElementById('panel'), NS = 'http://www.w3.org/2000/svg';
+  var land = topojson.feature(WORLD50, WORLD50.objects.countries);
+  var proj = d3.geoEqualEarth().fitSize([960, 500], { type: 'Sphere' }), path = d3.geoPath(proj);
+  var els = {}, filter = null, sel = null;
+  land.features.forEach(function (f) {
+    var p = document.createElementNS(NS, 'path'), id = +f.id, info = PLACES[id];
+    p.setAttribute('d', path(f) || ''); p.setAttribute('class', 'c');
+    if (info) {
+      p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', f.properties.name + ': ' + info.map(function (t) { return t[0]; }).join(', '));
+      p.addEventListener('click', function () { show(id, f.properties.name); });
+      p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(id, f.properties.name); } });
+      var t = document.createElementNS(NS, 'title'); t.textContent = f.properties.name; p.appendChild(t);
+    }
+    els[id] = els[id] || []; els[id].push(p); svg.appendChild(p);
+  });
+  function paint() {
+    Object.keys(els).forEach(function (id) {
+      var info = PLACES[id], on = info && (!filter || info.some(function (t) { return t[0] === filter; }));
+      els[id].forEach(function (p) { p.setAttribute('class', 'c' + (on ? ' on' + (info.length > 2 ? ' many' : '') : '') + (+id === sel ? ' sel' : '')); });
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function link(title) { var p = PDF[title]; return p ? ' · <a href="../' + esc(p.easy || p.paper) + '">PDF</a>' : ''; }
+  function show(id, name) {
+    sel = id; paint();
+    panel.innerHTML = '<h2>' + esc(name) + '</h2><ul>' + PLACES[id].filter(function (t) { return !filter || t[0] === filter; }).map(function (t) { return '<li><b>' + esc(t[0]) + '</b>: ' + esc(t[1]) + link(t[0]) + '</li>'; }).join('') + '</ul>';
+  }
+  var tb = document.getElementById('topics');
+  ['Alle'].concat(Object.keys(topicsOf).sort()).forEach(function (name) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', String(name === 'Alle'));
+    b.onclick = function () {
+      filter = name === 'Alle' ? null : name; sel = null; paint();
+      [].forEach.call(tb.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      panel.innerHTML = filter ? '<h2>' + esc(filter) + '</h2><p>' + topicsOf[filter].length + ' Länder auf der Karte.' + link(filter) + '</p>' : '<small>Kein Land gewählt.</small>';
+    };
+    tb.appendChild(b);
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
