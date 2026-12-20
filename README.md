@@ -19,6 +19,7 @@ Research papers as PDFs, each with an "easy explained" version.
 | Grüner Wasserstoff | Elektrolyse-Ziele, Kernnetz, Importe und Kosten | [PDF](papers/Gruener_Wasserstoff_Research_Paper.pdf) | [PDF](papers/Gruener_Wasserstoff_Einfach_Erklaert.pdf) |
 | Phosphor | Abhängigkeit von Marokko und China, Recycling aus Klärschlamm | [PDF](papers/Phosphor_Research_Paper.pdf) | [PDF](papers/Phosphor_Einfach_Erklaert.pdf) |
 | Sand und Kies | Warum Bausand knapp wird, Mekong-Delta und Recyclingbeton | [PDF](papers/Sand_Kies_Research_Paper.pdf) | [PDF](papers/Sand_Kies_Einfach_Erklaert.pdf) |
+| Uran | Wismut-Erbe, Kasachstan und Niger, Uranfabriken nach dem Atomausstieg | [PDF](papers/Uran_Research_Paper.pdf) | [PDF](papers/Uran_Einfach_Erklaert.pdf) |
 
 ## Website
 
@@ -32,5 +33,7 @@ Research papers as PDFs, each with an "easy explained" version.
 ```json
 { "title": "…", "topic": "…", "paper": "papers/X.pdf", "easy": "papers/X_Easy.pdf" }
 ```
+
+The HTML sources of papers made in this repo are in `papers/src/` (print to PDF with Edge or Chrome, no header/footer).
 
 Leave out `easy` if there is no easy version yet. Add `"paperLang": "en"` (or `"easyLang"`) when a PDF is not in German.

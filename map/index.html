@@ -47,9 +47,9 @@ path.sel{fill:var(--fg)!important}
     180: [['Kobalt und Nickel', 'Etwa 72 % des Kobalts, Kleinbergbau, Räumung von Kamilombe'], ['Kupfer, Silizium und Co.', 'Kupferminen']],
     360: [['Kobalt und Nickel', 'Nickel, zu mindestens 75 % in chinesischer Hand'], ['Kupfer, Silizium und Co.', 'Kupferminen']],
     156: [['Seltene Erden', 'Etwa 70 % des Abbaus, über 90 % der Verarbeitung, Bayan Obo'], ['Kupfer, Silizium und Co.', 'Fast das ganze Polysilizium, teils aus Xinjiang'], ['Phosphor', 'Größter Abbau, Dünger-Exportstopp'], ['Batterie-Recycling', 'Kauft europäische Schwarzmasse']],
-    276: [['Kohle und Tagebau', 'Rheinland, Lausitz, Mitteldeutschland'], ['Erdgas und Fracking', 'Schiefer-Fracking seit 2017 verboten'], ['Grüner Wasserstoff', 'Ziel 10 GW Elektrolyse, Kernnetz 9.040 km'], ['Batterie-Recycling', 'Sammelquoten und Akku-Brände'], ['Rohstoffgerechtigkeit', 'Lieferkettengesetz und BAFA'], ['Phosphor', 'Pflicht zur Rückgewinnung ab 2029'], ['Sand und Kies', 'Genug Kies, wenig Platz'], ['Kleinwasserkraftwerk', 'Bauplan mit Genehmigung der Wasserbehörde']],
-    124: [['Öl und Teersand', 'Teersand in Alberta, Athabasca River, Fort Chipewyan']],
-    840: [['Öl und Teersand', 'Deepwater Horizon im Golf von Mexiko (2010)'], ['Erdgas und Fracking', 'Beben in Oklahoma, Fracking-Gas für Deutschland'], ['Seltene Erden', 'Mine Mountain Pass'], ['Tiefseebergbau', 'Will Abbau ohne die ISA erlauben']],
+    276: [['Kohle und Tagebau', 'Rheinland, Lausitz, Mitteldeutschland'], ['Erdgas und Fracking', 'Schiefer-Fracking seit 2017 verboten'], ['Grüner Wasserstoff', 'Ziel 10 GW Elektrolyse, Kernnetz 9.040 km'], ['Batterie-Recycling', 'Sammelquoten und Akku-Brände'], ['Rohstoffgerechtigkeit', 'Lieferkettengesetz und BAFA'], ['Phosphor', 'Pflicht zur Rückgewinnung ab 2029'], ['Uran', 'Wismut: 231.000 t bis 1990, Sanierung rund 9 Mrd. €; Gronau und Lingen laufen weiter'], ['Sand und Kies', 'Genug Kies, wenig Platz'], ['Kleinwasserkraftwerk', 'Bauplan mit Genehmigung der Wasserbehörde']],
+    124: [['Öl und Teersand', 'Teersand in Alberta, Athabasca River, Fort Chipewyan'], ['Uran', 'Etwa 20 % des Urans, reiche Lagerstätten in Saskatchewan']],
+    840: [['Öl und Teersand', 'Deepwater Horizon im Golf von Mexiko (2010)'], ['Erdgas und Fracking', 'Beben in Oklahoma, Fracking-Gas für Deutschland'], ['Seltene Erden', 'Mine Mountain Pass'], ['Tiefseebergbau', 'Will Abbau ohne die ISA erlauben'], ['Uran', 'Church Rock 1979, über 500 alte Uranminen bei den Navajo']],
     604: [['Kupfer, Silizium und Co.', 'Große Kupferminen']], 894: [['Kupfer, Silizium und Co.', '2025: Säureschlamm vergiftet einen Fluss']],
     76: [['Kupfer, Silizium und Co.', 'Dammbruch 2019, rund 270 Tote'], ['Rohstoffgerechtigkeit', 'Brumadinho, TÜV SÜD als Prüfer']],
     710: [['Rohstoffgerechtigkeit', 'Marikana, BASF als großer Kunde']], 324: [['Rohstoffgerechtigkeit', 'Bauxit: erste Erfolge des Lieferkettengesetzes']],
@@ -60,7 +60,7 @@ path.sel{fill:var(--fg)!important}
     578: [['Tiefseebergbau', 'Hat den eigenen Tiefseebergbau gestoppt']], 392: [['Tiefseebergbau', 'Testet schon in eigenen Gewässern']], 184: [['Tiefseebergbau', 'Erkundet in eigenen Gewässern']],
     818: [['Grüner Wasserstoff', 'Grünes Ammoniak für H2Global']], 208: [['Grüner Wasserstoff', 'Gewinner der Wasserstoffbank-Förderung']],
     528: [['Erdgas und Fracking', 'Groningen: Beben durch normale Gasförderung']], 826: [['Erdgas und Fracking', 'England: Fracking-Beben der Stärke 2,9']],
-    36: [['Seltene Erden', 'Abbau außerhalb Chinas']], 304: [['Seltene Erden', 'Vorkommen in Grönland']]
+    36: [['Seltene Erden', 'Abbau außerhalb Chinas']], 398: [['Uran', 'Etwa 39 % des Urans der Welt, In-situ-Laugung']], 516: [['Uran', 'Etwa 13 % des Urans, Tagebaue in der Namib']], 562: [['Uran', 'Mine Somaïr bei Arlit, 2025 verstaatlicht']], 304: [['Seltene Erden', 'Vorkommen in Grönland']]
   };
   var PDF = {};
   fetch('../papers.json').then(function (r) { return r.json(); }).then(function (ps) { ps.forEach(function (p) { PDF[p.title] = p; }); }).catch(function () {});
