@@ -1,0 +1,37 @@
+name: CI
+
+# Runs on every pull request and push to main, so a PR shows green or red before it is merged.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: papers.json is valid and every PDF it lists exists
+        run: |
+          node -e "
+          const fs = require('fs'), ps = JSON.parse(fs.readFileSync('papers.json', 'utf8'));
+          let bad = 0;
+          for (const p of ps) for (const k of ['paper', 'easy']) if (p[k] && !fs.existsSync(p[k])) { console.error('missing', p[k]); bad++; }
+          if (!ps.every(p => p.title && p.paper)) { console.error('entry without title or paper'); bad++; }
+          console.log(ps.length, 'papers'); process.exit(bad ? 1 : 0);"
+      - name: Inline scripts parse
+        run: |
+          node -e "
+          const fs = require('fs'); let bad = 0;
+          for (const f of ['index.html', 'map/index.html', 'timeline/index.html', 'en/index.html']) {
+            for (const m of fs.readFileSync(f, 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+              try { new Function(m[1]); } catch (e) { console.error(f, e.message); bad++; }
+            }
+          }
+          process.exit(bad ? 1 : 0);"

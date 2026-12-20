@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Zeitleiste — Research</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#ddd;--hit:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#eee;--mut:#999;--line:#333;--hit:#ff6b35}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}a{color:inherit}h1{font-size:28px;margin:8px 0}.lead{color:var(--mut);margin:0 0 12px}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.topics button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer}
+.topics button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+ol{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid var(--line)}
+li{position:relative;margin:0 0 16px;padding-left:12px}li::before{content:'';position:absolute;left:-29px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--hit)}
+li.plan::before{background:var(--bg);border:2px solid var(--hit)}
+li b{font-variant-numeric:tabular-nums}li small{color:var(--mut)}.now{margin:6px 0 18px -34px;padding:4px 10px;border-radius:6px;background:var(--fg);color:var(--bg);display:inline-block;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../">← Research</a> · <a href="../map/">Rohstoff-Karte</a>
+  <h1>Zeitleiste</h1>
+  <p class="lead">Wichtige Ereignisse aus allen Research Papers auf einer Seite. Volle Punkte sind passiert, offene Punkte sind Ziele und Fristen. Wähle ein Thema zum Filtern.</p>
+  <div class="topics" id="topics" role="group" aria-label="Thema"></div>
+  <ol id="list"></ol>
+  <p class="lead"><small>Zahlen und Daten stammen aus den Papers; Details und Quellen stehen dort.</small></p>
+</div>
+<script>
+(function () {
+  'use strict';
+  // [year, paper title (as in papers.json), event]
+  var EVENTS = [
+    [1979, 'Tiefseebergbau', 'Testfahrt im Pazifik: Die Spuren am Meeresboden sind über 44 Jahre später noch zu sehen.'],
+    [1979, 'Uran', 'Church Rock (USA): Ein Damm bricht, radioaktives Abwasser fließt auf das Land der Navajo.'],
+    [1989, 'Tiefseebergbau', 'Deutsches Experiment DISCOL pflügt den Meeresboden um; nach 26 Jahren ist erst gut die Hälfte des Lebens zurück.'],
+    [1990, 'Uran', 'Ende des Uranabbaus der Wismut nach rund 231.000 Tonnen; ab 1991 beginnt die Sanierung.'],
+    [2007, 'Uran', 'Bundesgartenschau in Ronneburg auf saniertem Uranbergbau-Gelände.'],
+    [2009, 'Kohle und Tagebau', 'Nachterstedt: Erdrutsch am alten Tagebau, drei Menschen sterben.'],
+    [2010, 'Öl und Teersand', 'Explosion der Bohrplattform Deepwater Horizon im Golf von Mexiko, elf Tote.'],
+    [2016, 'Erdgas und Fracking', 'Oklahoma: Beben der Stärke 5,8, ausgelöst durch tief verpresstes Abwasser.'],
+    [2017, 'Erdgas und Fracking', 'Deutschland verbietet Fracking in Schiefer bis 3.000 Meter Tiefe.'],
+    [2019, 'Kupfer, Silizium und Co.', 'Dammbruch in Brumadinho (Brasilien): rund 270 Tote.'],
+    [2019, 'Rohstoffgerechtigkeit', 'Brumadinho: Der Damm war kurz vorher von TÜV SÜD geprüft worden.'],
+    [2023, 'Kohle und Tagebau', 'Januar: Lützerath wird geräumt und abgebaggert.'],
+    [2023, 'Lithium', 'Argentinien: Proteste gegen den Lithiumabbau mit vielen Verletzten.'],
+    [2023, 'Uran', '15. April: Die letzten deutschen Atomkraftwerke gehen vom Netz; Gronau und Lingen arbeiten weiter.'],
+    [2024, 'Kobalt und Nickel', 'Die Klage ehemaliger Kinderbergleute gegen Apple, Tesla und andere scheitert.'],
+    [2024, 'Phosphor', 'EuGH-Urteil zur Westsahara, aus der ein Teil des marokkanischen Phosphats kommt.'],
+    [2025, 'Seltene Erden', 'China erlaubt die Ausfuhr nur noch mit Genehmigung und nutzt sie als Druckmittel.'],
+    [2025, 'Grüner Wasserstoff', 'ArcelorMittal stoppt seine Pläne für grünen Stahl in Bremen.'],
+    [2025, 'Kupfer, Silizium und Co.', 'Säureschlamm aus einer Kupfermine vergiftet einen Fluss in Sambia.'],
+    [2025, 'Uran', 'Niger kündigt die Verstaatlichung der Orano-Mine Somaïr an.'],
+    [2026, 'Kobalt und Nickel', 'Kamilombe (DR Kongo), wo die Fair Cobalt Alliance arbeitete, wird geräumt.'],
+    [2026, 'Grüner Wasserstoff', 'Anfang des Jahres laufen nur etwa 181 MW Elektrolyse, unter 2 % des Ziels.'],
+    [2026, 'Tiefseebergbau', '46 Länder fordern eine Pause beim Tiefseebergbau; die ISA hat keine Abbau-Erlaubnis vergeben.'],
+    [2026, 'Rohstoffgerechtigkeit', 'Ein Pariser Gericht verpflichtet TotalEnergies zu einem besseren Klimaplan.'],
+    [2029, 'Phosphor', 'Sehr große Kläranlagen in Deutschland müssen Phosphor zurückgewinnen.', 1],
+    [2029, 'Rohstoffgerechtigkeit', 'Das abgeschwächte EU-Lieferkettengesetz (CSDDD) gilt.', 1],
+    [2030, 'Grüner Wasserstoff', 'Ziel: mindestens 10 GW Elektrolyse in Deutschland.', 1],
+    [2030, 'Batterie-Recycling', 'Ende 2030: mindestens 70 % des Gewichts von Lithium-Batterien müssen recycelt werden.', 1],
+    [2031, 'Batterie-Recycling', '95 % des Kobalts, Nickels und Kupfers müssen zurückgewonnen werden.', 1],
+    [2035, 'Batterie-Recycling', 'Ab etwa jetzt kommen die meisten Auto-Akkus zum Recycling zurück.', 1],
+    [2040, 'Kupfer, Silizium und Co.', 'Mit Wind und Sonne braucht die Welt bis hierhin nur etwa halb so viel Bergbau wie mit Kohle, Öl und Gas.', 1],
+    [2050, 'Uran', 'Bis hierhin plant der Bund rund 9 Milliarden Euro für die Wismut-Sanierung ein.', 1],
+    [2070, 'Kohle und Tagebau', 'Der Hambacher und der Garzweiler See sollen etwa voll sein.', 1]
+  ];
+  var PDF = {};
+  fetch('../papers.json').then(function (r) { return r.json(); }).then(function (ps) { ps.forEach(function (p) { PDF[p.title] = p; }); draw(); }).catch(function () {});
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var filter = null, year = new Date().getFullYear(), list = document.getElementById('list');
+  function draw() {
+    var rows = EVENTS.filter(function (e) { return !filter || e[1] === filter; }), html = '', nowShown = false;
+    rows.forEach(function (e) {
+      if (!nowShown && e[0] > year) { html += '<li class="now" aria-label="Heute">Heute · ' + year + '</li>'; nowShown = true; }
+      var p = PDF[e[1]];
+      html += '<li' + (e[3] ? ' class="plan"' : '') + '><b>' + e[0] + '</b> · ' + esc(e[2]) + '<br><small>' + esc(e[1]) + (p ? ' · <a href="../' + esc(p.easy || p.paper) + '">PDF</a>' : '') + '</small></li>';
+    });
+    list.innerHTML = html;
+  }
+  var tb = document.getElementById('topics'), names = {}; EVENTS.forEach(function (e) { names[e[1]] = 1; });
+  ['Alle'].concat(Object.keys(names).sort()).forEach(function (name) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', String(name === 'Alle'));
+    b.onclick = function () { filter = name === 'Alle' ? null : name; [].forEach.call(tb.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); draw(); };
+    tb.appendChild(b);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
